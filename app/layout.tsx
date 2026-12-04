@@ -1,10 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import {
-  IBM_Plex_Mono,
-  Plus_Jakarta_Sans,
-  Inter,
-} from "next/font/google";
-import Script from "next/script";
+import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -13,29 +8,22 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-  weight: ["500", "600", "700", "800"],
-});
-
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
+const manrope = Manrope({
   subsets: ["latin"],
-  variable: "--font-plex-mono",
+  variable: "--font-manrope",
   display: "swap",
-  weight: ["400", "500"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://caldimproducts.com"),
+  metadataBase: new URL("https://software.caldimengg.in"),
   title: {
     default: "CALDIM-DAS — Enterprise Digital Solutions",
     template: "%s | CALDIM-DAS",
@@ -59,17 +47,26 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://caldimproducts.com",
+    url: "https://software.caldimengg.in",
     siteName: "CALDIM Software Division",
     title: "CALDIM Software Division — Enterprise Digital Solutions",
     description:
       "Engineering-grade software solutions for modern enterprises. From ERP to AI, CALDIM delivers technology that works.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "CALDIM Software Division",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "CALDIM Software Division — Enterprise Digital Solutions",
     description:
       "Engineering-grade software solutions for modern enterprises.",
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,
@@ -85,12 +82,6 @@ export const metadata: Metadata = {
 };
 
 import { AnalyticsTracker } from "@/components/shared/AnalyticsTracker";
-import { MotionProvider } from "@/components/animations/Animations";
-import { CaldimCursor } from "@/components/shared/CaldimCursor";
-import { Navbar } from "@/components/layout/Navbar";
-import { PageTransition } from "@/components/animations/PageTransition";
-import { FloatingConnectWidget } from "@/components/shared/FloatingConnectWidget";
-import { SplashScreen } from "@/components/shared/SplashScreen";
 
 export default function RootLayout({
   children,
@@ -98,18 +89,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      data-scroll-behavior="smooth"
-      className={`${plusJakartaSans.variable} ${inter.variable} ${ibmPlexMono.variable}`}
-    >
+    <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var p=window.location.pathname||"/";if(!p.startsWith("/admin")&&!window.sessionStorage.getItem("caldim_splash_seen")){document.documentElement.setAttribute("data-caldim-splash","pending");}}catch(e){}`,
-          }}
-        />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -117,8 +99,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "CALDIM Software Division",
-              url: "https://caldimproducts.com",
-              logo: "https://caldimproducts.com/logo.png",
+              url: "https://software.caldimengg.in",
+              logo: "https://software.caldimengg.in/logo.png",
               description:
                 "Enterprise software solutions and digital transformation services",
               contactPoint: {
@@ -132,37 +114,11 @@ export default function RootLayout({
       </head>
       <body
         style={{
-          fontFamily: "var(--font-body, 'Inter', sans-serif)",
+          fontFamily: "var(--font-inter, 'Inter', sans-serif)",
         }}
       >
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
-              strategy="afterInteractive"
-            />
-            <Script id="ga-init" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
-                  page_path: window.location.pathname,
-                });
-              `}
-            </Script>
-          </>
-        )}
         <AnalyticsTracker />
-        <SplashScreen />
-        <MotionProvider>
-          <CaldimCursor />
-          <Navbar />
-          <PageTransition>
-            {children}
-          </PageTransition>
-          <FloatingConnectWidget />
-        </MotionProvider>
+        {children}
       </body>
     </html>
   );

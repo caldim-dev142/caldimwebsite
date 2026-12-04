@@ -1,5 +1,4 @@
 import { 
-  Building2,
   Clock, 
   Package, 
   ShoppingCart, 
@@ -15,7 +14,6 @@ import {
 import React from "react";
 
 const iconMap: Record<string, React.ComponentType<any>> = {
-  Building2,
   Clock,
   Package,
   ShoppingCart,

@@ -1,194 +1,63 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════
-   CALDIM DESIGN SYSTEM — TOKENS (v2.0.0)
-   Source of Truth: Engineering + IT + AI Enterprise System
+   CALDIM DESIGN SYSTEM — TOKENS
 ═══════════════════════════════════════ */
 
 :root {
-  /* ── 1. APPROVED GLOBAL TEXT & BRAND PALETTE ── */
-  --color-heading: #27313A;            /* Primary Heading: Midnight Slate */
-  --color-subheading: #27313A;         /* Subheading: Midnight Slate */
-  --color-body-text: #56616D;          /* Body Text: Secondary Slate Grey */
-  --color-supporting-text: #56616D;    /* Supporting Text & Small Labels: Secondary Slate Grey */
-  --color-text-dark: #FFFFFF;          /* Text on Dark Backgrounds */
-  --color-text-dark-secondary: #D6D6D6;/* Secondary Text on Dark Backgrounds */
-  --color-text-dark-muted: #B8B8B8;    /* Small Labels on Dark Backgrounds */
-  --color-navy-corporate: #27313A;     /* Midnight Slate */
-  --color-blue-accent: #2563EB;        /* Restrained Corporate Blue Accent */
-  --color-secondary-text: #56616D;     /* Secondary Text */
-  --color-muted-text: #56616D;         /* Muted Supporting Text */
-  --color-clean-white: #FFFFFF;        /* Clean White */
-  --color-frost: #F8FAFC;              /* Subtle Frost Surface */
-  --color-soft-blue: #EDF4FF;          /* Soft Sky Blue */
-  --color-soft-border: #D9E2EE;        /* Standard Structural Border */
-  --color-border: #D9E2EE;             /* Standard Border */
-  --color-border-strong: #CBD5E1;      /* High contrast border */
-
-  /* Legacy & system aliases mapped to approved palette */
-  --color-soft-sky-blue: #EDF4FF;      /* Soft Sky Blue */
-  --color-light-blue: #DCEAFF;         /* Light Blue */
-  --color-midnight-slate: #27313A;     /* Midnight Slate */
-  --color-deep-black: #17191C;         /* Deep Black */
-  --color-slate-blue: #27313A;
-  --color-steel-blue: #56616D;
-  --color-steel-grey: #D9E2EE;
-  --color-subtle-cyan: #EDF4FF;
-  --color-graphite: #27313A;
-  --color-white-surface: #FFFFFF;
-  --color-hover-accent: #1D4ED8;
-
-  /* Backward compatibility tokens */
-  --color-champagne-gold: #27313A;
-  --color-soft-champagne: #EDF4FF;
-  --color-warm-ivory: #F8FAFC;
-  --color-porcelain-white: #F8FAFC;
-  --color-pure-white: #FFFFFF;
-  --color-silver-grey: #D9E2EE;
-  --color-deep-pewter: #56616D;
-  --color-ink-charcoal: #27313A;
-
-  /* ── 2. SEMANTIC PALETTE SYSTEM ── */
-  --color-primary-navy: #27313A;
-  --color-deep-navy: #17191C;
-  --color-primary-blue: #2563EB;
-  --color-blue-hover: #1D4ED8;
-  --color-blue-soft: #EDF4FF;
-  --color-tech-cyan: #2563EB;
-  --color-cyan-glow: rgba(37, 99, 235, 0.2);
-
-  /* ── 3. NEUTRAL SURFACES & BACKGROUNDS ── */
-  --color-canvas: #FFFFFF;
-  --color-surface-white: #FFFFFF;
-  --color-surface-muted: #EDF4FF;
-  --color-dark-overlap: #000000;
-
-  /* ── 4. TYPOGRAPHIC CONTRAST TOKENS ── */
-  --color-text-primary: #27313A;
-  --color-text-secondary: #56616D;
-  --color-text-muted: #56616D;
-  --color-text-inverse: #FFFFFF;
-  --color-text-inverse-muted: #D6D6D6;
-
-  /* ── 5. BACKWARD COMPATIBILITY ALIASES ── */
-  --color-navy: #27313A;
-  --color-navy-dark: #17191C;
-  --color-blue: #2563EB;
-  --color-blue-dark: #1D4ED8;
-  --color-blue-light: #EDF4FF;
-  --color-cyan: #2563EB;
-  --color-white: #FFFFFF;
-  --color-technical-white: #F8FAFC;
-  --color-slate-grey: #56616D;
-  --color-slate-light: #D9E2EE;
-
-  --navy: #27313A;
-  --navy-light: #34414D;
-  --navy-dark: #17191C;
+  /* Brand Colors */
+  --navy: #071B34;
+  --navy-light: #0d2a4e;
+  --navy-dark: #040f1e;
   --accent: #2563EB;
-  --accent-light: #EDF4FF;
-  --accent-dark: #1D4ED8;
-  --accent-muted: #D9E2EE;
-  --background: #FFFFFF;
+  --accent-light: #3b82f6;
+  --accent-dark: #1d4ed8;
+  --accent-muted: #dbeafe;
+
+  /* Neutral Palette */
+  --background: #F8FAFC;
   --surface: #FFFFFF;
-  --surface-2: #EDF4FF;
-  --text-primary: #27313A;
-  --text-secondary: #56616D;
-  --text-muted: #56616D;
-  --text-dim: #56616D;
-  --border: #D9E2EE;
-  --border-strong: #CBD5E1;
+  --surface-2: #F1F5F9;
+  --text-primary: #020617;
+  --text-secondary: #0f172a;
+  --text-muted: #334155;
+  --text-dim: #64748b;
+  --border: #CBD5E1;
+  --border-strong: #94A3B8;
 
-  --caldim-white: #FFFFFF;
-  --caldim-canvas: #FFFFFF;
-  --caldim-surface-secondary: #F8FAFC;
-  --caldim-ink-primary: #27313A;
-  --caldim-navy-deep: #17191C;
-  --caldim-text-primary: #27313A;
-  --caldim-text-body: #56616D;
-  --caldim-text-muted: #56616D;
-  --caldim-text-muted-alt: #56616D;
-  --caldim-blue: #2563EB;
-  --caldim-blue-hover: #1D4ED8;
-  --caldim-blue-soft: #EDF4FF;
-  --caldim-blue-tint: #DCEAFF;
-  --caldim-cyan: #2563EB;
-  --caldim-border: #D9E2EE;
-  --caldim-border-strong: #CBD5E1;
-
-  /* Premium System Aliases */
-  --premium-royal-blue: #2563EB;
-  --premium-indigo: #27313A;
-  --premium-violet: #27313A;
-  --premium-deep-navy: #17191C;
-  --premium-dark-navy: #000000;
-  --premium-teal: #56616D;
-  --premium-cyan: #2563EB;
-  --premium-bg-main: #FFFFFF;
-  --premium-bg-soft: #EDF4FF;
-  --premium-bg-white: #FFFFFF;
-  --premium-bg-dark: #000000;
-  --premium-text-primary: #27313A;
-  --premium-text-secondary: #56616D;
-  --premium-text-light: #FFFFFF;
-
-  /* ── 6. GRADIENT TOKENS ── */
-  --grad-precision: linear-gradient(135deg, #172B4D 0%, #263445 100%);
-  --grad-navy: linear-gradient(135deg, #172B4D 0%, #263445 100%);
-  --grad-primary: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-  --grad-secondary: linear-gradient(135deg, #263445 0%, #172B4D 100%);
-  --grad-laser: linear-gradient(90deg, #2563EB 0%, #60A5FA 50%, #2563EB 100%);
-  --grad-surface: linear-gradient(180deg, #FFFFFF 0%, #F3F7FC 100%);
-  --grad-hero-overlay: linear-gradient(180deg, rgba(243, 247, 252, 0.98) 0%, rgba(243, 247, 252, 0.95) 100%);
-
-  /* ── 7. STATUS COLORS ── */
+  /* Status */
   --success: #10B981;
   --success-light: #D1FAE5;
   --warning: #F59E0B;
   --error: #EF4444;
 
-  /* ── 8. APPROVED TYPOGRAPHY SYSTEM ── */
-  /* Headings: Plus Jakarta Sans • Body/UI: Inter • Technical Only: IBM Plex Mono */
-  --font-display: var(--font-plus-jakarta), "Plus Jakarta Sans", sans-serif;
-  --font-manrope: var(--font-plus-jakarta), "Plus Jakarta Sans", sans-serif;
-  --font-sans: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  /* Typography */
+  --font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-manrope), 'Manrope', 'Inter', sans-serif;
 
-  /* ── 9. SPACING SCALE (Multiples of 4px) ── */
-  --space-1: 0.25rem;  /* 4px */
-  --space-2: 0.5rem;   /* 8px */
-  --space-3: 0.75rem;  /* 12px */
-  --space-4: 1rem;     /* 16px */
-  --space-5: 1.25rem;  /* 20px */
-  --space-6: 1.5rem;   /* 24px */
-  --space-7: 2rem;     /* 32px */
-  --space-8: 2.5rem;   /* 40px */
-  --space-9: 3rem;     /* 48px */
-  --space-10: 4rem;    /* 64px */
-  --space-11: 5rem;    /* 80px */
-  --space-12: 6rem;    /* 96px */
-  --space-16: 4rem;    /* 64px (alias) */
-  --space-20: 5rem;    /* 80px (alias) */
-  --space-24: 6rem;    /* 96px (alias) */
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
 
-  /* ── 10. ELEVATION & SHADOW SCALE ── */
-  --shadow-subtle: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
-  --shadow-card: 0 4px 14px rgba(16, 42, 67, 0.05), 0 1px 3px rgba(16, 42, 67, 0.03);
-  --shadow-elevated: 0 12px 30px rgba(16, 42, 67, 0.09), 0 2px 6px rgba(16, 42, 67, 0.04);
-  --shadow-dropdown: 0 24px 50px rgba(7, 27, 52, 0.16), 0 4px 12px rgba(7, 27, 52, 0.06);
-  --shadow-laser: 0 0 10px rgba(37, 99, 235, 0.35);
+  /* Shadows */
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
   --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
   --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -2px rgba(0,0,0,0.04);
   --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
-  --shadow-navy: 0 4px 24px rgba(23, 43, 77, 0.14);
-  --shadow-accent: 0 4px 24px rgba(37, 99, 235, 0.20);
-  --shadow-premium-card: 0 4px 20px -2px rgba(16, 42, 67, 0.06), 0 2px 6px -1px rgba(16, 42, 67, 0.04);
-  --shadow-premium-hover: 0 16px 32px -4px rgba(37, 99, 235, 0.12), 0 4px 12px -2px rgba(16, 42, 67, 0.06);
+  --shadow-navy: 0 4px 24px rgba(7,27,52,0.15);
+  --shadow-accent: 0 4px 24px rgba(37,99,235,0.25);
 
-  /* ── 11. BORDER RADIUS SCALE ── */
-  --radius-xs: 0.25rem;
+  /* Border radius */
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
@@ -196,14 +65,10 @@
   --radius-2xl: 1.25rem;
   --radius-full: 9999px;
 
-  /* ── 12. MOTION TOKENS ── */
-  --ease-mechanical: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast: 150ms;
-  --duration-base: 250ms;
-  --duration-slow: 400ms;
-  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-base: 250ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 400ms ease;
 }
 
 /* ═══════════════════════════════════════
@@ -211,83 +76,17 @@
 ═══════════════════════════════════════ */
 
 @theme inline {
-  /* Exact Approved Light Enterprise Palette */
-  --color-heading: #27313A;
-  --color-subheading: #27313A;
-  --color-navy-corporate: #27313A;
-  --color-body-text: #56616D;
-  --color-blue-accent: #2563EB;
-  --color-secondary-text: #56616D;
-  --color-supporting-text: #56616D;
-  --color-muted-text: #56616D;
-  --color-text-dark: #FFFFFF;
-  --color-text-dark-secondary: #D6D6D6;
-  --color-text-dark-muted: #B8B8B8;
-  --color-clean-white: #FFFFFF;
-  --color-frost: #F8FAFC;
-  --color-soft-blue: #EDF4FF;
-  --color-soft-border: #D9E2EE;
-  --color-border: #D9E2EE;
-  --color-border-strong: #CBD5E1;
-
-  /* Compatibility Tokens */
-  --color-soft-sky-blue: #EDF4FF;
-  --color-light-blue: #DCEAFF;
-  --color-midnight-slate: #27313A;
-  --color-deep-black: #17191C;
-  --color-slate-blue: #27313A;
-  --color-steel-blue: #56616D;
-  --color-porcelain: #F8FAFC;
-  --color-steel-grey: #D9E2EE;
-  --color-subtle-cyan: #EDF4FF;
-  --color-graphite: #27313A;
-  --color-white-surface: #FFFFFF;
-  --color-dark-overlap: #000000;
-  --color-hover-accent: #1D4ED8;
-
-  /* Global Semantic Aliases */
-  --color-background: var(--color-canvas);
-  --color-foreground: var(--color-text-primary);
-  --color-navy: var(--color-primary-navy);
-  --color-navy-dark: var(--color-deep-navy);
-  --color-blue: var(--color-primary-blue);
-  --color-blue-dark: var(--color-blue-hover);
-  --color-blue-light: var(--color-blue-soft);
-  --color-cyan: var(--color-tech-cyan);
-  --color-cyan-glow: var(--color-cyan-glow);
-  --color-accent: var(--color-primary-blue);
-  --color-accent-light: var(--color-blue-soft);
-  --color-muted: var(--color-text-muted);
-  --color-border: var(--color-border);
-  --color-border-strong: var(--color-border-strong);
-  --color-surface: var(--color-surface-white);
-  --color-surface-white: var(--color-surface-white);
-  --color-technical-white: var(--color-frost);
-  --color-slate-grey: var(--color-text-secondary);
-  --color-primary-text: var(--color-text-primary);
-
-  /* CALDIM Semantic Aliases */
-  --color-caldim-white: var(--color-surface-white);
-  --color-caldim-canvas: var(--color-canvas);
-  --color-caldim-secondary: var(--color-frost);
-  --color-caldim-ink: var(--color-heading);
-  --color-caldim-navy: var(--color-navy-corporate);
-  --color-caldim-body: var(--color-body-text);
-  --color-caldim-muted: var(--color-muted-text);
-  --color-caldim-muted-alt: var(--color-secondary-text);
-  --color-caldim-blue: var(--color-blue-accent);
-  --color-caldim-blue-hover: var(--color-blue-hover);
-  --color-caldim-blue-soft: var(--color-soft-blue);
-  --color-caldim-cyan: var(--color-blue-accent);
-  --color-caldim-border: var(--color-border);
-  --color-caldim-border-strong: var(--color-border-strong);
-
-  /* Approved Fonts */
-  --font-sans: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: var(--font-plus-jakarta), "Plus Jakarta Sans", sans-serif;
-  --font-manrope: var(--font-plus-jakarta), "Plus Jakarta Sans", sans-serif;
-  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--text-primary);
+  --color-navy: var(--navy);
+  --color-navy-light: var(--navy-light);
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-surface: var(--surface);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
 }
 
 /* ═══════════════════════════════════════
@@ -300,23 +99,6 @@
   box-sizing: border-box;
 }
 
-:focus-visible {
-  outline: 2px solid var(--caldim-blue);
-  outline-offset: 2px;
-  border-radius: var(--radius-xs);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
 button,
 input,
 select,
@@ -326,437 +108,102 @@ textarea {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 96px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: clip;
+  overflow-x: hidden;
   max-width: 100vw;
 }
 
-@media (max-width: 767px) {
-  html {
-    scroll-padding-top: 84px;
-  }
-}
-
 body {
-  background-color: #CFD9EE;
-  background-image: linear-gradient(105deg, #CFD9EE 0%, #DED9EB 52%, #F0D9D0 100%);
-  background-repeat: no-repeat;
+  background-color: var(--background);
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.6;
   min-height: 100vh;
-  overflow-x: clip;
+  overflow-x: hidden;
   max-width: 100vw;
 }
 
 /* ═══════════════════════════════════════
-   TYPOGRAPHY BASE & UTILITIES (Approved Enterprise System)
-   Headings: Plus Jakarta Sans • Body: Inter • Technical Only: IBM Plex Mono
+   TYPOGRAPHY UTILITIES
 ═══════════════════════════════════════ */
-
-@layer base {
-  h1, .h1 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    color: var(--color-heading);
-  }
-
-  h2, .h2 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.20;
-    color: var(--color-heading);
-  }
-
-  h3, .h3 {
-    font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.28;
-    color: var(--color-heading);
-  }
-
-  h4, .h4, h5, .h5, h6, .h6 {
-    font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.32;
-    color: var(--color-heading);
-  }
-
-  p {
-    font-family: var(--font-body);
-    line-height: 1.62;
-    color: var(--color-body-text);
-  }
-}
-
-.font-display,
-.font-manrope {
-  font-family: var(--font-display) !important;
-}
-
-.font-body,
-.font-sans,
-.font-inter {
-  font-family: var(--font-sans) !important;
-}
-
-.font-mono {
-  font-family: var(--font-mono) !important;
-}
-
-/* ── Global Products-Screen Reference Typography Classes ── */
-.caldim-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  line-height: 1.25;
-  color: var(--color-blue-accent);
-}
-
-.caldim-eyebrow-dark {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  line-height: 1.25;
-  color: #60A5FA;
-}
-
-.caldim-section-heading {
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.08;
-  color: var(--color-heading);
-}
-
-.caldim-section-heading-dark {
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.08;
-  color: var(--color-text-dark);
-}
-
-.caldim-subheading {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  line-height: 1.375;
-  color: var(--color-subheading);
-}
-
-.caldim-subheading-dark {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  line-height: 1.375;
-  color: var(--color-text-dark-secondary);
-}
-
-.caldim-body {
-  font-family: var(--font-body);
-  font-weight: 400;
-  line-height: 1.625;
-  color: var(--color-body-text);
-}
-
-.caldim-body-dark {
-  font-family: var(--font-body);
-  font-weight: 400;
-  line-height: 1.625;
-  color: var(--color-text-dark-secondary);
-}
-
-.caldim-highlight {
-  color: var(--color-blue-accent);
-}
-
-.caldim-highlight-dark {
-  color: #60A5FA;
-}
 
 .text-display {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
-/* Hero Heading: Mobile 38–46px, Desktop 64–76px */
 .text-hero {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2.375rem, 4.2vw + 1rem, 4.75rem);
-  letter-spacing: -0.025em;
-  line-height: 1.12;
-  color: var(--color-heading);
+  font-weight: 800;
+  font-size: clamp(1.85rem, 5vw + 0.8rem, 4rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
-/* Section Headings: Mobile 30–36px, Desktop 42–52px */
 .text-section-title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.875rem, 2.8vw + 0.8rem, 3.25rem);
+  font-size: clamp(1.4rem, 3vw + 0.6rem, 2.5rem);
   letter-spacing: -0.02em;
-  line-height: 1.16;
-  color: var(--color-heading);
-}
-
-/* Subheadings: Mobile 20–22px, Desktop 24–30px */
-.text-subheading {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.25rem, 1.4vw + 0.5rem, 1.875rem);
-  letter-spacing: -0.015em;
-  line-height: 1.30;
-  color: var(--color-subheading);
-}
-
-.text-editorial-lead {
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: clamp(1.125rem, 1.2vw + 0.6rem, 1.375rem);
-  line-height: 1.5;
-  color: var(--color-body-text);
-}
-
-/* Navigation: 14–16px Inter, balanced letter-spacing */
-.text-nav-link {
-  font-family: var(--font-sans);
-  font-size: clamp(0.875rem, 0.2vw + 0.825rem, 1rem);
-  font-weight: 500;
-  text-transform: none;
-  letter-spacing: normal;
-  line-height: 1.2;
-}
-
-/* Buttons: 14–16px Inter, professional weight */
-.text-btn-editorial,
-.text-btn {
-  font-family: var(--font-sans);
-  font-size: clamp(0.875rem, 0.2vw + 0.825rem, 1rem);
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: normal;
-  line-height: 1.2;
-}
-
-/* Section Badges / Eyebrows: Inter Sans, 11–13px, Medium/Semibold */
-.text-eyebrow,
-.badge-label {
-  font-family: var(--font-sans);
-  font-size: clamp(0.6875rem, 0.2vw + 0.625rem, 0.8125rem);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
-  color: var(--color-supporting-text);
-}
-
-/* Technical Information / Metadata: Strictly IBM Plex Mono */
-.tech-meta,
-.tech-spec {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-}
-
-/* Body Text: Mobile 16px, Desktop 16–18px Inter */
-.text-body-editorial,
-.text-body {
-  font-family: var(--font-body);
-  font-size: clamp(1rem, 0.3vw + 0.925rem, 1.125rem);
-  line-height: 1.6;
-  color: var(--color-body-text);
-  font-weight: 400;
+  line-height: 1.25;
 }
 
 .text-body-lg {
-  font-family: var(--font-body);
-  font-size: clamp(1.0625rem, 0.5vw + 0.95rem, 1.25rem);
-  line-height: 1.55;
-  color: var(--color-body-text);
-  font-weight: 400;
+  font-size: clamp(1rem, 1.2vw + 0.5rem, 1.125rem);
+  line-height: 1.75;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.text-body {
+  font-size: clamp(0.9375rem, 1vw + 0.4rem, 1rem);
+  line-height: 1.75;
+  color: #0f172a;
+  font-weight: 600;
 }
 
 /* ═══════════════════════════════════════
-   COMPONENT BASE UTILITIES & SPACING
+   COMPONENT BASE UTILITIES
 ═══════════════════════════════════════ */
 
-/* Section padding: Desktop 80-96px, Tablet 64-72px, Mobile 48-56px */
 .section-padding {
-  padding-top: clamp(3rem, 5vw, 6rem);
-  padding-bottom: clamp(3rem, 5vw, 6rem);
+  padding-top: clamp(3rem, 6vw, var(--space-24));
+  padding-bottom: clamp(3rem, 6vw, var(--space-24));
 }
 
 .container-wide {
   width: 100%;
-  max-width: 1400px;
+  max-width: 1280px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container-wide {
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
 }
 
 .container-narrow {
   width: 100%;
-  max-width: 960px;
+  max-width: 800px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
 }
 
-/* ═══════════════════════════════════════
-   RESPONSIVE CONTAINER BREAKPOINTS
-═══════════════════════════════════════ */
-
-/* Tablets (640px+) */
 @media (min-width: 640px) {
-  .section-padding {
-    padding-top: clamp(4rem, 4.5vw, 4.5rem);
-    padding-bottom: clamp(4rem, 4.5vw, 4.5rem);
-  }
-  .container-wide {
-    padding-left: 1.75rem;
-    padding-right: 1.75rem;
-  }
   .container-narrow {
-    padding-left: 1.75rem;
-    padding-right: 1.75rem;
-  }
-}
-
-/* Laptops / Desktops (1024px+) */
-@media (min-width: 1024px) {
-  .section-padding {
-    padding-top: clamp(5rem, 6vw, 6rem);
-    padding-bottom: clamp(5rem, 6vw, 6rem);
-  }
-  .container-wide {
-    max-width: 1360px;
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
-  }
-  .container-narrow {
-    max-width: 960px;
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
-  }
-}
-
-/* Large Desktop monitors (1280px+) */
-@media (min-width: 1280px) {
-  .container-wide {
-    max-width: 1400px;
-    padding-left: 3rem;
-    padding-right: 3rem;
-  }
-  .container-narrow {
-    max-width: 1080px;
-    padding-left: 3rem;
-    padding-right: 3rem;
-  }
-}
-
-/* Ultra-wide (1440px+) */
-@media (min-width: 1440px) {
-  .container-wide {
-    max-width: 1440px;
-    padding-left: 3.5rem;
-    padding-right: 3.5rem;
-  }
-  .container-narrow {
-    max-width: 1140px;
-    padding-left: 3.5rem;
-    padding-right: 3.5rem;
-  }
-}
-
-/* ═══════════════════════════════════════
-   MOBILE-SPECIFIC OVERRIDES (<640px)
-═══════════════════════════════════════ */
-
-@media (max-width: 639px) {
-  /* Section padding — compact 48-56px on mobile */
-  .section-padding {
-    padding-top: 3rem;
-    padding-bottom: 3rem;
-  }
-  .container-wide {
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
-  }
-  .container-narrow {
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
-  }
-
-  /* Small mobile (<360px) */
-  @media (max-width: 359px) {
-    .container-wide,
-    .container-narrow {
-      padding-left: 1rem;
-      padding-right: 1rem;
-    }
-  }
-
-  /* Typography — mobile sizes */
-  .text-hero {
-    font-size: 1.65rem;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-  }
-
-  .text-section-title {
-    font-size: 1.35rem;
-    line-height: 1.25;
-  }
-
-  .text-body-lg {
-    font-size: 0.9375rem;
-    line-height: 1.65;
-  }
-
-  .text-body {
-    font-size: 0.875rem;
-    line-height: 1.65;
-  }
-
-  /* Buttons — full-width stacking on mobile */
-  .btn {
-    padding: 0.625rem 1.25rem;
-    font-size: 0.875rem;
-    min-height: 40px;
-  }
-
-  .btn-lg {
-    padding: 0.75rem 1.5rem;
-    font-size: 0.9375rem;
-  }
-
-  /* Cards — reduced padding */
-  .card {
-    padding: 1rem;
-    border-radius: 1rem;
-  }
-
-  /* Badge — smaller on mobile */
-  .badge {
-    font-size: 0.625rem;
-    padding: 0.2rem 0.625rem;
-    gap: 0.25rem;
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
   }
 }
 
@@ -813,78 +260,37 @@ body {
 }
 
 .btn-primary {
-  background: #27313A;
-  color: #FFFFFF;
-  border: 1px solid #27313A;
-  box-shadow: 0 2px 10px rgba(23, 25, 28, 0.12);
+  background: var(--accent);
+  color: white;
+  box-shadow: var(--shadow-accent);
 }
 
 .btn-primary:hover {
-  background: #34414D;
-  border-color: #34414D;
-  box-shadow: 0 6px 18px rgba(23, 25, 28, 0.18);
-}
-
-.btn-primary:active {
-  background: #17191C;
-  border-color: #17191C;
+  background: var(--accent-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 28px rgba(37,99,235,0.35);
 }
 
 .btn-secondary {
-  background: #FFFFFF;
-  color: #27313A;
-  border: 1px solid #D9E2EE;
-  box-shadow: 0 1px 4px rgba(23, 25, 28, 0.05);
+  background: transparent;
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
 }
 
 .btn-secondary:hover {
-  background: #EDF4FF;
-  border-color: #C2D4EB;
-  color: #17191C;
+  background: var(--surface-2);
+  border-color: var(--text-muted);
 }
 
-.btn-secondary:active {
-  background: #DCEAFF;
+.btn-navy {
+  background: var(--navy);
+  color: white;
+  box-shadow: var(--shadow-navy);
 }
 
-.btn-navy,
-.btn-dark {
-  background: #27313A;
-  color: #FFFFFF;
-  border: 1px solid #27313A;
-  box-shadow: 0 2px 10px rgba(23, 25, 28, 0.12);
-}
-
-.btn-navy:hover,
-.btn-dark:hover {
-  background: #34414D;
-  border-color: #34414D;
-  box-shadow: 0 6px 18px rgba(23, 25, 28, 0.18);
-}
-
-.btn-light {
-  background: #EDF4FF;
-  color: #27313A;
-  border: 1px solid #EDF4FF;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-}
-
-.btn-light:hover {
-  background: #DCEAFF;
-  border-color: #DCEAFF;
-  color: #17191C;
-}
-
-.btn-outline {
-  background: transparent;
-  color: #27313A;
-  border: 1px solid #D9E2EE;
-}
-
-.btn-outline:hover {
-  background: #EDF4FF;
-  border-color: #C2D4EB;
-  color: #17191C;
+.btn-navy:hover {
+  background: var(--navy-light);
+  transform: translateY(-1px);
 }
 
 .btn-ghost {
@@ -938,12 +344,11 @@ body {
 }
 
 .fluid-container {
-  width: 100%;
-  max-width: 1280px;
+  width: clamp(280px, 94vw, 1280px);
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
+  padding-left: clamp(0.75rem, 2vw, 1.5rem);
+  padding-right: clamp(0.75rem, 2vw, 1.5rem);
 }
 
 /* ═══════════════════════════════════════
@@ -1007,24 +412,16 @@ body {
 ═══════════════════════════════════════ */
 
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 .animate-marquee {
-  animation: marquee 35s linear infinite;
+  animation: marquee 30s linear infinite;
 }
 
-.animate-marquee:hover,
-.animate-marquee:focus-within,
-.animate-marquee.pause {
+.animate-marquee:hover {
   animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    animation: none;
-  }
 }
 
 /* ═══════════════════════════════════════
@@ -1070,7 +467,11 @@ body {
    FOCUS STYLES (Accessibility)
 ═══════════════════════════════════════ */
 
-
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
 
 /* ═══════════════════════════════════════
    PULSE ANIMATION
@@ -1127,15 +528,21 @@ body {
   color: var(--accent-dark);
 }
 
-/* Custom Scrollbar Utility */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+.animate-marquee.pause {
+  animation-play-state: paused;
+}
+
+/* Custom Scrollbar Utility */
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;
 }
@@ -1151,1205 +558,3 @@ body {
   background: rgba(255, 255, 255, 0.15);
 }
 
-/* ═══════════════════════════════════════
-   PHASE 2B: PRECISION HERO SURFACES
-   Light-First Swiss Industrial / Aerospace Canvas
-   ═══════════════════════════════════════ */
-
-.hero-precision-surface {
-  background:
-    radial-gradient(ellipse 80% 55% at 72% 18%, rgba(37, 99, 235, 0.065) 0%, transparent 70%),
-    radial-gradient(ellipse 55% 45% at 88% 68%, rgba(6, 182, 212, 0.055) 0%, transparent 68%),
-    linear-gradient(180deg, #ffffff 0%, #f4f7fb 58%, #eef3f9 100%);
-}
-
-.hero-blueprint-grid {
-  background-image:
-    linear-gradient(to right, rgba(203, 213, 225, 0.42) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(203, 213, 225, 0.42) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-.text-hero-precision {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(1.9rem, 3.1vw + 0.55rem, 3.35rem);
-  letter-spacing: -0.03em;
-  line-height: 1.09;
-}
-
-@media (max-width: 639px) {
-  .text-hero-precision {
-    font-size: 1.9rem;
-    line-height: 1.12;
-    letter-spacing: -0.025em;
-  }
-}
-
-@keyframes hero-signal-flow {
-  0% {
-    stroke-dashoffset: 48;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-signal-trace {
-    animation: hero-signal-flow 2.8s linear infinite;
-  }
-
-  .hero-enter {
-    animation: hero-restrained-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .hero-enter-d1 {
-    animation: hero-restrained-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
-  }
-
-  .hero-enter-d2 {
-    animation: hero-restrained-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
-  }
-
-  .hero-enter-d3 {
-    animation: hero-restrained-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
-  }
-}
-
-@keyframes hero-restrained-enter {
-  from {
-    transform: translate3d(0, 8px, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-/* Light Gradient Enterprise Hero (Phase H2 Minimal Refinement) */
-.hero-fullscreen {
-  background:
-    radial-gradient(ellipse 65% 50% at 85% 15%, rgba(139, 92, 246, 0.12) 0%, transparent 60%),
-    radial-gradient(ellipse 55% 45% at 15% 30%, rgba(99, 102, 241, 0.10) 0%, transparent 55%),
-    radial-gradient(ellipse 70% 60% at 50% 90%, rgba(37, 99, 235, 0.06) 0%, transparent 70%),
-    linear-gradient(120deg, #F0EDFF 0%, #E8F1FF 48%, #FFFFFF 100%);
-  position: relative;
-}
-
-.hero-fullscreen-img {
-  display: none !important;
-}
-
-.hero-fullscreen-scrim {
-  display: none !important;
-}
-
-/* ═══════════════════════════════════════
-   CALDIM 2.0 FOUNDATION PRIMITIVES (PHASE 3A)
-   Additive & Opt-In for Future Phase Migration
-   ═══════════════════════════════════════ */
-
-.container-caldim {
-  width: 100%;
-  max-width: var(--caldim-container-max);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-
-.container-caldim-narrow {
-  width: 100%;
-  max-width: var(--caldim-container-narrow);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-
-@media (min-width: 640px) {
-  .container-caldim,
-  .container-caldim-narrow {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .container-caldim,
-  .container-caldim-narrow {
-    padding-left: 2rem;
-    padding-right: 2rem;
-  }
-}
-
-/* Asymmetric 12-Column Grid System */
-.grid-caldim {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1.25rem, 2.5vw, 2rem);
-}
-
-.grid-caldim-asymmetric {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1.75rem, 4vw, 3.25rem);
-  align-items: center;
-}
-
-.grid-caldim-editorial {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1.75rem, 4vw, 3.5rem);
-  align-items: start;
-}
-
-.grid-caldim-reverse {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1.75rem, 4vw, 3.25rem);
-  align-items: center;
-}
-
-@media (min-width: 1024px) {
-  .grid-caldim {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-  .grid-caldim-asymmetric {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-  .grid-caldim-editorial {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  }
-  .grid-caldim-reverse {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
-}
-
-/* Typography Hierarchy */
-.type-display {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(1.9rem, 3.1vw + 0.55rem, 3.375rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  color: var(--caldim-navy-deep);
-}
-
-.type-heading {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(1.625rem, 2.1vw + 0.7rem, 2.625rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: var(--caldim-navy-deep);
-}
-
-.type-subheading {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.125rem, 1vw + 0.75rem, 1.5rem);
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-  color: var(--caldim-ink-primary);
-}
-
-.type-body {
-  font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: clamp(0.9375rem, 0.35vw + 0.85rem, 1.0625rem);
-  line-height: 1.65;
-  color: var(--caldim-text-body);
-  max-width: 64ch;
-}
-
-.type-label {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: var(--caldim-ink-primary);
-}
-
-.type-technical {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: 0.6875rem;
-  line-height: 1.25;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--caldim-blue);
-}
-
-/* Reusable Accessible Buttons */
-.btn-caldim-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.75rem 1.375rem;
-  border-radius: var(--caldim-radius-control);
-  background-color: var(--caldim-blue);
-  color: var(--caldim-white);
-  font-family: var(--font-sans);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.25;
-  border: 1px solid transparent;
-  box-shadow: var(--caldim-shadow-btn);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-caldim-primary:hover {
-  background-color: var(--caldim-blue-hover);
-  transform: translateY(-1px);
-}
-
-.btn-caldim-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.75rem 1.375rem;
-  border-radius: var(--caldim-radius-control);
-  background-color: var(--caldim-white);
-  color: var(--caldim-navy-deep);
-  font-family: var(--font-sans);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.25;
-  border: 1px solid var(--caldim-border-strong);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-caldim-secondary:hover {
-  background-color: var(--caldim-surface-secondary);
-  border-color: var(--caldim-blue);
-  color: var(--caldim-blue);
-}
-
-/* Light-First Surfaces, Instrument Panels, Badges & Hairlines */
-.surface-caldim {
-  background-color: var(--caldim-white);
-  border: 1px solid var(--caldim-border);
-  border-radius: var(--caldim-radius-surface);
-  box-shadow: var(--caldim-shadow-surface);
-  color: var(--caldim-text-primary);
-}
-
-.surface-caldim-secondary {
-  background-color: var(--caldim-surface-secondary);
-  border: 1px solid var(--caldim-border);
-  border-radius: var(--caldim-radius-surface);
-  color: var(--caldim-text-muted-alt);
-}
-
-.surface-caldim-panel {
-  background-color: var(--caldim-white);
-  border: 1px solid var(--caldim-border-strong);
-  border-radius: var(--caldim-radius-surface);
-  box-shadow: var(--caldim-shadow-panel);
-  overflow: hidden;
-}
-
-.badge-caldim {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.625rem;
-  border-radius: var(--radius-full);
-  background-color: var(--caldim-blue-soft);
-  color: var(--caldim-blue-hover);
-  border: 1px solid rgba(29, 78, 216, 0.2);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.divider-caldim {
-  width: 100%;
-  height: 1px;
-  background-color: var(--caldim-border);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .btn-caldim-primary:hover {
-    transform: none;
-  }
-}
-
-/* ═══════════════════════════════════════
-   CALDIM 2.0 HOMEPAGE RHYTHM INTEGRATION
-   ═══════════════════════════════════════ */
-main[data-page="home"] #ai-agents {
-  background-color: var(--caldim-surface-secondary, #EEF3F9);
-}
-
-/* ── PREMIUM ENTERPRISE UTILITY CLASSES ── */
-.gradient-primary-text {
-  background: linear-gradient(135deg, #102A43 0%, #163B5C 50%, #2563EB 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.gradient-secondary-text {
-  background: linear-gradient(135deg, #2563EB 0%, #06B6D4 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.gradient-primary-bg {
-  background: linear-gradient(135deg, #102A43 0%, #163B5C 50%, #2563EB 100%);
-}
-
-.gradient-secondary-bg {
-  background: linear-gradient(135deg, #2563EB 0%, #06B6D4 100%);
-}
-
-.btn-premium-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  color: #FFFFFF;
-  background: #2563EB;
-  box-shadow: 0 4px 16px -2px rgba(37, 99, 235, 0.35);
-  transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-premium-primary:hover {
-  background: #1D4ED8;
-  box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.5);
-  transform: translateY(-1px);
-}
-
-.btn-premium-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  color: #172554;
-  background: #FFFFFF;
-  border: 1px solid #CBD5E1;
-  transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-premium-secondary:hover {
-  background: #F8FAFC;
-  border-color: #2563EB;
-  color: #2563EB;
-}
-
-.premium-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 0.75rem;
-  box-shadow: 0 4px 14px rgba(16, 42, 67, 0.04);
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
-}
-
-.premium-card:hover {
-  border-color: #CBD5E1;
-  box-shadow: 0 12px 28px -4px rgba(16, 42, 67, 0.08);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .btn-premium-primary:hover,
-  .premium-card:hover {
-    transform: none;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   CALDIM CLEAN ARCHITECTURAL PANEL STACKING TRANSITIONS
-   - Clean, straight section boundaries with zero clip-paths or curved masks
-   - Exactly 3 designated incoming dark panels glide over preceding white panels
-   - Dedicated stage-pinned-track controlling sticky lifetime cleanly
-   - Deep physical elevation shadows creating stacked card aesthetic
-   - Complete unpinning once covered, preventing multi-section collisions
-══════════════════════════════════════════════════════════════════════════ */
-
-.stage-pair-container,
-.stage-pinned-track,
-.stage-pinned-white,
-.stage-rising-dark,
-.stage-footer-container,
-.stage-footer-pinned-track,
-.stage-footer-rising,
-.stage-container,
-.product-pair-container,
-.product-pinned-track,
-.product-stage-standalone,
-.product-stage-white-pinned,
-.product-stage-black-rising,
-.product-stage-white-normal,
-.product-stage-dark-normal,
-.product-stage-top-white,
-.product-stage-rect-white,
-.product-stage-butterfly-dark,
-.product-stage-content,
-[id$="-panel-wrapper"],
-[id$="-panel-wrapper"] > div {
-  box-shadow: none !important;
-  filter: none !important;
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   CALDIM PRODUCT SHOWCASE STAGE ARCHITECTURE (2-WHITE + 1-DARK REPEATING)
-   - Video Sequence: 2 White Rectangular stages followed by 1 Dark Butterfly stage
-   - White stages: Straight rectangular boundaries (#FFFFFF), natural scrolling
-   - Dark stages: Symmetrical butterfly top and bottom boundaries (#071B34)
-   - Overlaps achieved via z-index and geometry layering in natural document flow
-   - 100% natural browser scrolling: zero sticky tracks, zero scroll hijacking
-   ══════════════════════════════════════════════════════════════════════ */
-#process-automation {
-  margin-top: 0;
-  position: relative;
-  z-index: 4;
-  background-color: #FFFFFF;
-}
-
-@media (min-width: 1024px) {
-  #process-automation {
-    margin-top: 0;
-    position: relative;
-    z-index: 4;
-  }
-
-  /* Stage 01: Top White Stage (CALTIMS) — Sits directly below 90px Main Navbar */
-  .product-stage-top-white {
-    position: relative !important;
-    top: auto !important;
-    width: 100%;
-    min-height: calc(100vh - 90px);
-    min-height: calc(100svh - 90px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #FFFFFF;
-    z-index: 10;
-  }
-
-  /* Rectangular White Stages (Videos 02, 04, 05, 07, 08, 10, 11) */
-  .product-stage-rect-white {
-    position: relative !important;
-    top: auto !important;
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100svh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #FFFFFF;
-    z-index: 10;
-  }
-
-  /* Dark Butterfly Stages (Videos 03, 06, 09) */
-  .product-stage-butterfly-dark {
-    position: relative !important;
-    top: auto !important;
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100svh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: transparent !important;
-    z-index: 20;
-  }
-
-  /* Backward-compatible stage class aliases */
-  .product-stage-standalone {
-    position: relative !important;
-    width: 100%;
-    min-height: calc(100vh - 90px);
-    min-height: calc(100svh - 90px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .product-stage-white-normal {
-    position: relative !important;
-    top: auto !important;
-    z-index: 10;
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100svh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .product-stage-dark-normal {
-    position: relative !important;
-    top: auto !important;
-    z-index: 20;
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100svh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .product-stage-content {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-  }
-}
-
-@media (max-width: 1023px) {
-  #process-automation {
-    margin-top: 0 !important;
-    position: relative;
-    z-index: 4;
-    background-color: #FFFFFF;
-  }
-
-  .product-stage-top-white,
-  .product-stage-rect-white,
-  .product-stage-butterfly-dark,
-  .product-stage-standalone,
-  .product-stage-white-pinned,
-  .product-stage-white-normal,
-  .product-stage-dark-normal,
-  .product-stage-black-rising {
-    position: relative !important;
-    top: auto !important;
-    width: 100%;
-    height: auto !important;
-    min-height: 100vh;
-    min-height: 100svh;
-  }
-
-  .product-stage-content {
-    position: relative;
-    width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .product-stage-top-white,
-  .product-stage-rect-white,
-  .product-stage-butterfly-dark {
-    position: relative !important;
-    top: auto !important;
-    height: auto !important;
-  }
-}
-
-.stage-pair-container,
-.stage-footer-container,
-.product-pair-container {
-  position: relative;
-  width: 100%;
-  isolation: isolate;
-  background-color: #FFFFFF;
-}
-
-@media (min-width: 1024px) {
-  /* Controlled track for pinned section providing deterministic sticky lifetime */
-  .stage-pinned-track,
-  .stage-footer-pinned-track,
-  .product-pinned-track {
-    position: relative;
-    width: 100%;
-    min-height: 200vh;
-    height: 200svh;
-  }
-
-  /* Outgoing section stays pinned at top until incoming section covers it */
-  .stage-pinned-white,
-  .product-stage-white-pinned {
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 10;
-    width: 100%;
-    min-height: 100vh;
-    height: 100svh;
-  }
-  
-  /* Incoming section rises smoothly over pinned section with clean boundary */
-  .stage-rising-dark,
-  .stage-footer-rising,
-  .product-stage-black-rising {
-    position: relative !important;
-    margin-top: -100vh !important;
-    margin-top: -100svh !important;
-    z-index: 20;
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100svh;
-    box-shadow: none !important;
-    border-top: none !important;
-  }
-
-  #site-footer.stage-footer-rising,
-  #site-footer {
-    background: linear-gradient(105deg, #CFD9EE 0%, #DED9EB 52%, #F0D9D0 100%) !important;
-  }
-
-  /* Backward compatibility: neutralize legacy classes */
-  .stage-container {
-    position: relative;
-    width: 100%;
-    isolation: isolate;
-  }
-  .shutter-outgoing {
-    position: relative;
-    margin-bottom: 0;
-  }
-  .shutter-sticky-under {
-    position: sticky;
-    top: 0;
-    margin-bottom: 0;
-  }
-}
-
-@media (max-width: 1023px) {
-  .stage-pinned-track,
-  .stage-footer-pinned-track,
-  .product-pinned-track {
-    position: relative;
-    width: 100%;
-    height: auto !important;
-    min-height: auto !important;
-  }
-  .stage-pinned-white,
-  .product-stage-white-pinned {
-    position: relative !important;
-    top: auto !important;
-    width: 100%;
-    height: auto !important;
-    min-height: 100vh;
-    min-height: 100svh;
-  }
-  .stage-rising-dark,
-  .product-stage-black-rising,
-  .product-stage-butterfly-dark {
-    position: relative !important;
-    margin-top: -34px !important;
-    z-index: 20;
-    width: 100%;
-    box-shadow: none !important;
-    border-top: none !important;
-    min-height: 100vh;
-    min-height: 100svh;
-    background-color: transparent !important;
-  }
-
-  .stage-footer-rising {
-    position: relative !important;
-    margin-top: -34px !important;
-    z-index: 20;
-    width: 100%;
-    box-shadow: none !important;
-    border-top: none !important;
-    min-height: 100vh;
-    min-height: 100svh;
-    background: linear-gradient(105deg, #CFD9EE 0%, #DED9EB 52%, #F0D9D0 100%) !important;
-  }
-  .stage-container {
-    position: relative;
-    width: 100%;
-    isolation: isolate;
-  }
-}
-
-/* Accessible Reduced-Motion fallback: clean static vertical rhythm without overlap */
-@media (prefers-reduced-motion: reduce) {
-  #hero,
-  #about,
-  #video2-showcase,
-  #cta {
-    position: relative !important;
-    top: auto !important;
-  }
-  .stage-pinned-track,
-  .stage-footer-pinned-track,
-  .product-pinned-track {
-    height: auto !important;
-  }
-  .stage-pinned-white,
-  .product-stage-white-pinned,
-  .shutter-sticky-under {
-    position: relative !important;
-    top: auto !important;
-    margin-bottom: 0 !important;
-  }
-  .stage-rising-dark,
-  .stage-footer-rising,
-  .product-stage-black-rising,
-  .shutter-outgoing {
-    position: relative !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   CALDIM GLOBAL CURSOR SYSTEM
-   - Hides default browser cursor on desktop when CaldimCursor is mounted
-   - Preserves native text cursor on input, textarea, and editable elements
-   - Immediately falls back to default OS pointer on touch / coarse screens
-   ══════════════════════════════════════════════════════════════════════ */
-@media (pointer: fine) {
-  html.caldim-custom-cursor-active,
-  html.caldim-custom-cursor-active body,
-  html.caldim-custom-cursor-active a,
-  html.caldim-custom-cursor-active button,
-  html.caldim-custom-cursor-active [role="button"],
-  html.caldim-custom-cursor-active summary,
-  html.caldim-custom-cursor-active video,
-  html.caldim-custom-cursor-active iframe,
-  html.caldim-custom-cursor-active .cursor-pointer {
-    cursor: none !important;
-  }
-
-  /* Preserve native I-beam cursor for precise text selection and form inputs */
-  html.caldim-custom-cursor-active input[type="text"],
-  html.caldim-custom-cursor-active input[type="email"],
-  html.caldim-custom-cursor-active input[type="tel"],
-  html.caldim-custom-cursor-active input[type="password"],
-  html.caldim-custom-cursor-active input[type="number"],
-  html.caldim-custom-cursor-active textarea,
-  html.caldim-custom-cursor-active [contenteditable="true"] {
-    cursor: text !important;
-  }
-
-  html.caldim-custom-cursor-active select {
-    cursor: pointer !important;
-  }
-}
-
-@media (pointer: coarse) {
-  html.caldim-custom-cursor-active,
-  html.caldim-custom-cursor-active body {
-    cursor: auto !important;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   CALDIM FLOATING CONNECT WIDGET
-   - Anchored fixed at bottom-right respecting mobile safe-area insets
-   - Responsive circular dimensions: 74px mobile, 86px tablet, 98px desktop
-   ══════════════════════════════════════════════════════════════════════ */
-.caldim-connect-widget {
-  position: fixed;
-  z-index: 85;
-  bottom: max(16px, env(safe-area-inset-bottom, 0px));
-  right: max(16px, env(safe-area-inset-right, 0px));
-  width: 74px;
-  height: 74px;
-  border-radius: 9999px;
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition:
-    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 240ms ease-out,
-    border-color 240ms ease-out,
-    box-shadow 240ms ease-out;
-}
-
-.caldim-connect-widget[data-footer-visible="true"] {
-  opacity: 0;
-  transform: translate3d(0, 14px, 0) scale(0.92);
-  pointer-events: none;
-}
-
-@media (min-width: 640px) {
-  .caldim-connect-widget {
-    bottom: max(24px, env(safe-area-inset-bottom, 0px));
-    right: max(24px, env(safe-area-inset-right, 0px));
-    width: 86px;
-    height: 86px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .caldim-connect-widget {
-    width: 98px;
-    height: 98px;
-  }
-}
-
-@media (hover: hover) {
-  .caldim-connect-widget[data-footer-visible="false"]:hover {
-    transform: translate3d(0, -2px, 0) scale(1);
-  }
-}
-
-.caldim-connect-widget[data-footer-visible="false"]:active {
-  transform: translate3d(0, 0, 0) scale(0.98);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .caldim-connect-widget,
-  .caldim-connect-widget[data-footer-visible="true"],
-  .caldim-connect-widget[data-footer-visible="false"]:hover {
-    transition: opacity 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
-  }
-  .caldim-connect-widget[data-footer-visible="true"] {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   CALDIM FOOTER BACK-TO-TOP PLAYFUL EMOJI & ARROW COORDINATION
-   - Occasional restrained upward peek animation + coordinated hover lift
-   - Fully disabled under prefers-reduced-motion
-   ══════════════════════════════════════════════════════════════════════ */
-@keyframes caldim-emoji-peek {
-  0%, 78%, 100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  84% {
-    transform: translateY(-3px) rotate(-6deg);
-  }
-  90% {
-    transform: translateY(0) rotate(2deg);
-  }
-  94% {
-    transform: translateY(-1.5px) rotate(-3deg);
-  }
-}
-
-.caldim-backtotop-emoji {
-  display: inline-block;
-  transform-origin: center bottom;
-  animation: caldim-emoji-peek 5.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.caldim-backtotop-arrow {
-  display: inline-flex;
-  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms ease-out;
-}
-
-@media (hover: hover) {
-  .caldim-backtotop-trigger:hover .caldim-backtotop-emoji {
-    animation: none;
-    transform: translateY(-3.5px) rotate(-8deg) scale(1.06);
-  }
-  .caldim-backtotop-trigger:hover .caldim-backtotop-arrow {
-    transform: translateY(-3.5px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .caldim-backtotop-emoji,
-  .caldim-backtotop-arrow,
-  .caldim-backtotop-trigger:hover .caldim-backtotop-emoji,
-  .caldim-backtotop-trigger:hover .caldim-backtotop-arrow {
-    animation: none !important;
-    transform: none !important;
-    transition: none !important;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   CALDIM CORPORATE SPLASH SCREEN
-   - Pre-paint curtain prevents homepage flash on initial session entry
-   - Locks background scroll cleanly during splash without layout jump
-   ══════════════════════════════════════════════════════════════════════ */
-html[data-caldim-splash="pending"] body,
-html[data-caldim-splash="active"] body {
-  overflow: hidden !important;
-  overscroll-behavior: none;
-}
-
-html[data-caldim-splash="pending"]::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  background: linear-gradient(145deg, #FFFFFF 0%, #F7FAFF 58%, #EDF4FF 100%);
-  pointer-events: none;
-}
-
-@keyframes caldim-splash-fade-scale {
-  from {
-    opacity: 0;
-    transform: scale(0.95) translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes caldim-splash-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes caldim-splash-line-draw {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.caldim-splash-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: linear-gradient(145deg, #FFFFFF 0%, #F7FAFF 58%, #EDF4FF 100%);
-  opacity: 1;
-  transform: scale(1);
-  transition:
-    opacity 440ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 440ms cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
-}
-
-.caldim-splash-overlay.is-exiting {
-  opacity: 0;
-  transform: scale(1.012);
-  pointer-events: none;
-}
-
-.caldim-splash-content {
-  width: 100%;
-  max-width: 440px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.caldim-splash-mark-wrap {
-  animation: caldim-splash-fade-scale 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.caldim-splash-wordmark {
-  animation: caldim-splash-fade-up 440ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
-}
-
-.caldim-splash-rule-track {
-  width: 176px;
-  height: 2px;
-  border-radius: 9999px;
-  background-color: #D9E2EE;
-  overflow: hidden;
-  margin: 18px auto 16px;
-}
-
-@media (min-width: 640px) {
-  .caldim-splash-rule-track {
-    width: 220px;
-  }
-}
-
-.caldim-splash-rule-fill {
-  width: 100%;
-  height: 100%;
-  background-color: #2563EB;
-  transform-origin: left center;
-  transform: scaleX(0);
-  animation: caldim-splash-line-draw 680ms cubic-bezier(0.16, 1, 0.3, 1) 240ms forwards;
-}
-
-.caldim-splash-tagline {
-  animation: caldim-splash-fade-up 440ms cubic-bezier(0.16, 1, 0.3, 1) 500ms both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .caldim-splash-overlay {
-    transition: opacity 160ms ease-out;
-  }
-  .caldim-splash-overlay.is-exiting {
-    transform: none;
-  }
-  .caldim-splash-mark-wrap,
-  .caldim-splash-wordmark,
-  .caldim-splash-tagline {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  .caldim-splash-rule-fill {
-    animation: none !important;
-    transform: scaleX(1) !important;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   CALDIM GET IN TOUCH SPLIT-PILL ANIMATED CTA
-   - Unified soft drop-shadow around combined pill + concave neck + circle
-   - On hover / focus / tap, ONLY the circular arrow slides cleanly right
-   - Left "Get in Touch" pill stays 100% stationary
-   ══════════════════════════════════════════════════════════════════════ */
-.caldim-get-in-touch-wrap {
-  filter: drop-shadow(0 3px 10px rgba(23, 25, 28, 0.12));
-  transition: filter 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.caldim-get-in-touch-bridge {
-  transform-origin: left center;
-  transition:
-    opacity 200ms cubic-bezier(0.16, 1, 0.3, 1) 40ms,
-    transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.caldim-get-in-touch-circle {
-  transform: translate3d(0, 0, 0);
-}
-
-.caldim-get-in-touch-arrow {
-  transform: translate3d(0, 0, 0) rotate(-45deg);
-}
-
-@media (hover: hover) {
-  .caldim-get-in-touch-btn:hover .caldim-get-in-touch-wrap,
-  .caldim-get-in-touch-btn:focus-visible .caldim-get-in-touch-wrap {
-    filter: drop-shadow(0 6px 14px rgba(23, 25, 28, 0.16));
-  }
-
-  .caldim-get-in-touch-btn:hover .caldim-get-in-touch-bridge,
-  .caldim-get-in-touch-btn:focus-visible .caldim-get-in-touch-bridge {
-    opacity: 0;
-    transform: scaleX(0.25);
-    transition:
-      opacity 140ms ease-out,
-      transform 180ms ease-out;
-  }
-
-  .caldim-get-in-touch-btn:hover .caldim-get-in-touch-circle,
-  .caldim-get-in-touch-btn:focus-visible .caldim-get-in-touch-circle {
-    transform: translate3d(8px, 0, 0);
-  }
-
-  .caldim-get-in-touch-btn:hover .caldim-get-in-touch-arrow,
-  .caldim-get-in-touch-btn:focus-visible .caldim-get-in-touch-arrow {
-    transform: translate3d(2px, 0, 0) rotate(0deg);
-  }
-}
-
-.caldim-get-in-touch-btn:active .caldim-get-in-touch-bridge {
-  opacity: 0;
-  transform: scaleX(0.25);
-}
-
-.caldim-get-in-touch-btn:active .caldim-get-in-touch-circle {
-  transform: translate3d(6px, 0, 0);
-}
-
-.caldim-get-in-touch-btn:active .caldim-get-in-touch-arrow {
-  transform: translate3d(1.5px, 0, 0) rotate(0deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .caldim-get-in-touch-btn:hover .caldim-get-in-touch-circle,
-  .caldim-get-in-touch-btn:focus-visible .caldim-get-in-touch-circle,
-  .caldim-get-in-touch-btn:active .caldim-get-in-touch-circle,
-  .caldim-get-in-touch-btn:hover .caldim-get-in-touch-bridge,
-  .caldim-get-in-touch-btn:focus-visible .caldim-get-in-touch-bridge,
-  .caldim-get-in-touch-btn:active .caldim-get-in-touch-bridge {
-    transform: none !important;
-    opacity: 1 !important;
-    transition: none !important;
-  }
-
-  .caldim-get-in-touch-btn .caldim-get-in-touch-arrow,
-  .caldim-get-in-touch-btn:hover .caldim-get-in-touch-arrow,
-  .caldim-get-in-touch-btn:focus-visible .caldim-get-in-touch-arrow,
-  .caldim-get-in-touch-btn:active .caldim-get-in-touch-arrow {
-    transform: rotate(-45deg) !important;
-    transition: none !important;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   CALDIM NAVBAR CENTER-OUT UNDERLINE INTERACTION
-   - Thin hairline underline scoped to label text width
-   - Hover originates from a short centered segment and expands smoothly
-   - Active route underline stays independent and persistent while others are hovered
-   ══════════════════════════════════════════════════════════════════════ */
-.caldim-nav-underline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 1.5px;
-  background-color: currentColor;
-  pointer-events: none;
-  transform-origin: center;
-  transform: scaleX(0.22);
-  opacity: 0;
-  will-change: transform, opacity;
-  transition:
-    transform 280ms cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 60ms;
-}
-
-.caldim-nav-link[data-active="true"] .caldim-nav-underline,
-.caldim-nav-link[aria-current="page"] .caldim-nav-underline {
-  transform: scaleX(1);
-  opacity: 1;
-  transition:
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .caldim-nav-link:hover .caldim-nav-underline {
-    transform: scaleX(1);
-    opacity: 1;
-    transition:
-      transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 140ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-}
-
-.caldim-nav-link:focus-visible .caldim-nav-underline {
-  transform: scaleX(1);
-  opacity: 1;
-  transition:
-    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 140ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .caldim-nav-underline {
-    transition: none !important;
-    transform: scaleX(1);
-  }
-}

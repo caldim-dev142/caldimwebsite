@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { FadeUp, CALDIM_EASE } from "../animations/Animations";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import { FadeUp } from "../animations/Animations";
 import { getIconComponent } from "@/utils/iconHelper";
 import staticProducts from "@/data/products.json";
 
@@ -12,311 +12,155 @@ interface Product {
   id: string;
   name: string;
   category: string;
-  tagline: string;
   description: string;
   contents: string;
+  color: string;
   iconName: string;
-  capabilities?: string[];
-  metrics?: string[];
-  hidden?: boolean;
 }
 
-const productsList: Product[] = (staticProducts as unknown as Product[]).filter(
-  (product) => !product.hidden && product.id !== "caltrack"
-);
-
 export const ProductsSection: React.FC = () => {
+  const [productsList, setProductsList] = useState<Product[]>(staticProducts as unknown as Product[]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    fetch("/api/admin/products")
+      .then(res => {
+        if (res.ok) return res.json();
+      })
+      .then(data => {
+        if (data && Array.isArray(data) && data.length > 0) {
+          setProductsList(data);
+        }
+      })
+      .catch(err => console.error("Error syncing products:", err));
+  }, []);
 
   const activeProduct = productsList[activeIndex] || productsList[0];
 
   if (!activeProduct) return null;
 
   const ActiveIcon = getIconComponent(activeProduct.iconName);
-  const activeNumber = String(activeIndex + 1).padStart(2, "0");
-
-  const handleTabKeyDown = (
-    e: React.KeyboardEvent<HTMLButtonElement>,
-    index: number
-  ) => {
-    let nextIndex: number | null = null;
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      nextIndex = (index + 1) % productsList.length;
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      nextIndex = (index - 1 + productsList.length) % productsList.length;
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      nextIndex = 0;
-    } else if (e.key === "End") {
-      e.preventDefault();
-      nextIndex = productsList.length - 1;
-    }
-
-    if (nextIndex !== null) {
-      setActiveIndex(nextIndex);
-      tabRefs.current[nextIndex]?.focus();
-    }
-  };
 
   return (
-    <section
-      className="bg-[var(--caldim-canvas,#F7F9FC)] border-b border-[var(--caldim-border,#E2E8F0)] py-16 sm:py-20 lg:py-24"
-      id="products"
-      aria-labelledby="products-heading"
-    >
-      <div className="container-caldim">
-        {/* Editorial Section Header */}
-        <FadeUp>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end pb-8 lg:pb-10 border-b border-[var(--caldim-border,#E2E8F0)]">
-            <div className="lg:col-span-7">
-              <span className="badge-caldim mb-4">
-                Enterprise Product Suite
-              </span>
-              <h2
-                id="products-heading"
-                className="type-heading text-[var(--caldim-navy-deep,#071B34)] max-w-[22ch]"
-              >
-                Software Built for Industrial Scale
-              </h2>
-              <div
-                aria-hidden="true"
-                className="h-[2px] w-14 bg-[var(--caldim-blue,#2563EB)] mt-5"
-              />
-            </div>
+    <section className="section-padding bg-[#020c1b] relative overflow-hidden border-b border-slate-900" id="products">
+      {/* Background glow effects */}
+      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-blue-900/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-purple-900/10 rounded-full blur-[100px] pointer-events-none" />
 
-            <div className="lg:col-span-5">
-              <p className="type-body text-[var(--caldim-text-body,#334155)]">
-                A specialized suite of enterprise-grade applications covering HR,
-                procurement, logistics, and resource management. Hover to explore
-                capabilities.
-              </p>
-            </div>
-          </div>
+      <div className="container-wide relative z-10">
+        <FadeUp className="mb-16 md:mb-24">
+          <div className="badge badge-accent mb-4 uppercase tracking-widest text-xs border-blue-900/50 bg-blue-900/20 text-blue-300">Enterprise Product Suite</div>
+          <h2 id="products-heading" className="text-4xl md:text-5xl font-900 text-white tracking-tight mb-4 max-w-3xl">
+            Software Built for Industrial Scale
+          </h2>
+          <p className="text-slate-200 font-600 text-lg max-w-2xl leading-relaxed">
+            A specialized suite of enterprise-grade applications covering HR, procurement, logistics, and resource management. Hover to explore capabilities.
+          </p>
         </FadeUp>
 
-        {/* Tier 1: Ten-Product Platform Index (5x2 Desktop/Tablet, 2x5 Mobile) */}
-        <div
-          role="tablist"
-          aria-label="Enterprise Product Suite Platforms"
-          className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3 pt-8 lg:pt-10"
-        >
-          {productsList.map((product, index) => {
-            const isSelected = index === activeIndex;
-            const ItemIcon = getIconComponent(product.iconName);
-            const itemCode = String(index + 1).padStart(2, "0");
+        <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-start min-h-[600px]">
 
-            return (
-              <button
-                key={product.id}
-                ref={(el) => {
-                  tabRefs.current[index] = el;
-                }}
-                id={`product-tab-${product.id}`}
-                role="tab"
-                type="button"
-                aria-selected={isSelected}
-                aria-controls="product-dossier-panel"
-                tabIndex={isSelected ? 0 : -1}
-                onClick={() => setActiveIndex(index)}
-                onPointerEnter={(e) => {
-                  if (e.pointerType === "mouse") {
-                    setActiveIndex(index);
-                  }
-                }}
-                onKeyDown={(e) => handleTabKeyDown(e, index)}
-                className={`relative text-left rounded-lg border p-3.5 sm:p-4 flex flex-col justify-between transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--caldim-blue,#2563EB)] focus-visible:ring-offset-1 ${
-                  isSelected
-                    ? "bg-[var(--caldim-white,#FFFFFF)] border-[var(--caldim-blue,#2563EB)]/40 shadow-sm"
-                    : "bg-[var(--caldim-white,#FFFFFF)]/75 border-[var(--caldim-border,#E2E8F0)] hover:bg-[var(--caldim-white,#FFFFFF)] hover:border-[var(--caldim-border-strong,#CBD5E1)]"
-                }`}
-              >
-                {isSelected && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-[2px] bg-[var(--caldim-blue,#2563EB)] rounded-t-lg"
-                  />
-                )}
+          {/* Left Column: Interactive List */}
+          <div className="lg:col-span-5 lg:h-[600px] lg:overflow-y-auto lg:pr-3 flex flex-col gap-2 relative custom-scrollbar">
+            {/* Vertical timeline line */}
+            <div className="absolute left-[22px] top-4 bottom-4 w-px bg-slate-800" />
 
-                <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <span
-                    className={`font-mono text-[11px] font-semibold tabular-nums ${
-                      isSelected
-                        ? "text-[var(--caldim-blue,#2563EB)]"
-                        : "text-[var(--caldim-text-muted,#64748B)]"
-                    }`}
-                  >
-                    {itemCode}
-                  </span>
-
-                  <div
-                    className={`w-7 h-7 rounded-md border flex items-center justify-center shrink-0 transition-colors duration-150 ${
-                      isSelected
-                        ? "bg-[var(--caldim-blue-soft,#DBEAFE)]/60 border-[var(--caldim-blue,#2563EB)]/20 text-[var(--caldim-blue,#2563EB)]"
-                        : "bg-[var(--caldim-surface-secondary,#EEF3F9)] border-[var(--caldim-border,#E2E8F0)] text-[var(--caldim-text-muted,#64748B)]"
-                    }`}
-                  >
-                    <ItemIcon size={14} aria-hidden="true" />
-                  </div>
-                </div>
-
-                <div>
-                  <span
-                    className={`block font-display text-[13px] sm:text-sm leading-snug ${
-                      isSelected
-                        ? "font-bold text-[var(--caldim-navy-deep,#071B34)]"
-                        : "font-semibold text-[var(--caldim-ink-primary,#102A43)]"
-                    }`}
-                  >
-                    {product.name}
-                  </span>
-                  <span className="block font-sans text-[11px] sm:text-xs text-[var(--caldim-text-muted-alt,#475569)] leading-snug mt-0.5">
-                    {product.category}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Tier 2: Asymmetric 7 / 5 Split Product Dossier */}
-        <div
-          id="product-dossier-panel"
-          role="tabpanel"
-          aria-labelledby={`product-tab-${activeProduct.id}`}
-          className="surface-caldim-panel bg-[var(--caldim-white,#FFFFFF)] mt-5 sm:mt-6"
-        >
-          <motion.div
-            key={activeProduct.id}
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={
-              shouldReduceMotion
-                ? { duration: 0 }
-                : { duration: 0.14, ease: CALDIM_EASE }
-            }
-            className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--caldim-border,#E2E8F0)]"
-          >
-            {/* Left 7 Columns: Editorial Specification & Full Overview */}
-            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
-              <div>
-                <div className="flex items-start gap-4 pb-5 border-b border-[var(--caldim-border,#E2E8F0)]">
-                  <div className="w-12 h-12 rounded-lg bg-[var(--caldim-surface-secondary,#EEF3F9)] border border-[var(--caldim-border,#E2E8F0)] flex items-center justify-center shrink-0">
-                    <ActiveIcon
-                      size={22}
-                      aria-hidden="true"
-                      className="text-[var(--caldim-blue,#2563EB)]"
-                    />
-                  </div>
-
-                  <div className="min-w-0">
-                    <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--caldim-blue,#2563EB)] mb-1.5">
-                      {activeNumber} // {activeProduct.category}
-                    </span>
-                    <h3 className="font-display text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[var(--caldim-navy-deep,#071B34)] leading-tight">
-                      {activeProduct.name}
-                    </h3>
-                    {activeProduct.tagline && (
-                      <p className="font-sans text-sm sm:text-[15px] font-semibold text-[var(--caldim-ink-primary,#102A43)] mt-1.5 leading-snug">
-                        {activeProduct.tagline}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <p className="type-body text-[var(--caldim-text-body,#334155)] mt-5">
-                  {activeProduct.description}
-                </p>
-
-                <div className="mt-6 pt-5 border-t border-[var(--caldim-border,#E2E8F0)]">
-                  <div className="flex items-center gap-2 mb-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="w-1.5 h-1.5 rounded-full bg-[var(--caldim-accent-cyan,#06B6D4)]"
-                    />
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--caldim-text-muted-alt,#475569)]">
-                      Overview
-                    </span>
-                  </div>
-                  <p className="font-sans text-sm text-[var(--caldim-text-body,#334155)] leading-relaxed">
-                    {activeProduct.contents}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-7 pt-5 border-t border-[var(--caldim-border,#E2E8F0)] flex flex-wrap items-center justify-between gap-4">
-                <span className="font-mono text-xs font-medium text-[var(--caldim-text-muted-alt,#475569)] tabular-nums">
-                  Module {activeNumber} /{" "}
-                  {String(productsList.length).padStart(2, "0")} ·{" "}
-                  {activeProduct.category}
-                </span>
-
-                <Link
-                  href={`/products/${activeProduct.id}`}
-                  className="btn-caldim-primary w-full sm:w-auto"
+            {productsList.map((product, i) => {
+              const isActive = i === activeIndex;
+              return (
+                <div
+                  key={product.id}
+                  className="relative cursor-pointer group py-4 pl-16 pr-6 rounded-2xl transition-all duration-300"
+                  onMouseEnter={() => setActiveIndex(i)}
+                  onClick={() => setActiveIndex(i)}
                 >
-                  <span>Explore {activeProduct.name}</span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
+                  {/* Active Indicator Dot */}
+                  <div className="absolute left-[17px] top-[26px] w-3 h-3 rounded-full transition-all duration-500 z-10"
+                    style={{
+                      background: isActive ? product.color : '#1e293b',
+                      boxShadow: isActive ? `0 0 15px ${product.color}` : 'none',
+                      transform: isActive ? 'scale(1)' : 'scale(0.7)'
+                    }}
+                  />
 
-            {/* Right 5 Columns: Verified Capabilities & Platform Metrics */}
-            <div className="lg:col-span-5 bg-[var(--caldim-surface-secondary,#EEF3F9)]/45 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-7">
-              {activeProduct.capabilities &&
-                activeProduct.capabilities.length > 0 && (
-                  <div>
-                    <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--caldim-text-muted-alt,#475569)] mb-4">
-                      Core Capabilities
-                    </h4>
+                  {/* Active Background Highlighting */}
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeProductBg"
+                      className="absolute inset-0 bg-white/[0.03] border border-white/[0.08] rounded-2xl"
+                      initial={false}
+                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                    />
+                  )}
 
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2.5">
-                      {activeProduct.capabilities.map((capability) => (
-                        <li
-                          key={capability}
-                          className="flex items-start gap-2.5 rounded-md bg-[var(--caldim-white,#FFFFFF)] border border-[var(--caldim-border,#E2E8F0)] px-3.5 py-2.5"
-                        >
-                          <CheckCircle2
-                            size={15}
-                            aria-hidden="true"
-                            className="text-[var(--caldim-blue,#2563EB)] shrink-0 mt-0.5"
-                          />
-                          <span className="font-sans text-[13px] font-medium text-[var(--caldim-ink-primary,#102A43)] leading-snug">
-                            {capability}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="relative z-10 flex flex-col gap-1">
+                    <div className="flex items-center gap-3">
+                      <h3 className={`text-xl font-800 transition-colors duration-300 ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'}`}>
+                        {product.name}
+                      </h3>
+                    </div>
+                    <p className={`text-sm font-600 transition-colors duration-300 ${isActive ? 'text-slate-200' : 'text-slate-400'}`}>
+                      {product.category}
+                    </p>
                   </div>
-                )}
-
-              {activeProduct.metrics && activeProduct.metrics.length > 0 && (
-                <div className="pt-5 border-t border-[var(--caldim-border,#E2E8F0)]">
-                  <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--caldim-text-muted-alt,#475569)] mb-3.5">
-                    Platform Metrics
-                  </h4>
-
-                  <ul className="space-y-2.5">
-                    {activeProduct.metrics.map((metric) => (
-                      <li
-                        key={metric}
-                        className="flex items-start gap-2.5 text-[13px] font-sans font-medium text-[var(--caldim-ink-primary,#102A43)] leading-snug"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="w-1.5 h-1.5 rounded-full bg-[var(--caldim-accent-cyan,#06B6D4)] shrink-0 mt-1.5"
-                        />
-                        <span>{metric}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
-              )}
-            </div>
-          </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Right Column: Dynamic Canvas Preview */}
+          <div className="lg:col-span-7 h-[520px] lg:h-[600px] relative lg:sticky lg:top-32">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeProduct.id}
+                initial={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                exit={{ opacity: 0, scale: 1.05, filter: "blur(10px)" }}
+                transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
+                className="absolute inset-0 rounded-3xl border border-white/[0.08] bg-[#0a1128] overflow-hidden shadow-2xl flex flex-col"
+              >
+                {/* Tech grid overlay */}
+                <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_20%,#000_20%,transparent_100%)] pointer-events-none" />
+
+                {/* Glowing top accent line */}
+                <div className="absolute top-0 left-0 right-0 h-1" style={{ background: `linear-gradient(90deg, transparent, ${activeProduct.color}, transparent)` }} />
+
+                <div className="flex-1 p-8 md:p-8 flex flex-col relative z-10 justify-between">
+                  <div>
+                    {/* Big Icon */}
+                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5 relative" style={{ background: `${activeProduct.color}15`, border: `1px solid ${activeProduct.color}30` }}>
+                      <div className="absolute inset-0 blur-xl opacity-50" style={{ background: activeProduct.color }} />
+                      <ActiveIcon size={30} style={{ color: activeProduct.color }} className="relative z-10" />
+                    </div>
+
+                    <h3 className="text-2xl font-900 text-white mb-3 tracking-tight">{activeProduct.name}</h3>
+                    <p className="text-slate-200 font-600 text-[15px] leading-relaxed max-w-md">
+                      {activeProduct.description}
+                    </p>
+                  </div>
+
+                  {/* Product Overview Text Block */}
+                  <div className="mt-4 flex flex-col gap-2.5 text-slate-300">
+                    <div className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: activeProduct.color }} />
+                      <span className="text-[9px] font-mono tracking-widest uppercase text-slate-500">Overview</span>
+                    </div>
+                    <p className="text-xs font-550 leading-relaxed text-slate-300">
+                      {activeProduct.contents}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex items-center gap-4">
+                    <Link href={`/products/${activeProduct.id}`} className="btn text-white hover:opacity-90 transition-opacity border-none font-bold" style={{ background: activeProduct.color }}>
+                      Explore {activeProduct.name} <ArrowRight size={16} />
+                    </Link>
+                  </div>
+                </div>
+
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
         </div>
       </div>
     </section>

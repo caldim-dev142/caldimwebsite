@@ -2,6 +2,7 @@
 
 import React, { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FadeUp } from "@/components/animations/Animations";
 import { Lock, Mail, Loader2 } from "lucide-react";
@@ -18,28 +19,21 @@ export default function AdminLoginPage() {
     setLoading(true);
     setError(null);
 
-    try {
-      const res = await fetch("/api/admin/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      });
-
-      if (res.ok) {
-        router.push("/admin/analytics");
-      } else {
-        const data = await res.json().catch(() => ({}));
-        setError(data.error || "Invalid username or password. Please try again.");
-        setLoading(false);
-      }
-    } catch (err) {
-      setError("Network error logging in. Please try again.");
+    // Basic admin credential validation
+    if (username === "admin" && password === "caldim2026") {
+      // Store a simple local storage flag for visual verification.
+      // In production, use standard cookies and secure HTTP sessions.
+      localStorage.setItem("admin_auth", "true");
+      router.push("/admin/analytics");
+    } else {
+      setError("Invalid username or password. Please try again.");
       setLoading(false);
     }
   }, [username, password, router]);
 
   return (
     <>
+      <Navbar />
       <main id="main-content">
         <section className="relative min-h-screen flex items-center justify-center bg-[var(--background)] hero-bg">
           <div className="container-narrow w-full max-w-sm px-6">

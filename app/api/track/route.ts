@@ -1,10 +1,6 @@
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
-import { verifySessionToken, SESSION_COOKIE_NAME } from "@/lib/auth";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "analytics.json");
@@ -18,25 +14,12 @@ interface AnalyticsData {
 async function initData(): Promise<AnalyticsData> {
   try {
     await fs.mkdir(DATA_DIR, { recursive: true });
-  } catch {}
+  } catch (e) {}
 
   try {
     const content = await fs.readFile(DATA_FILE, "utf-8");
-    const parsed = JSON.parse(content);
-    return {
-      pageViews: parsed.pageViews || {
-        "/": 0,
-        "/about": 0,
-        "/services": 0,
-        "/products": 0,
-        "/contact": 0
-      },
-      events: parsed.events || {
-        "consultation_booked": 0
-      },
-      logs: Array.isArray(parsed.logs) ? parsed.logs : []
-    };
-  } catch {
+    return JSON.parse(content);
+  } catch (e) {
     const initial: AnalyticsData = {
       pageViews: {
         "/": 0,
@@ -52,7 +35,7 @@ async function initData(): Promise<AnalyticsData> {
     };
     try {
       await fs.writeFile(DATA_FILE, JSON.stringify(initial, null, 2));
-    } catch {}
+    } catch (writeErr) {}
     return initial;
   }
 }
@@ -60,7 +43,7 @@ async function initData(): Promise<AnalyticsData> {
 async function saveData(data: AnalyticsData) {
   try {
     await fs.writeFile(DATA_FILE, JSON.stringify(data, null, 2));
-  } catch {}
+  } catch (e) {}
 }
 
 export async function POST(request: Request) {
@@ -90,23 +73,16 @@ export async function POST(request: Request) {
     await saveData(data);
 
     return NextResponse.json({ success: true });
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to track event";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
 
-export async function GET(request: NextRequest) {
-  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  if (!verifySessionToken(token)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+export async function GET() {
   try {
     const data = await initData();
     return NextResponse.json(data);
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to read analytics";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
