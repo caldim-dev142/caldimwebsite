@@ -91,8 +91,10 @@ export async function GET(
   }
 
   if (!resolvedPath || !fs.existsSync(resolvedPath)) {
-    console.error(`[Video API] File not found for '${productId}'. Clean relative: '${cleanRelative}'`);
-    return new NextResponse("Video file not found on server", { status: 404 });
+    // If local file is not found, fallback to authoritative remote CDN host
+    const filename = path.basename(cleanRelative);
+    const remoteUrl = `https://caldimproducts.com/Product%20Videos/${encodeURIComponent(filename)}`;
+    return NextResponse.redirect(remoteUrl, 307);
   }
 
   try {

@@ -1,277 +1,271 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, Phone, MapPin } from "lucide-react";
-import { DataNodeDivider } from "../shared/DataNodeDivider";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  ShieldCheck,
+  Building,
+  FileText,
+  ArrowUp,
+} from "lucide-react";
+import { ExactCloudBoundary } from "@/components/shared/ExactCloudBoundary";
 
-const footerLinks = {
-  COMPANY: [
-    { label: "About CALDIM", href: "/about" },
-    { label: "Our Services", href: "/services" },
-    { label: "Industries", href: "/industries" },
-    { label: "Contact Us", href: "/contact" },
-  ],
-  PRODUCTS: [
-    { label: "CALTIMS", href: "/products/caltims" },
-    { label: "CALRIMS", href: "/products/calrims" },
-    { label: "CALBUY", href: "/products/calbuy" },
-    { label: "CALTRACK", href: "/products/caltrack" },
-    { label: "View All", href: "/products" },
-  ],
-  SERVICES: [
-    { label: "Enterprise Software", href: "/services#enterprise" },
-    { label: "AI & ML Solutions", href: "/services#ai" },
-    { label: "ERP & Automation", href: "/services#erp" },
-    { label: "Consulting", href: "/services#consulting" },
-  ],
-  RESOURCES: [
-    { label: "Book Consultation", href: "/contact" },
-    { label: "Industries", href: "/industries" },
-    { label: "Privacy Policy", href: "/privacy" },
-    { label: "Terms of Service", href: "/terms" },
-  ],
-};
+interface FooterLink {
+  label: string;
+  href: string;
+}
 
-export const Footer: React.FC = () => {
+const QUICK_LINKS: FooterLink[] = [
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Products", href: "/products" },
+  { label: "Industries", href: "/industries" },
+  { label: "Contact", href: "/contact" },
+];
+
+export interface FooterProps {
+  className?: string;
+}
+
+export const Footer: React.FC<FooterProps> = ({ className = "" }) => {
   const currentYear = new Date().getFullYear();
 
+  const isRising = className.includes("stage-footer-rising");
+
+  const handleBackToTop = () => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReduced ? "auto" : "smooth",
+    });
+  };
+
   return (
-    <footer className="bg-[var(--navy)] text-white relative overflow-hidden" aria-label="Site footer">
-      <DataNodeDivider />
+    <footer
+      id="site-footer"
+      style={{
+        background: "linear-gradient(105deg, #CFD9EE 0%, #DED9EB 52%, #F0D9D0 100%)",
+      }}
+      className={`relative w-full text-[#17191C] z-60 ${!isRising ? "-mt-16 sm:-mt-20 lg:-mt-24 xl:-mt-28" : ""} pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 ${className}`}
+      aria-label="Site footer"
+    >
+      {/* ── Exact Reference Organic Cloud Silhouette Revealing Continuous Footer Gradient ── */}
+      <ExactCloudBoundary position="footer-top" />
 
-      <div className="container-wide py-10 sm:py-14">
-        {/* Top Footer Row: Brand, 4-Category Navigation Grid, & D-U-N-S Seal */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 items-start mb-8">
-          
-          {/* Brand Column (3 cols on desktop) */}
-          <div className="lg:col-span-3">
-            <Link
-              href="/"
-              className="flex items-center gap-3 mb-4 font-display font-900 text-xl tracking-tight text-white group"
-              aria-label="CALDIM home"
-            >
-              <div className="relative h-9 w-14 flex items-center justify-center shrink-0">
-                <div className="absolute inset-0 bg-blue-600/20 rounded-full blur-md group-hover:bg-blue-500/40 transition-all duration-500" />
-                <Image
-                  src="/logo/image.png"
-                  alt="CALDIM CD Logo"
-                  width={40}
-                  height={40}
-                  className="relative h-8 w-auto max-w-none object-contain transition-transform duration-500 group-hover:scale-110"
-                />
-              </div>
-              <span className="text-white group-hover:text-blue-100 transition-colors">
-                CALDIM <span className="font-400 text-white">- DAS</span>
-              </span>
-            </Link>
+      <div className="w-full max-w-[1440px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 relative z-10">
 
-            <p className="text-white/65 text-xs sm:text-sm leading-relaxed mb-4">
-              Engineering-grade digital solutions for modern enterprises. Digitalization and automation solutions built for the industrial age.
-            </p>
-
-            {/* Direct Contact Links */}
-            <div className="flex flex-col gap-2 pt-2">
-              <a
-                href="mailto:support@caldimengg.in"
-                className="flex items-center gap-2 text-xs text-slate-300 hover:text-blue-400 transition-colors"
+        {/* ── Contextual Upper-Right Footer Back-to-Top Interaction ── */}
+        <div className="flex items-center justify-start sm:justify-end -mt-2 sm:-mt-3 mb-7 sm:mb-8 lg:mb-9 pb-4 border-b border-[#D9E2EE]/75">
+          <button
+            id="footer-back-to-top"
+            type="button"
+            onClick={handleBackToTop}
+            aria-label="Back to top"
+            className="caldim-backtotop-trigger group inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-2 -ml-2.5 sm:ml-0 sm:-mr-2.5 rounded-xl text-[12.5px] sm:text-[13.5px] font-sans font-medium text-[#56616D] hover:text-[#17191C] hover:bg-white/45 transition-[background-color,color] duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#CFD9EE]"
+          >
+            <span className="relative tracking-tight leading-snug text-left sm:text-right">
+              <span>Sh*t! I&apos;ve gone too far… </span>
+              <span
+                className="caldim-backtotop-emoji mx-0.5 text-[15px] leading-none align-middle"
+                aria-hidden="true"
               >
-                <Mail size={13} className="text-blue-400 shrink-0" />
-                <span>support@caldimengg.in</span>
-              </a>
-              <a
-                href="tel:+918925862845"
-                className="flex items-center gap-2 text-xs text-slate-300 hover:text-blue-400 transition-colors"
-              >
-                <Phone size={13} className="text-blue-400 shrink-0" />
-                <span>+91 8925862845 | +91 4344-6100737</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Navigation Links Columns (6 cols on desktop) */}
-          <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-6">
-            {Object.entries(footerLinks).map(([category, links]) => (
-              <div key={category}>
-                <h3 className="text-white font-800 text-[10px] sm:text-xs mb-2.5 sm:mb-3.5 uppercase tracking-wider text-blue-300">{category}</h3>
-                <ul className="flex flex-col gap-2">
-                  {links.map((link) => (
-                    <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        className="text-white/60 text-xs sm:text-sm hover:text-white transition-colors duration-150"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          {/* Far Right: D-U-N-S® Registered Business Seal Card (3 cols on desktop) */}
-          <div className="lg:col-span-3 flex justify-start lg:justify-end">
-            <Link
-              href="/about#credentials"
-              className="bg-blue-950/40 border border-blue-500/25 rounded-2xl p-4 w-full max-w-[240px] flex flex-col items-center justify-center text-center shadow-lg hover:border-blue-400/60 hover:bg-blue-900/30 transition-all group"
-            >
-              <span className="text-[10px] font-800 text-blue-400 uppercase tracking-widest mb-2">
-                D-U-N-S® Registered Business
+                🙈
               </span>
-
-              {/* D-U-N-S Circular Badge Graphic */}
-              <div className="relative w-24 h-24 my-1 flex items-center justify-center bg-white rounded-2xl p-2 shadow-md border border-white/20 overflow-hidden">
-                <Image
-                  src="/credentials/duns-badge-seal.png"
-                  alt="D-U-N-S Registered Seal"
-                  fill
-                  className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-
-              {/* D-U-N-S Number */}
-              <div className="mt-2">
-                <div className="text-[10px] font-700 uppercase tracking-wider text-slate-400">
-                  D-U-N-S® Number
-                </div>
-                <div className="text-base font-900 text-blue-400 tracking-tight group-hover:text-blue-300 transition-colors">
-                  86-039-9952
-                </div>
-              </div>
-            </Link>
-          </div>
-
-        </div>
-
-        {/* Prominent & Attractive Office Locations Showcase Section */}
-        <div className="border-t border-blue-500/25 pt-8 mt-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-400/40 shadow-inner">
-                <MapPin size={18} className="animate-bounce" />
-              </div>
-              <div>
-                <h3 className="text-xs sm:text-sm md:text-base font-900 uppercase tracking-wider text-white">
-                  OUR CORPORATE OFFICES & LOCATIONS
-                </h3>
-                <p className="text-[11px] text-blue-300/80 font-500">
-                  Headquarters in Chennai & Regional Branch in Hosur
-                </p>
-              </div>
-            </div>
-            <span className="text-[10px] sm:text-[11px] font-700 bg-blue-950/80 text-blue-300 px-2 sm:px-3 py-1 rounded-full border border-blue-500/30 shadow-sm">
-              📍 Direct Contact & On-Site Consultation
+              <span> Take me back up</span>
+              <span
+                aria-hidden="true"
+                className="block h-[1.5px] bg-[#2563EB]/75 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-250 ease-out mt-0.5 motion-reduce:transition-none"
+              />
             </span>
-          </div>
+            <span
+              className="caldim-backtotop-arrow items-center justify-center text-[#2563EB] group-hover:text-[#1D4ED8] shrink-0"
+              aria-hidden="true"
+            >
+              <ArrowUp size={15} strokeWidth={2.25} />
+            </span>
+          </button>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Chennai Head Office Card */}
-            <div className="group bg-gradient-to-br from-slate-900/95 via-blue-950/70 to-slate-900/95 rounded-xl sm:rounded-2xl p-4 sm:p-5 border-2 border-blue-500/40 shadow-2xl hover:border-blue-400 hover:shadow-blue-500/20 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-36 h-36 bg-blue-500/15 rounded-full blur-2xl group-hover:bg-blue-500/25 transition-all pointer-events-none" />
-              
-              <div className="flex items-center justify-between mb-3 relative z-10">
-                <div className="flex items-center gap-2">
-                  <span className="relative flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
-                  </span>
-                  <h4 className="text-xs sm:text-sm font-900 text-white tracking-wide">
-                    INDIA — HEAD OFFICE
-                  </h4>
+        {/* ── Main Footer Grid (3 Clean Columns) ── */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 pb-14 border-b border-[#D9E2EE]">
+
+          {/* ── Column 1: Company Branding & Social Links (4 cols desktop, 6 cols tablet) ── */}
+          <div className="md:col-span-6 lg:col-span-4 flex flex-col justify-between">
+            <div>
+              {/* Brand Logo & Wordmark */}
+              <Link
+                href="/"
+                 aria-label="CALDIM Home"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[#17191C] border border-[#27313A] flex items-center justify-center shrink-0 shadow-xs transition-transform duration-200 group-hover:scale-105">
+                  <Image
+                    src="/logo/image.png"
+                    alt="CALDIM Mark"
+                    width={26}
+                    height={18}
+                    className="w-auto h-4.5 object-contain"
+                  />
                 </div>
-                <span className="text-[9px] sm:text-[10px] font-800 text-blue-200 bg-blue-600/30 border border-blue-400/50 px-2 sm:px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
-                  Headquarters
-                </span>
-              </div>
+                <div className="flex flex-col">
+                  <span className="font-display font-medium text-lg tracking-[0.24em] uppercase text-[#17191C] leading-none">
+                    C<span className="text-[#17191C] font-bold">A</span>LDIM
+                  </span>
+                  <span className="font-mono text-[8.5px] font-medium tracking-[0.20em] uppercase text-[#56616D] mt-1 leading-none">
+                    ENGINEERING • SOFTWARE • AI
+                  </span>
+                </div>
+              </Link>
 
-              <p className="text-xs sm:text-sm text-slate-100 leading-relaxed font-500 mb-4 pl-3.5 border-l-2 border-blue-400 relative z-10">
-                Minimac Center #118, First Floor, Arcot Road, Valasaravakkam, TamilNadu, Chennai – 600087
+              {/* Company Description */}
+              <p className="font-sans text-xs sm:text-[13px] text-[#56616D] leading-relaxed max-w-sm mb-6">
+                CALDIM Engineering Private Limited delivers integrated engineering, custom enterprise software platforms, and applied AI workflows. Purpose-built systems designed for manufacturing, aerospace, and modern industrial enterprises.
               </p>
 
-              <div className="flex items-center justify-between pt-3 border-t border-blue-500/20 text-xs relative z-10">
-                <span className="text-slate-300 font-600">Office Telephone:</span>
+              {/* Social Icons */}
+              <div className="flex items-center gap-3">
                 <a
-                  href="tel:2484553855"
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-800 transition-all border border-blue-300/40 shadow-md hover:scale-105"
+                  href="https://www.linkedin.com/company/caldim-engineering/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="CALDIM on LinkedIn"
+                  className="w-10 h-10 rounded-xl bg-white border border-[#D9E2EE] hover:border-[#17191C] hover:bg-[#DCEAFF] text-[#17191C] transition-all duration-200 flex items-center justify-center shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#17191C]"
                 >
-                  <Phone size={13} className="text-white" />
-                  <span>248-455 3855</span>
+                  <svg className="w-4 h-4 fill-currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                  </svg>
                 </a>
+
+                <a
+                  href="https://www.instagram.com/caldim_engineering?igsh=a3NpaDZ0aGZlcnQ0"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="CALDIM on Instagram"
+                  className="w-10 h-10 rounded-xl bg-white border border-[#D9E2EE] hover:border-[#17191C] hover:bg-[#DCEAFF] text-[#17191C] transition-all duration-200 flex items-center justify-center shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#17191C]"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                </a>
+
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D9E2EE] text-[11px] font-mono text-[#17191C] shadow-2xs">
+                  <ShieldCheck size={13} className="text-[#17191C]" />
+                  <span>D-U-N-S® <strong>86-039-9952</strong></span>
+                </div>
               </div>
             </div>
+          </div>
 
-            {/* Hosur Branch Office Card */}
-            <div className="group bg-gradient-to-br from-slate-900/95 via-blue-950/70 to-slate-900/95 rounded-xl sm:rounded-2xl p-4 sm:p-5 border-2 border-blue-500/40 shadow-2xl hover:border-blue-400 hover:shadow-blue-500/20 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-36 h-36 bg-blue-500/15 rounded-full blur-2xl group-hover:bg-blue-500/25 transition-all pointer-events-none" />
-              
-              <div className="flex items-center justify-between mb-3 relative z-10">
-                <div className="flex items-center gap-2">
-                  <span className="relative flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
-                  </span>
-                  <h4 className="text-xs sm:text-sm font-900 text-white tracking-wide">
-                    INDIA — BRANCH OFFICE
-                  </h4>
+          {/* ── Column 2: Quick Links (3 cols desktop, 6 cols tablet) ── */}
+          <div className="md:col-span-6 lg:col-span-3">
+            <h4 className="font-sans text-xs sm:text-[13px] font-bold uppercase tracking-wider text-[#17191C] mb-4">
+              Quick Links
+            </h4>
+            <ul className="flex flex-col space-y-2.5">
+              {QUICK_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="font-sans text-xs sm:text-[13.5px] text-[#56616D] hover:text-[#17191C] transition-colors inline-block py-0.5"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* ── Column 3: Verified Company Legal Information & Contact (5 cols desktop, 12 cols tablet) ── */}
+          <div className="md:col-span-12 lg:col-span-5 space-y-5">
+            <h4 className="font-sans text-xs sm:text-[13px] font-bold uppercase tracking-wider text-[#17191C] mb-4">
+              Company Legal Information
+            </h4>
+
+            {/* Legal Entity Card */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#D9E2EE] shadow-2xs space-y-3">
+              <div className="flex items-start gap-2.5">
+                <Building size={16} className="text-[#17191C] shrink-0 mt-0.5" />
+                <div>
+                  <div className="font-sans text-xs font-semibold text-[#17191C]">
+                    CALDIM Engineering Private Limited
+                  </div>
+                  <div className="font-mono text-[11px] text-[#56616D]">
+                    Software &amp; Digital Automation Division
+                  </div>
                 </div>
-                <span className="text-[9px] sm:text-[10px] font-800 text-blue-200 bg-blue-600/30 border border-blue-400/50 px-2 sm:px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
-                  Branch Office
-                </span>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-100 leading-relaxed font-500 mb-4 pl-3.5 border-l-2 border-blue-400 relative z-10">
-                Plot No. 22, 23, 24, 2nd Floor, Durga Bhavani Towers, Thirsul Layout, Near RTO Check Post, NH 207, Bagalur Road, TamilNadu, Hosur – 635103
-              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2 pt-2 border-t border-[#D9E2EE] text-xs font-mono">
+                <div>
+                  <span className="text-[#56616D] text-[10.5px] block">GSTIN:</span>
+                  <span className="font-semibold text-[#17191C]">33AAGCC4916J1ZP</span>
+                </div>
+                <div>
+                  <span className="text-[#56616D] text-[10.5px] block">D-U-N-S®:</span>
+                  <span className="font-semibold text-[#17191C]">86-039-9952</span>
+                </div>
+              </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-blue-500/20 text-xs relative z-10">
-                <span className="text-slate-300 font-600">Office Telephone:</span>
+              <div className="pt-2 border-t border-[#D9E2EE] text-xs space-y-1">
+                <div className="flex items-start gap-2">
+                  <MapPin size={13} className="text-[#17191C] shrink-0 mt-0.5" />
+                  <span className="text-[11.5px] text-[#56616D] leading-snug">
+                    Minimac Business Centre #118, First Floor, Arcot Road, Ramapuram, Chennai – 600087, Tamil Nadu, India
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-[#D9E2EE] flex flex-wrap items-center gap-4 text-xs font-sans">
                 <a
-                  href="tel:04344610637"
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-800 transition-all border border-blue-300/40 shadow-md hover:scale-105"
+                  href="mailto:support@caldimengg.in"
+                  className="inline-flex items-center gap-1.5 text-[#56616D] hover:text-[#17191C] transition-colors"
                 >
-                  <Phone size={13} className="text-white" />
-                  <span>04344610637</span>
+                  <Mail size={13} className="text-[#17191C]" />
+                  <span>support@caldimengg.in</span>
+                </a>
+                <a
+                  href="tel:+918925862845"
+                  className="inline-flex items-center gap-1.5 text-[#56616D] hover:text-[#17191C] transition-colors"
+                >
+                  <Phone size={13} className="text-[#17191C]" />
+                  <span>+91 8925862845</span>
                 </a>
               </div>
             </div>
           </div>
         </div>
 
-      </div>
+        {/* ── Bottom Bar: Dynamic Copyright & Legal Links ── */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#56616D]">
+          <div>
+            &copy; {currentYear} CALDIM Engineering Private Limited. All rights reserved.
+          </div>
 
-      {/* Bottom Copyright Bar */}
-      <div className="border-t border-white/10 bg-slate-950/40">
-        <div className="container-wide py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-white/40 text-xs">
-            &copy; {currentYear} CALDIM Software Division. All rights reserved.
-          </p>
-          <div className="flex items-center gap-4">
-            <a
-              href="https://www.linkedin.com/company/caldim-engineering/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="CALDIM on LinkedIn"
-              className="text-white/40 hover:text-white transition-colors"
+          <div className="flex items-center gap-5">
+            <Link
+              href="/privacy"
+              className="text-[#56616D] hover:text-[#17191C] transition-colors"
             >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
-              </svg>
-            </a>
-            <a
-              href="https://www.instagram.com/caldim_engineering?igsh=a3NpaDZ0aGZlcnQ0"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="CALDIM on Instagram"
-              className="text-white/40 hover:text-white transition-colors"
+              Privacy Policy
+            </Link>
+            <span aria-hidden="true" className="text-[#D9E2EE]">·</span>
+            <Link
+              href="/terms"
+              className="text-[#56616D] hover:text-[#17191C] transition-colors"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
-                <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
-              </svg>
-            </a>
+              Terms of Service
+            </Link>
           </div>
         </div>
+
       </div>
     </footer>
   );

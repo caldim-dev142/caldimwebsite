@@ -29,6 +29,7 @@ const EMAIL_REGEX =
 
 function isValidEmail(email: string): boolean {
   return EMAIL_REGEX.test(email) && email.length <= 254;
+  
 }
 
 async function createTransporter() {

@@ -69,32 +69,32 @@ export function CompanyCredentials() {
   return (
     <>
       <FadeUp delay={0.15} className="mt-12">
-        <div id="credentials" className="bg-[var(--navy)] text-white rounded-3xl p-6 sm:p-8 md:p-12 shadow-2xl border border-blue-400/20 relative overflow-hidden">
+        <div id="credentials" className="bg-[#17191C] text-white rounded-3xl p-6 sm:p-8 md:p-12 shadow-2xl border border-white/10 relative overflow-hidden">
           {/* Ambient background decorative glows */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#DCEAFF]/10 rounded-full blur-3xl pointer-events-none" />
 
           {/* Section Header */}
           <div className="text-center max-w-xl mx-auto mb-10 relative z-10">
-            <div className="badge font-700 uppercase tracking-widest text-[11px] px-3.5 py-1 mb-3 bg-blue-500/20 text-blue-300 border border-blue-400/30 inline-flex items-center gap-1.5 rounded-full">
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+            <div className="badge font-mono font-bold uppercase tracking-wider text-[11px] px-3.5 py-1 mb-3 bg-white/10 text-[#DCEAFF] border border-white/10 inline-flex items-center gap-1.5 rounded-full">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#DCEAFF]" />
               Company Credentials
             </div>
-            <h2 className="text-2xl md:text-4xl font-900 text-white tracking-tight mb-2">
+            <h2 className="text-2xl md:text-4xl font-display font-extrabold text-white tracking-tight mb-2">
               Registered. Verified. Trusted.
             </h2>
-            <div className="w-14 h-1 bg-blue-500 rounded-full mx-auto" />
+            <div className="w-14 h-1 bg-[#DCEAFF] rounded-full mx-auto" />
           </div>
 
           {/* 2-Column Balanced Credentials Showcase Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch relative z-10">
             
             {/* Left Column: Official D-U-N-S Registration Certificate Card */}
-            <div className="lg:col-span-7 bg-slate-900/60 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-blue-500/30 shadow-2xl flex flex-col justify-between hover:border-blue-400/50 transition-all duration-300">
+            <div className="lg:col-span-7 bg-[#27313A]/60 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-white/10 shadow-2xl flex flex-col justify-between hover:border-[#DCEAFF]/40 transition-all duration-300">
               <div>
                 <div className="flex items-center justify-between mb-6">
-                  <span className="text-xs font-800 uppercase tracking-widest px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 inline-flex items-center gap-1.5">
-                    <Award className="w-4 h-4 text-blue-400" />
+                  <span className="text-xs font-800 uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-[#DCEAFF] border border-white/10 inline-flex items-center gap-1.5">
+                    <Award className="w-4 h-4 text-[#DCEAFF]" />
                     Official Certificate
                   </span>
                   <span className="text-xs font-700 text-slate-400 bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-700">
@@ -105,7 +105,7 @@ export function CompanyCredentials() {
                   {/* Certificate Image Thumbnail */}
                   <div 
                     onClick={() => setFullscreenImage("/credentials/duns-certificate.png")}
-                    className="relative w-full sm:w-44 h-56 rounded-2xl overflow-hidden border border-blue-500/40 bg-slate-950 shadow-xl flex-shrink-0 cursor-pointer group/img flex items-center justify-center p-2"
+                    className="relative w-full sm:w-44 h-56 rounded-2xl overflow-hidden border border-white/10 bg-slate-950 shadow-xl flex-shrink-0 cursor-pointer group/img flex items-center justify-center p-2"
                   >
                     <Image
                       src="/credentials/duns-certificate.png"
@@ -115,7 +115,7 @@ export function CompanyCredentials() {
                     />
                     <div className="absolute inset-0 bg-blue-950/60 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
                       <span className="bg-slate-900 text-white text-xs font-700 px-3 py-1.5 rounded-full shadow-lg border border-white/20 inline-flex items-center gap-1.5">
-                        <Maximize2 className="w-3.5 h-3.5 text-blue-400" />
+                        <Maximize2 className="w-3.5 h-3.5 text-[#DCEAFF]" />
                         Expand Certificate
                       </span>
                     </div>
@@ -130,11 +130,11 @@ export function CompanyCredentials() {
                       CALDIM ENGINEERING PRIVATE LIMITED is officially registered with Dun & Bradstreet (D&B) and assigned a verified global D-U-N-S® Number.
                     </p>
 
-                    <div className="bg-slate-950/80 rounded-2xl p-4 border border-blue-500/25">
+                    <div className="bg-slate-950/80 rounded-2xl p-4 border border-white/10">
                       <div className="text-[11px] font-800 uppercase tracking-widest text-slate-400 mb-1">
                         Assigned D-U-N-S® Number
                       </div>
-                      <div className="text-2xl sm:text-3xl font-900 text-blue-400 tracking-tight font-mono">
+                      <div className="text-2xl sm:text-3xl font-900 text-[#DCEAFF] tracking-tight font-mono">
                         86-039-9952
                       </div>
                     </div>
@@ -143,7 +143,7 @@ export function CompanyCredentials() {
               </div>
 
               {/* Card Footer Action Buttons */}
-              <div className="pt-4 border-t border-blue-500/20 flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs text-slate-400 font-600 flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
                   Validity: July 2026 – July 2027
@@ -151,7 +151,7 @@ export function CompanyCredentials() {
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setSelectedCredential(credentialsData[0])}
-                    className="inline-flex items-center gap-1.5 text-xs font-700 text-blue-400 hover:text-blue-300 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-700 text-[#DCEAFF] hover:text-white transition-colors"
                   >
                     <Eye className="w-4 h-4" />
                     <span>View Details</span>
@@ -170,7 +170,7 @@ export function CompanyCredentials() {
             </div>
 
             {/* Right Column: Dun & Bradstreet Digital Verification Center Card */}
-            <div className="lg:col-span-5 bg-slate-900/60 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-blue-500/30 shadow-2xl flex flex-col justify-between hover:border-blue-400/50 transition-all duration-300">
+            <div className="lg:col-span-5 bg-[#27313A]/60 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-white/10 shadow-2xl flex flex-col justify-between hover:border-[#DCEAFF]/40 transition-all duration-300">
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <span className="text-xs font-800 uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 inline-flex items-center gap-1.5">
@@ -182,7 +182,7 @@ export function CompanyCredentials() {
                   </span>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center gap-5 bg-slate-950/80 rounded-2xl p-5 border border-blue-500/25 mb-6">
+                <div className="flex flex-col sm:flex-row items-center gap-5 bg-slate-950/80 rounded-2xl p-5 border border-white/10 mb-6">
                   {/* Scannable D&B Emblem QR Code */}
                   <div 
                     onClick={() => setFullscreenImage("/credentials/duns-registered-profile.jpg")}
@@ -208,7 +208,7 @@ export function CompanyCredentials() {
                     <div className="flex flex-wrap items-center gap-3">
                       <button
                         onClick={() => setFullscreenImage("/credentials/duns-registered-profile.jpg")}
-                        className="inline-flex items-center gap-1.5 text-xs font-700 text-blue-400 hover:text-blue-300 transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-700 text-[#DCEAFF] hover:text-white transition-colors"
                       >
                         <ShieldCheck className="w-4 h-4 text-emerald-400" />
                         <span>View D&B Profile</span>
@@ -233,19 +233,19 @@ export function CompanyCredentials() {
                   </div>
                   <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs">
                     <span className="text-slate-400 font-600">GST Registration</span>
-                    <span className="text-blue-400 font-700 font-mono">33AAGCC4916J1ZP</span>
+                    <span className="text-[#DCEAFF] font-700 font-mono">33AAGCC4916J1ZP</span>
                   </div>
                 </div>
               </div>
 
               {/* Verification Footer Link */}
-              <div className="pt-4 mt-6 border-t border-blue-500/20 flex items-center justify-between">
+              <div className="pt-4 mt-6 border-t border-white/10 flex items-center justify-between">
                 <span className="text-xs text-slate-400 font-600">
                   D&B Authenticated Record
                 </span>
                 <button
                   onClick={() => setFullscreenImage("/credentials/duns-registered-profile.jpg")}
-                  className="inline-flex items-center gap-1.5 text-xs font-700 text-blue-400 hover:text-blue-300 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-700 text-[#DCEAFF] hover:text-white transition-colors"
                 >
                   <span>View D-U-N-S® Profile</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -266,13 +266,13 @@ export function CompanyCredentials() {
           onTouchMove={(e) => e.stopPropagation()}
         >
           <div
-            className="bg-slate-900 rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-blue-500/30 flex flex-col max-h-[82vh] relative animate-scale-up text-white z-[1000000]"
+            className="bg-slate-900 rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-[#D5D7D7]/20 flex flex-col max-h-[82vh] relative animate-scale-up text-white z-[1000000]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
             <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between bg-slate-950/80 shrink-0">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-500/20 text-blue-400 rounded-xl border border-blue-500/30">
+                <div className="p-2 bg-white/10 text-[#DCEAFF] rounded-xl border border-white/10">
                   <Award className="w-5 h-5" />
                 </div>
                 <div>
@@ -294,7 +294,7 @@ export function CompanyCredentials() {
               {/* Full Document Preview Box */}
               <div
                 onClick={() => setFullscreenImage(selectedCredential.image)}
-                className="relative w-full h-60 sm:h-72 bg-slate-950 rounded-2xl overflow-hidden border border-blue-500/30 flex items-center justify-center p-4 shadow-inner cursor-pointer group/preview"
+                className="relative w-full h-60 sm:h-72 bg-slate-950 rounded-2xl overflow-hidden border border-white/10 flex items-center justify-center p-4 shadow-inner cursor-pointer group/preview"
               >
                 <Image
                   src={selectedCredential.image}
@@ -302,7 +302,7 @@ export function CompanyCredentials() {
                   fill
                   className="object-contain p-3 group-hover/preview:scale-105 transition-transform duration-300"
                 />
-                <div className="absolute bottom-3 right-3 bg-slate-900/90 text-blue-300 text-xs font-700 px-3 py-1.5 rounded-full border border-blue-400/40 shadow-lg flex items-center gap-1.5">
+                <div className="absolute bottom-3 right-3 bg-slate-900/90 text-[#DCEAFF] text-xs font-700 px-3 py-1.5 rounded-full border border-[#DCEAFF]/40 shadow-lg flex items-center gap-1.5">
                   <Maximize2 className="w-3.5 h-3.5" />
                   <span>Click to Expand</span>
                 </div>
@@ -370,7 +370,7 @@ export function CompanyCredentials() {
             aria-label="Close fullscreen preview"
             title="Close Preview (Esc)"
           >
-            <X className="w-6 h-6 text-blue-300 group-hover:text-white transition-colors" />
+            <X className="w-6 h-6 text-white group-hover:text-white transition-colors" />
           </button>
 
           <div

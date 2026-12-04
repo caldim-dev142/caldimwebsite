@@ -1,271 +1,385 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  Code2, Smartphone, Cloud, Brain, Database, Settings2,
-  Shield, Layers, GitMerge, Palette, MessageSquare, BarChart,
-  ArrowRight, ChevronRight, Terminal
+  Code2,
+  Smartphone,
+  Brain,
+  Settings2,
+  GitMerge,
+  Layers,
+  BarChart,
+  Palette,
+  MessageSquare,
+  ArrowRight,
+  ChevronRight,
+  CheckCircle2,
+  Cog,
+  Cpu,
 } from "lucide-react";
-import { FadeUp } from "../animations/Animations";
+import { FadeUp, CALDIM_EASE } from "../animations/Animations";
+import { KineticHeading, KineticEyebrow, KineticBody } from "../animations/KineticTypography";
+import { CircularRevealButton } from "../shared/CircularRevealButton";
 
-interface Service {
+interface ServiceItem {
   id: string;
   icon: React.ElementType;
   title: string;
-  description: string;
-  details: string[];
+  whatItDoes: string;
+  problemSolved: string;
+  businessApplication: string;
   href: string;
-  category: string;
-  accent: string;
 }
 
-const services: Service[] = [
+interface ServiceDomain {
+  domain: string;
+  subtitle: string;
+  services: ServiceItem[];
+}
+
+const SERVICE_DOMAINS: ServiceDomain[] = [
   {
-    id: "web",
-    icon: Code2,
-    title: "Enterprise Web Applications",
-    description: "Scalable, secure web applications built with modern frameworks. From internal dashboards to customer portals.",
-    details: ["React & Next.js Ecosystems", "Micro-frontend Architectures", "High-Performance SSR/SSG", "Enterprise SSO Integration"],
-    href: "/services#enterprise",
-    category: "Development",
-    accent: "#3b82f6" // Blue
+    domain: "Engineering & Industrial Services",
+    subtitle: "Precision tooling, machine telemetry & plant-floor digitization",
+    services: [
+      {
+        id: "telemetry",
+        icon: Cpu,
+        title: "Industrial Telemetry & Equipment Monitoring",
+        whatItDoes: "Shop-floor equipment telemetry, machine runtime monitoring, and IoT data pipelines.",
+        problemSolved: "Eliminates manual clipboard tracking and blind spots in operational equipment runtime.",
+        businessApplication: "Demonstrated in CALTRACK: runtime logging, shift logs, and operational telemetry integration.",
+        href: "/services",
+      },
+      {
+        id: "tooling",
+        icon: Cog,
+        title: "Precision Tooling & Equipment Engineering",
+        whatItDoes: "Special purpose machinery design, precision fixtures, and tooling integration.",
+        problemSolved: "Resolves manufacturing tolerances and mechanical assembly bottlenecks.",
+        businessApplication: "Automotive supplier lines, CNC tooling, and fabrication fixtures.",
+        href: "/services",
+      },
+      {
+        id: "plant",
+        icon: Settings2,
+        title: "Plant-Floor Digital Conversion",
+        whatItDoes: "Digital workflow conversion replacing manual paper travelers with digital shop-floor consoles.",
+        problemSolved: "Stops production delays caused by lost paperwork, manual routing, and stock mismatches.",
+        businessApplication: "Operator work instruction terminals, digital travelers, and dispatch tracking.",
+        href: "/services",
+      },
+    ],
   },
   {
-    id: "mobile",
-    icon: Smartphone,
-    title: "Mobile Applications",
-    description: "Cross-platform mobile apps for iOS and Android that integrate with your enterprise systems seamlessly.",
-    details: ["React Native & Flutter", "Offline-First Architectures", "Biometric Authentication", "Native Hardware Integrations"],
-    href: "/services#mobile",
-    category: "Development",
-    accent: "#8b5cf6" // Purple
+    domain: "Enterprise IT & Custom Software",
+    subtitle: "Full-stack web portals, mobile apps & cloud microservices",
+    services: [
+      {
+        id: "web",
+        icon: Code2,
+        title: "Custom Enterprise Software & Portals",
+        whatItDoes: "Mission-critical web applications, client portals, and responsive enterprise dashboards.",
+        problemSolved: "Replaces slow, fragmented legacy tools with high-concurrency cloud systems.",
+        businessApplication: "Executive command consoles, vendor portals, and real-time operational monitors.",
+        href: "/services#enterprise",
+      },
+      {
+        id: "mobile",
+        icon: Smartphone,
+        title: "Custom Mobile Application Development",
+        whatItDoes: "Bespoke iOS and Android mobile applications engineered for field operations and enterprise integration.",
+        problemSolved: "Eliminates field disconnects with offline-capable workflows and barcode scanner integration.",
+        businessApplication: "Custom client projects: field service logs, mobile inventory inspection, and dispatch checklists.",
+        href: "/services#mobile",
+      },
+      {
+        id: "cloud",
+        icon: Layers,
+        title: "High-Throughput APIs & Cloud Architecture",
+        whatItDoes: "RESTful microservices, event-driven pipelines, and relational database architecture.",
+        problemSolved: "Prevents system latency and data lockouts during concurrent enterprise peaks.",
+        businessApplication: "Central integration hubs connecting operational databases and third-party APIs.",
+        href: "/services#api",
+      },
+    ],
   },
   {
-    id: "ai",
-    icon: Brain,
-    title: "AI & Machine Learning",
-    description: "Intelligent automation, predictive analytics, and tailored AI models for industrial use cases.",
-    details: ["Predictive Maintenance Models", "Computer Vision Quality Check", "Custom LLM Fine-Tuning", "Anomaly Detection Engines"],
-    href: "/services#ai",
-    category: "AI",
-    accent: "#ec4899" // Pink
-  },
-  {
-    id: "erp",
-    icon: Settings2,
-    title: "ERP Solutions",
-    description: "Custom ERP systems unifying procurement, ops, and HR into a single pane of glass.",
-    details: ["Custom Module Development", "Legacy System Migration", "Real-Time Inventory Sync", "Automated Financial Reporting"],
-    href: "/services#erp",
-    category: "Enterprise",
-    accent: "#10b981" // Emerald
-  },
-  {
-    id: "automation",
-    icon: GitMerge,
-    title: "Automation & Workflows",
-    description: "End-to-end process automation — from approval workflows to robotic process automation (RPA).",
-    details: ["Multi-Stage Approval Pipelines", "Document OCR Processing", "System-to-System Webhooks", "Automated Alerting Protocols"],
-    href: "/services#automation",
-    category: "Automation",
-    accent: "#f59e0b" // Amber
-  },
-  {
-    id: "api",
-    icon: Layers,
-    title: "API Development",
-    description: "RESTful and GraphQL APIs designed for enterprise integrations with comprehensive documentation.",
-    details: ["GraphQL Subscriptions", "RESTful Core Microservices", "OAuth 2.0 Security Layers", "High-Volume Rate Limiting"],
-    href: "/services#api",
-    category: "Development",
-    accent: "#06b6d4" // Cyan
-  },
-  {
-    id: "devops",
-    icon: BarChart,
-    title: "DevOps & CI/CD",
-    description: "Containerization, automated pipelines, monitoring, and infrastructure-as-code for reliable deployments.",
-    details: ["Docker & Kubernetes Clusters", "Zero-Downtime Deployments", "Automated Security Scanning", "Prometheus & Grafana Monitoring"],
-    href: "/services#devops",
-    category: "Infrastructure",
-    accent: "#ef4444" // Red
-  },
-  {
-    id: "design",
-    icon: Palette,
-    title: "UI/UX Design",
-    description: "Human-centered design systems, user research, wireframing, and production-ready assets.",
-    details: ["Interactive Prototypes", "Enterprise Design Systems", "User Workflow Optimization", "Accessibility (a11y) Compliance"],
-    href: "/services#design",
-    category: "Design",
-    accent: "#14b8a6" // Teal
-  },
-  {
-    id: "consulting",
-    icon: MessageSquare,
-    title: "Consulting",
-    description: "Technology assessment, architecture reviews, roadmap planning, and vendor-neutral advisory.",
-    details: ["System Architecture Reviews", "Scalability Roadmapping", "Tech Stack Modernization", "Compliance & Audit Prep"],
-    href: "/services#consulting",
-    category: "Strategy",
-    accent: "#6366f1" // Indigo
+    domain: "Applied AI & Intelligent Automation",
+    subtitle: "Drawing OCR pipelines, procurement comparisons & rules-based alerting",
+    services: [
+      {
+        id: "ocr",
+        icon: Brain,
+        title: "Engineering Drawing OCR & BOM Ingest (CALMISC)",
+        whatItDoes: "AI-assisted extraction of dimensions, title blocks, and structural steel components from PDF blueprints.",
+        problemSolved: "Eliminates hours of manual data entry from engineering drawings into estimation spreadsheets.",
+        businessApplication: "Demonstrated in CALMISC: automated structural BOM takeoff and bid preparation.",
+        href: "/services#ai",
+      },
+      {
+        id: "rfq",
+        icon: GitMerge,
+        title: "Intelligent RFQ & Vendor Comparison (CALBUY)",
+        whatItDoes: "Multi-vendor quote normalization, price variance analysis, and bidding comparison matrices.",
+        problemSolved: "Removes weeks of manual quote comparison and identifies hidden supplier cost variances.",
+        businessApplication: "Demonstrated in CALBUY: procurement quote evaluation and automated PO routing.",
+        href: "/services#ai",
+      },
+      {
+        id: "vision",
+        icon: BarChart,
+        title: "Rules-Based Telemetry & Operational Alerting",
+        whatItDoes: "Threshold monitoring, automated maintenance alerts, and operational trend analytics.",
+        problemSolved: "Prevents unexpected machine downtime through proactive threshold alerts and scheduled service logs.",
+        businessApplication: "Demonstrated in CALTRACK: real-time telemetry threshold triggers and operational alerts.",
+        href: "/services#ai",
+      },
+    ],
   },
 ];
 
 export const ServicesSection: React.FC = () => {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeService = services[activeIndex];
+  const shouldReduceMotion = useReducedMotion();
+  const [activeDomain, setActiveDomain] = React.useState<string>("all");
+
+  const filteredDomains =
+    activeDomain === "all"
+      ? SERVICE_DOMAINS
+      : SERVICE_DOMAINS.filter((d) => d.domain === activeDomain);
 
   return (
-    <section className="section-padding bg-[#020c1b] relative border-t border-slate-900 overflow-hidden" id="services">
-      
-      {/* Background Mesh */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(59,130,246,0.05)_0%,transparent_70%)] pointer-events-none" />
+    <section
+      id="services"
+      aria-labelledby="services-heading"
+      className="relative z-40 bg-[#FFFFFF] text-[#17191C] min-h-[90vh] pt-16 sm:pt-20 lg:pt-24 pb-20 sm:pb-24 lg:pb-28 select-none shadow-[0_-20px_50px_rgba(23,25,28,0.06)]"
+    >
+      {/* Soft Ambient Precision Lighting */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none overflow-hidden select-none"
+      >
+        <div
+          className="absolute -top-32 right-1/4 w-[600px] h-[600px] rounded-full opacity-25 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(220, 234, 255, 0.4) 0%, rgba(39, 49, 58, 0.04) 50%, transparent 70%)",
+          }}
+        />
+        <div
+          className="absolute bottom-10 -left-32 w-[500px] h-[500px] rounded-full opacity-20 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(220, 234, 255, 0.3) 0%, transparent 70%)",
+          }}
+        />
+      </div>
 
-      <div className="container-wide relative z-10">
-        <FadeUp className="mb-10 md:mb-16 lg:mb-24 flex flex-col md:flex-row md:items-end justify-between gap-6 md:gap-8">
-          <div className="max-w-2xl">
-            <div className="badge badge-accent mb-4 border-blue-900/50 bg-blue-900/20 text-blue-300 uppercase tracking-widest text-xs">Engineering Ecosystem</div>
-            <h2 id="services-heading" className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-900 text-white tracking-tight">
-              Full-Stack Digital Services
+      <div className="container-caldim relative z-10">
+        {/* Section Header with Kinetic Typography */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#D9E2EE] mb-7 sm:mb-8">
+          <div>
+            <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#17191C] mb-2.5 bg-[#EDF4FF] px-3.5 py-1.5 rounded-full border border-[#D9E2EE]">
+              <span
+                aria-hidden="true"
+                className="w-2 h-2 rounded-full bg-[#17191C] shrink-0"
+              />
+              <span>03 • CORE SERVICES &amp; PRACTICES</span>
+            </div>
+
+            <h2
+              id="services-heading"
+              className="font-display text-[clamp(2rem,3.2vw,3.25rem)] font-bold text-[#17191C] tracking-[-0.015em] leading-[1.16]"
+            >
+              Full-Stack Digital{" "}
+              <span className="text-[#27313A] block sm:inline">
+                Capabilities
+              </span>
             </h2>
           </div>
-          <p className="text-sm sm:text-base lg:text-lg text-slate-400 max-w-md leading-relaxed">
-            From concept to deployment, we deliver end-to-end software solutions that solve real business problems with engineering discipline.
-          </p>
-        </FadeUp>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
-          
-          {/* Left Side: Command Center Tabs */}
-          <div className="lg:col-span-4 flex flex-row lg:flex-col gap-2 relative overflow-x-auto lg:overflow-x-visible pb-2 lg:pb-0 custom-scrollbar">
-            {/* Persistent glowing track line — desktop only */}
-            <div className="absolute left-[18px] top-4 bottom-4 w-px bg-slate-800/80 rounded-full hidden lg:block" />
-            
-            {services.map((service, i) => {
-              const isActive = i === activeIndex;
-              return (
-                <button
-                  key={service.id}
-                  onClick={() => setActiveIndex(i)}
-                  onMouseEnter={() => setActiveIndex(i)}
-                  className={`relative flex items-center gap-2 lg:gap-4 px-3 py-2 lg:p-4 rounded-xl lg:rounded-2xl transition-all duration-300 text-left w-auto lg:w-full group shrink-0 ${
-                    isActive ? "bg-[#0a192f] border border-[#112240]" : "hover:bg-white/[0.02] border border-transparent"
+          <p className="font-body text-[clamp(1rem,0.3vw+0.925rem,1.125rem)] font-normal text-[#56616D] max-w-md leading-[1.5] tracking-normal">
+            Engineering mission-critical digital systems from requirements through production
+            with deterministic discipline, zero technical debt, and measurable business outcomes.
+          </p>
+        </div>
+
+        {/* Domain Filter Pills */}
+        <div
+          role="tablist"
+          aria-label="Filter services by domain"
+          className="flex flex-wrap items-center gap-2 mb-7 sm:mb-8"
+        >
+          <button
+            role="tab"
+            type="button"
+            aria-selected={activeDomain === "all"}
+            onClick={() => setActiveDomain("all")}
+            className={`px-3.5 py-1.5 rounded-full font-sans text-xs font-semibold tracking-normal transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#17191C] ${
+              activeDomain === "all"
+                ? "bg-[#17191C] border border-[#17191C] text-white shadow-xs"
+                : "bg-white border border-[#D9E2EE] text-[#56616D] hover:text-[#17191C] hover:border-[#17191C]/40 hover:bg-[#EDF4FF]"
+            }`}
+          >
+            All Practices (9)
+          </button>
+          {SERVICE_DOMAINS.map((domain) => {
+            const isSelected = activeDomain === domain.domain;
+            return (
+              <button
+                key={domain.domain}
+                role="tab"
+                type="button"
+                aria-selected={isSelected}
+                onClick={() => setActiveDomain(domain.domain)}
+                className={`px-3.5 py-1.5 rounded-full font-sans text-xs font-semibold tracking-normal transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#17191C] ${
+                  isSelected
+                    ? "bg-[#17191C] border border-[#17191C] text-white shadow-xs"
+                    : "bg-white border border-[#D9E2EE] text-[#56616D] hover:text-[#17191C] hover:border-[#17191C]/40 hover:bg-[#EDF4FF]"
+                }`}
+              >
+                {domain.domain.split(" ")[0]} ({domain.services.length})
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 3 Structured Enterprise Domains */}
+        <div
+          id="services-grid"
+          className={`grid gap-5 sm:gap-6 items-stretch ${
+            activeDomain === "all"
+              ? "grid-cols-1 lg:grid-cols-3"
+              : "grid-cols-1"
+          }`}
+        >
+          {filteredDomains.map((domain, domainIndex) => (
+            <motion.div
+              key={domain.domain}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : {
+                      duration: 0.35,
+                      delay: domainIndex * 0.08,
+                      ease: CALDIM_EASE,
+                    }
+              }
+              className={`bg-white border border-[#D9E2EE] rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between hover:border-[#17191C]/40 transition-all duration-200 ${
+                activeDomain !== "all" ? "w-full" : ""
+              }`}
+            >
+              <div>
+                {/* Domain Header */}
+                <div className="pb-3 mb-3.5 border-b border-[#D9E2EE] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-sm sm:text-base font-bold text-[#17191C] tracking-tight">
+                      {domain.domain}
+                    </h3>
+                    <p className="font-body text-[11.5px] text-[#56616D]">
+                      {domain.subtitle}
+                    </p>
+                  </div>
+                  <span className="font-mono text-[9.5px] font-bold text-[#17191C] bg-[#EDF4FF] border border-[#D9E2EE] px-2 py-0.5 rounded-full shrink-0 self-start sm:self-auto">
+                    {domain.services.length} Specialized Practices
+                  </span>
+                </div>
+
+                {/* Services Cards */}
+                <div
+                  className={`gap-3.5 ${
+                    activeDomain === "all"
+                      ? "flex flex-col space-y-3.5"
+                      : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
                   }`}
                 >
-                  {/* Glowing Tracker Dot */}
-                  <div className="relative z-10 flex-shrink-0 w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-full transition-all duration-500"
-                    style={{ 
-                      background: isActive ? service.accent : '#1e293b',
-                      boxShadow: isActive ? `0 0 12px ${service.accent}` : 'none',
-                      transform: isActive ? 'scale(1.2)' : 'scale(1)'
-                    }} 
-                  />
+                  {domain.services.map((service) => {
+                    const Icon = service.icon;
+                    return (
+                      <div
+                        key={service.id}
+                        className="group/item rounded-xl p-3.5 bg-[#EDF4FF]/50 border border-[#D9E2EE] hover:border-[#17191C]/40 hover:bg-[#EDF4FF] hover:shadow-xs transition-all duration-150 flex flex-col justify-between"
+                      >
+                        <div>
+                          <div className="flex items-start gap-2.5 mb-2">
+                            <div className="w-8 h-8 rounded-lg bg-white border border-[#D9E2EE] flex items-center justify-center text-[#17191C] group-hover/item:bg-[#17191C] group-hover/item:text-white group-hover/item:border-transparent transition-all duration-150 shrink-0 mt-0.5 shadow-2xs">
+                              <Icon size={16} aria-hidden="true" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <h4 className="font-display text-[13.5px] font-bold text-[#17191C] group-hover/item:text-[#27313A] transition-colors leading-snug">
+                                {service.title}
+                              </h4>
+                              <p className="font-body text-[11.5px] text-[#56616D] leading-relaxed mt-0.5 font-normal">
+                                {service.whatItDoes}
+                              </p>
+                            </div>
+                          </div>
 
-                  <div className="relative z-10">
-                    <h3 className={`text-xs sm:text-sm lg:text-base font-800 transition-colors duration-300 whitespace-nowrap lg:whitespace-normal ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-300'}`}>
-                      {service.title}
-                    </h3>
-                  </div>
-
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeTabGlow"
-                      className="absolute inset-0 rounded-xl lg:rounded-2xl opacity-10 pointer-events-none"
-                      style={{ background: service.accent }}
-                      initial={false}
-                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Right Side: Massive Display Monitor */}
-          <div className="lg:col-span-8 relative">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeService.id}
-                initial={{ opacity: 0, x: 10, filter: "blur(4px)" }}
-                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, x: -10, filter: "blur(4px)" }}
-                transition={{ duration: 0.15, ease: "easeOut" }}
-                className="relative rounded-2xl lg:rounded-3xl bg-[#0a192f] border border-[#112240] shadow-2xl overflow-hidden min-h-[420px] sm:min-h-[500px] lg:min-h-[600px] flex flex-col"
-              >
-                {/* Monitor Top Bar */}
-                <div className="h-10 bg-[#06101f] border-b border-[#112240] flex items-center px-4 gap-2">
-                  <div className="flex gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-slate-700/50" />
-                    <div className="w-3 h-3 rounded-full bg-slate-700/50" />
-                    <div className="w-3 h-3 rounded-full bg-slate-700/50" />
-                  </div>
-                  <div className="mx-auto text-[10px] uppercase tracking-widest text-slate-500 font-mono flex items-center gap-2">
-                    <Terminal size={12} /> caldim_services / {activeService.id}.exe
-                  </div>
-                </div>
-
-                {/* Ambient Monitor Glow */}
-                <div 
-                  className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full blur-[100px] pointer-events-none opacity-20"
-                  style={{ background: activeService.accent }}
-                />
-
-                <div className="p-5 sm:p-6 md:p-8 lg:p-12 flex-1 flex flex-col relative z-10">
-                  <div className="flex items-start justify-between mb-4 sm:mb-6 lg:mb-8">
-                    <div>
-                      <div className="text-[10px] sm:text-[11px] font-800 uppercase tracking-widest mb-2 sm:mb-3" style={{ color: activeService.accent }}>
-                        {activeService.category} Framework
-                      </div>
-                      <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-900 text-white tracking-tight mb-2 sm:mb-4">
-                        {activeService.title}
-                      </h3>
-                      <p className="text-slate-400 text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl">
-                        {activeService.description}
-                      </p>
-                    </div>
-
-                    <div 
-                      className="hidden sm:flex w-20 h-20 rounded-2xl items-center justify-center border transition-all duration-500"
-                      style={{ background: `${activeService.accent}15`, border: `1px solid ${activeService.accent}30`, boxShadow: `0 0 30px ${activeService.accent}20` }}
-                    >
-                      <activeService.icon size={36} style={{ color: activeService.accent }} />
-                    </div>
-                  </div>
-
-                  {/* Tech Details Grid */}
-                  <div className="mt-4 sm:mt-6 lg:mt-8">
-                    <h4 className="text-xs sm:text-sm font-700 text-slate-300 mb-3 sm:mb-6 uppercase tracking-wider">Core Capabilities</h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
-                      {activeService.details.map((detail, idx) => (
-                        <div key={idx} className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-4 rounded-lg sm:rounded-xl bg-[#020c1b]/50 border border-white/[0.03]">
-                          <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: activeService.accent }} />
-                          <span className="text-xs sm:text-sm font-600 text-slate-300">{detail}</span>
+                          {/* Problem Solved & Practical Application Breakdown */}
+                          <div className="mt-2.5 pt-2 border-t border-[#D9E2EE] space-y-1.5 text-[11px] font-mono">
+                            <div className="flex items-start gap-1.5">
+                              <span className="text-[#17191C] font-bold uppercase shrink-0">Problem:</span>
+                              <span className="text-[#56616D] font-sans leading-tight">{service.problemSolved}</span>
+                            </div>
+                            <div className="flex items-start gap-1.5">
+                              <span className="text-[#27313A] font-bold uppercase shrink-0">Impact:</span>
+                              <span className="text-[#27313A] font-sans leading-tight font-medium">{service.businessApplication}</span>
+                            </div>
+                          </div>
                         </div>
-                      ))}
-                    </div>
-                  </div>
 
-                  <div className="mt-auto pt-6 sm:pt-8 lg:pt-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t border-[#112240]">
-                    <div className="flex items-center gap-3 sm:gap-4">
-                      <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full border border-slate-700 flex items-center justify-center">
-                        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full animate-pulse" style={{ background: activeService.accent }} />
+                        {/* Deep Link to /services#... */}
+                        <div className="pt-2 mt-2.5 border-t border-[#D9E2EE] flex items-center justify-between">
+                          <span className="font-mono text-[9.5px] text-[#56616D] group-hover/item:text-[#17191C] transition-colors">
+                            Explore Technical Specs
+                          </span>
+                          <Link
+                            href={service.href}
+                            className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[#17191C] hover:text-[#27313A] transition-colors"
+                            aria-label={`View ${service.title} details`}
+                          >
+                            <span>Learn More</span>
+                            <ChevronRight size={13} className="transition-transform group-hover/item:translate-x-0.5" />
+                          </Link>
+                        </div>
                       </div>
-                      <span className="text-[10px] sm:text-xs font-mono text-slate-500">System Ready. Awaiting Input...</span>
-                    </div>
-
-                    <Link href={activeService.href} className="btn flex items-center gap-2 text-white font-bold px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg transition-all text-xs sm:text-sm w-full sm:w-auto justify-center" style={{ background: activeService.accent }}>
-                      Deploy Module <ArrowRight size={14} className="sm:[&]:!w-4 sm:[&]:!h-4" />
-                    </Link>
-                  </div>
-
+                    );
+                  })}
                 </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
 
+        {/* Global Bottom Link to Full Services Catalog & Industry Solutions */}
+        <div className="mt-8 pt-6 border-t border-[#D9E2EE] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="font-body text-xs sm:text-[13px] text-[#56616D] text-center sm:text-left">
+            Need a custom combination of engineering services, machine telemetry, or enterprise cloud migration?
+          </p>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/industries"
+              className="px-4 py-2 rounded-xl border border-[#D9E2EE] bg-[#EDF4FF] text-[#17191C] hover:border-[#17191C] hover:bg-[#DCEAFF] font-sans text-xs font-semibold transition-all shadow-2xs"
+            >
+              Industry Solutions
+            </Link>
+            <CircularRevealButton
+              href="/services"
+              id="services-view-all"
+              variant="primary"
+              icon="arrow"
+              size="md"
+              className="bg-[#17191C] hover:bg-[#27313A] text-white font-semibold border-none shadow-[0_4px_16px_rgba(23,25,28,0.20)]"
+              aria-label="View all services and full practice descriptions"
+            >
+              VIEW FULL SERVICES CATALOG
+            </CircularRevealButton>
+          </div>
         </div>
       </div>
     </section>

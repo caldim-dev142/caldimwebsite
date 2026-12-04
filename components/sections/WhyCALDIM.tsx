@@ -1,141 +1,174 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
-import { CheckCircle2, Cog, Shield, Zap, MessageSquare, BarChart3, Clock, Users } from "lucide-react";
-import { FadeUp } from "../animations/Animations";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  Cog,
+  ShieldCheck,
+  Zap,
+  BarChart3,
+  Clock,
+} from "lucide-react";
+import { FadeUp, CALDIM_EASE } from "../animations/Animations";
 
-const reasons = [
+interface Differentiator {
+  category: string;
+  icon: React.ElementType;
+  title: string;
+  description: string;
+  colSpanDesktop: string;
+  colSpanTablet: string;
+}
+
+const DIFFERENTIATORS: Differentiator[] = [
   {
-    code: "01 // ENG",
+    category: "Architecture",
     icon: Cog,
     title: "Engineering-First Approach",
-    description: "Every solution is designed with architectural discipline — scalable, maintainable, and built to last.",
+    description:
+      "Every solution is designed with architectural discipline — scalable, maintainable, and built for mission-critical reliability.",
+    colSpanDesktop: "lg:col-span-2",
+    colSpanTablet: "md:col-span-3",
   },
   {
-    code: "02 // SEC",
-    icon: Shield,
-    title: "Enterprise Security",
-    description: "Security is embedded in the development process, not bolted on afterward.",
+    category: "Security & QA",
+    icon: ShieldCheck,
+    title: "Embedded Security & QA",
+    description:
+      "Security is engineered into development from day zero, backed by automated unit, integration, and security scans on every release.",
+    colSpanDesktop: "lg:col-span-2",
+    colSpanTablet: "md:col-span-3",
   },
   {
-    code: "03 // AGL",
+    category: "Agile Delivery",
     icon: Zap,
-    title: "Agile Delivery",
-    description: "Iterative development with regular releases, ensuring you see progress and can provide feedback continuously.",
+    title: "Agile, Transparent Delivery",
+    description:
+      "Iterative two-week sprints with transparent burndown reporting, regular builds, and continuous client alignment.",
+    colSpanDesktop: "lg:col-span-2",
+    colSpanTablet: "md:col-span-3",
   },
   {
-    code: "04 // DOM",
+    category: "Industrial Domain",
     icon: BarChart3,
-    title: "Domain Expertise",
-    description: "Deep understanding of manufacturing, automotive, and industrial business processes.",
+    title: "Industrial Domain Expertise",
+    description:
+      "Deep operational fluency across manufacturing plants, structural steel estimation, automotive supply chains, and ERP workflows.",
+    colSpanDesktop: "lg:col-span-3",
+    colSpanTablet: "md:col-span-3",
   },
   {
-    code: "05 // PTR",
-    icon: Users,
-    title: "Long-term Partnership",
-    description: "We don't just build and leave. We maintain, evolve, and optimize your systems over time.",
-  },
-  {
-    code: "06 // COM",
-    icon: MessageSquare,
-    title: "Transparent Communication",
-    description: "Clear project timelines, regular status updates, and honest assessments at every stage.",
-  },
-  {
-    code: "07 // SLA",
+    category: "SLA Partnership",
     icon: Clock,
-    title: "Reliable SLA",
-    description: "Defined service level agreements with guaranteed response times and uptime commitments.",
-  },
-  {
-    code: "08 // QUA",
-    icon: CheckCircle2,
-    title: "Quality Assurance",
-    description: "Comprehensive testing strategies including unit, integration, and end-to-end testing on every release.",
+    title: "SLA-Backed Long-term Partnership",
+    description:
+      "We build, maintain, and continuously optimize your systems under transparent service level agreements with rapid response targets.",
+    colSpanDesktop: "lg:col-span-3",
+    colSpanTablet: "md:col-span-6",
   },
 ];
 
 export const WhyCALDIM: React.FC = () => {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section
-      className="section-padding bg-slate-50/50 border-t border-slate-200/60"
       id="why-caldim"
       aria-labelledby="why-heading"
+      className="bg-[#F8FAFC] border-b border-[#E2E8F0] py-16 sm:py-20 lg:py-24 relative overflow-hidden select-none"
     >
-      <div className="container-wide">
-        <FadeUp className="text-center mb-16 max-w-3xl mx-auto">
-          <div className="badge badge-navy mb-4 shadow-sm bg-blue-50/50 border border-blue-200/50 text-blue-600">Why CALDIM</div>
-          <h2 id="why-heading" className="text-section-title text-[var(--navy)] font-900 mb-4 tracking-tight">
-            What Sets Us <span className="text-blue-600 italic font-light">Apart</span>
-          </h2>
-          <p className="text-slate-600 font-semibold text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            Built on an engineering foundation, our software division brings industrial discipline to digital product delivery.
-          </p>
+      {/* ── Soft Ambient Enterprise Background Glows ── */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none overflow-hidden select-none"
+      >
+        <div
+          className="absolute top-1/3 -right-20 w-[460px] h-[460px] rounded-full opacity-35"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, rgba(37, 99, 235, 0.03) 50%, transparent 70%)",
+          }}
+        />
+        <div
+          className="absolute -bottom-20 -left-20 w-[420px] h-[420px] rounded-full opacity-30"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(139, 92, 246, 0.08) 0%, rgba(99, 102, 241, 0.02) 50%, transparent 70%)",
+          }}
+        />
+      </div>
+
+      <div className="container-caldim relative z-10">
+        {/* ── Section Header ── */}
+        <FadeUp>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E2E8F0] mb-10 sm:mb-12">
+            <div>
+              <div className="inline-flex items-center gap-2 font-display text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.15em] text-[#2563EB] mb-3">
+                <span
+                  aria-hidden="true"
+                  className="w-4 h-0.5 bg-[#2563EB] shrink-0"
+                />
+                <span>Value Proposition</span>
+              </div>
+              <h2
+                id="why-heading"
+                className="font-display text-[clamp(1.85rem,3.2vw+0.5rem,3rem)] font-[440] text-[#102A43] tracking-[-0.01em] leading-[1.18]"
+              >
+                Why Enterprises Partner With{" "}
+                <span className="bg-gradient-to-r from-[#2563EB] via-[#6366F1] to-[#8B5CF6] bg-clip-text text-transparent">
+                  CALDIM
+                </span>
+              </h2>
+            </div>
+
+            <p className="font-body text-[clamp(1rem,1.2vw+0.3rem,1.15rem)] font-normal text-[#475569] max-w-md leading-[1.4] tracking-[-0.01em]">
+              We bridge industrial discipline with modern cloud technology,
+              delivering systems engineered for operational reliability and long-term partnership.
+            </p>
+          </div>
         </FadeUp>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {reasons.map(({ icon: Icon, title, description, code }, i) => (
-            <motion.div
-              key={title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.06, duration: 0.5 }}
-              className="bg-[#0c0f12] border border-[#1e2329]/80 rounded-[28px] p-5 flex flex-col gap-4 shadow-lg hover:shadow-2xl hover:border-blue-500/70 hover:scale-[1.02] transition-all duration-300 group overflow-hidden relative"
-            >
-              {/* Top visual box with grid and telemetry */}
-              <div className="relative w-full aspect-[1.8/1] rounded-2xl overflow-hidden bg-[#13171c] border border-[#1e2329]/50 flex items-center justify-center p-4">
-                {/* Blueprint grid lines */}
-                <div 
-                  className="absolute inset-0 opacity-[0.15] transition-opacity duration-300 group-hover:opacity-[0.28]"
-                  style={{
-                    backgroundImage: `
-                      linear-gradient(rgba(59,130,246,0.25) 1px, transparent 1px),
-                      linear-gradient(90deg, rgba(59,130,246,0.25) 1px, transparent 1px)
-                    `,
-                    backgroundSize: "16px 16px",
-                  }}
-                />
-                
-                {/* Monospace telemetry readings */}
-                <div className="absolute top-2.5 left-3 text-[8px] font-bold font-mono text-slate-500 tracking-wider">
-                  SYS_STATUS: ACTIVE
-                </div>
-                <div className="absolute top-2.5 right-3 text-[9px] font-bold font-mono text-blue-400 tracking-wider">
-                  {code}
-                </div>
-                <div className="absolute bottom-2 left-3 text-[8px] font-bold font-mono text-slate-500/80">
-                  REF_ID // {1000 + i * 123}
-                </div>
+        {/* ── 5 Differentiators Grid (6-column balanced matrix on desktop) ── */}
+        <div className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-6 gap-6">
+          {DIFFERENTIATORS.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <motion.div
+                key={item.title}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: 0.35,
+                        delay: index * 0.05,
+                        ease: CALDIM_EASE,
+                      }
+                }
+                className={`group bg-[#FFFFFF] border border-[#CBD5E1] rounded-2xl p-6 sm:p-7 shadow-[0_2px_12px_rgba(16,42,67,0.03)] hover:border-[#2563EB] hover:shadow-[0_8px_24px_rgba(37,99,235,0.08)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between ${item.colSpanTablet} ${item.colSpanDesktop}`}
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE]/60 flex items-center justify-center text-[#2563EB] group-hover:bg-gradient-to-br group-hover:from-[#2563EB] group-hover:to-[#6366F1] group-hover:text-white transition-all duration-200 shadow-xs">
+                      <Icon size={20} aria-hidden="true" />
+                    </div>
+                    <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE]/60 px-2.5 py-0.5 rounded-full">
+                      {item.category}
+                    </span>
+                  </div>
 
-                {/* Glassmorphic icon container */}
-                <div className="relative w-12 h-12 rounded-xl bg-[#1e2329]/70 border border-[#2c333c]/60 flex items-center justify-center shadow-sm text-blue-400 transition-all duration-300 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-500 group-hover:shadow-md">
-                  <Icon size={20} />
+                  <h3 className="font-display text-base sm:text-lg font-bold text-[#102A43] tracking-tight mb-2 group-hover:text-[#2563EB] transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="font-sans text-xs sm:text-[13.5px] text-[#475569] leading-relaxed">
+                    {item.description}
+                  </p>
                 </div>
-              </div>
-
-              {/* Text content block with left indicator bar */}
-              <div className="flex gap-3.5 mt-1">
-                {/* Animated Left accent line */}
-                <div className="w-1 rounded-full bg-blue-500/20 group-hover:bg-blue-500 transition-colors duration-300 shrink-0 self-stretch my-0.5" />
-                
-                <div className="flex flex-col gap-1.5">
-                  <h3 className="font-800 text-white text-base leading-snug group-hover:text-blue-400 transition-colors duration-200">{title}</h3>
-                  <p className="text-slate-400 font-500 text-xs md:text-sm leading-relaxed">{description}</p>
-                </div>
-              </div>
-
-              {/* Monospace Status Strip at the bottom */}
-              <div className="pt-3 border-t border-[#1e2329]/50 flex items-center justify-between text-[9px] font-mono text-slate-500 tracking-wider mt-auto">
-                <span>SYSTEM: NOMINAL</span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  ONLINE
-                </span>
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>

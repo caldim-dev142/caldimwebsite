@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FadeUp } from "@/components/animations/Animations";
 import { 
@@ -17,7 +16,6 @@ import {
   Save, 
   X, 
   Settings, 
-  Eye, 
   FileText,
   Play,
   Layers,
@@ -98,11 +96,22 @@ export default function AdminAnalyticsPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
+  const handleUnauthorized = useCallback(() => {
+    setAuthorized(false);
+    setData(null);
+    setProducts([]);
+    router.replace("/admin/login");
+  }, [router]);
+
   const fetchAnalytics = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/track");
+      const res = await fetch("/api/track", { cache: "no-store" });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       if (res.ok) {
         const json = await res.json();
         if (json && typeof json === "object" && (json.pageViews || json.logs)) {
@@ -114,17 +123,21 @@ export default function AdminAnalyticsPage() {
         const errJson = await res.json().catch(() => ({}));
         setError(errJson.error || "Failed to fetch analytics logs.");
       }
-    } catch (err) {
+    } catch {
       setError("Network error fetching statistics data.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [handleUnauthorized]);
 
   const fetchProducts = useCallback(async () => {
     setProductsLoading(true);
     try {
-      const res = await fetch("/api/admin/products");
+      const res = await fetch("/api/admin/products", { cache: "no-store" });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       if (res.ok) {
         const json = await res.json();
         setProducts(json);
@@ -134,13 +147,40 @@ export default function AdminAnalyticsPage() {
     } finally {
       setProductsLoading(false);
     }
-  }, []);
+  }, [handleUnauthorized]);
 
   useEffect(() => {
-    setAuthorized(true);
-    fetchAnalytics();
-    fetchProducts();
-  }, [fetchAnalytics, fetchProducts]);
+    let cancelled = false;
+
+    const verifyAndLoad = async () => {
+      try {
+        const authRes = await fetch("/api/admin/auth", {
+          method: "GET",
+          cache: "no-store",
+        });
+
+        if (!authRes.ok) {
+          if (!cancelled) {
+            router.replace("/admin/login");
+          }
+          return;
+        }
+
+        if (cancelled) return;
+        setAuthorized(true);
+        await Promise.all([fetchAnalytics(), fetchProducts()]);
+      } catch {
+        if (!cancelled) {
+          router.replace("/admin/login");
+        }
+      }
+    };
+
+    verifyAndLoad();
+    return () => {
+      cancelled = true;
+    };
+  }, [router, fetchAnalytics, fetchProducts]);
 
   const handleLogout = useCallback(async () => {
     try {
@@ -171,7 +211,7 @@ export default function AdminAnalyticsPage() {
     setIsCreatingNew(false);
   };
 
-  const handleInputChange = (field: keyof Product, value: any) => {
+  const handleInputChange = <K extends keyof Product>(field: K, value: Product[K]) => {
     if (!editingProduct) return;
     setEditingProduct({
       ...editingProduct,
@@ -295,6 +335,11 @@ export default function AdminAnalyticsPage() {
         })
       });
 
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+
       if (res.ok) {
         setSaveSuccess(true);
         setProducts(updatedList);
@@ -307,7 +352,7 @@ export default function AdminAnalyticsPage() {
         const errJson = await res.json();
         setSaveError(errJson.error || "Failed to update product details.");
       }
-    } catch (err) {
+    } catch {
       setSaveError("Connection error while submitting product data.");
     } finally {
       setSaveLoading(false);
@@ -331,13 +376,18 @@ export default function AdminAnalyticsPage() {
         })
       });
 
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+
       if (res.ok) {
         setProducts(updatedList);
         alert("Product deleted successfully.");
       } else {
         alert("Failed to delete product.");
       }
-    } catch (err) {
+    } catch {
       alert("Network error deleting product.");
     }
   };
@@ -352,7 +402,6 @@ export default function AdminAnalyticsPage() {
 
   return (
     <>
-      <Navbar />
       <main id="main-content" className="pt-24 min-h-screen bg-[var(--background)]">
         <div className="container-wide py-12">
           
@@ -1012,7 +1061,7 @@ export default function AdminAnalyticsPage() {
                     <Settings size={48} className="text-slate-300 animate-spin-slow mb-4" />
                     <h3 className="font-800 text-base text-[var(--navy)] mb-1">Product Configuration Stage</h3>
                     <p className="text-xs text-slate-400 max-w-xs leading-relaxed">
-                      Select any product from the registry on the left to edit its specifications or click "Add Product" to spin up a new platform module.
+                      Select any product from the registry on the left to edit its specifications or click &quot;Add Product&quot; to spin up a new platform module.
                     </p>
                   </div>
                 )}

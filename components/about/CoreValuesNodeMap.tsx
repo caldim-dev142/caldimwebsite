@@ -137,7 +137,7 @@ export const CoreValuesNodeMap: React.FC = () => {
           <Activity size={14} className="text-blue-500 animate-pulse" />
           Interactive Core Ecosystem
         </div>
-        <h2 className="text-3xl md:text-5xl font-900 text-[var(--navy)] tracking-tight mb-4">
+        <h2 className="text-3xl md:text-5xl font-display font-bold text-[#27313A] tracking-tight mb-4">
           What We Stand For
         </h2>
         <p className="text-slate-600 font-medium text-base md:text-lg">
@@ -152,12 +152,12 @@ export const CoreValuesNodeMap: React.FC = () => {
         <div className="lg:col-span-7 bg-white rounded-3xl p-6 md:p-8 border border-slate-200/90 shadow-xl relative overflow-hidden min-h-[480px] md:min-h-[540px] flex items-center justify-center">
           
           {/* Subtle Blueprint Grid & Radial Glow Background */}
-          <div className="absolute inset-0 bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:24px_24px] opacity-15 pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(#B39A75_1px,transparent_1px)] [background-size:24px_24px] opacity-15 pointer-events-none" />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-50 via-transparent to-transparent opacity-60 pointer-events-none" />
 
           {/* Central Hub Node (Compact 112px = 48px more breathing headroom!) */}
-          <div className="relative z-20 flex flex-col items-center justify-center w-28 h-28 md:w-32 md:h-32 rounded-full bg-[var(--navy)] text-white shadow-2xl border-4 border-blue-400/30 text-center p-3 animate-pulse">
-            <span className="text-[9px] md:text-[10px] font-700 text-blue-300 uppercase tracking-widest font-mono mb-1">
+          <div className="relative z-20 flex flex-col items-center justify-center w-28 h-28 md:w-32 md:h-32 rounded-full bg-[#27313A] text-white shadow-2xl border-4 border-[#46515A]/40 text-center p-3 animate-pulse">
+            <span className="text-[9px] md:text-[10px] font-700 text-[#B39A75] uppercase tracking-widest font-mono mb-1">
               Core Ethos
             </span>
             <span className="text-xs md:text-sm font-900 leading-tight tracking-tight">
@@ -170,12 +170,12 @@ export const CoreValuesNodeMap: React.FC = () => {
 
           {/* Radial Dashed Connecting Lines Spanning Across Spacious Coordinates */}
           <svg className="absolute inset-0 w-full h-full pointer-events-none hidden md:block z-10" xmlns="http://www.w3.org/2000/svg">
-            <line x1="50%" y1="50%" x2="50%" y2="14%" stroke={activeNodeId === "precision" ? "#3b82f6" : "#cbd5e1"} strokeWidth={activeNodeId === "precision" ? "3" : "1.5"} strokeDasharray="6 6" />
-            <line x1="50%" y1="50%" x2="84%" y2="30%" stroke={activeNodeId === "reliability" ? "#3b82f6" : "#cbd5e1"} strokeWidth={activeNodeId === "reliability" ? "3" : "1.5"} strokeDasharray="6 6" />
-            <line x1="50%" y1="50%" x2="84%" y2="70%" stroke={activeNodeId === "excellence" ? "#3b82f6" : "#cbd5e1"} strokeWidth={activeNodeId === "excellence" ? "3" : "1.5"} strokeDasharray="6 6" />
-            <line x1="50%" y1="50%" x2="50%" y2="86%" stroke={activeNodeId === "innovation" ? "#3b82f6" : "#cbd5e1"} strokeWidth={activeNodeId === "innovation" ? "3" : "1.5"} strokeDasharray="6 6" />
-            <line x1="50%" y1="50%" x2="16%" y2="70%" stroke={activeNodeId === "partnership" ? "#3b82f6" : "#cbd5e1"} strokeWidth={activeNodeId === "partnership" ? "3" : "1.5"} strokeDasharray="6 6" />
-            <line x1="50%" y1="50%" x2="16%" y2="30%" stroke={activeNodeId === "improvement" ? "#3b82f6" : "#cbd5e1"} strokeWidth={activeNodeId === "improvement" ? "3" : "1.5"} strokeDasharray="6 6" />
+            <line x1="50%" y1="50%" x2="50%" y2="14%" stroke={activeNodeId === "precision" ? "#B39A75" : "#D5D7D7"} strokeWidth={activeNodeId === "precision" ? "3" : "1.5"} strokeDasharray="6 6" />
+            <line x1="50%" y1="50%" x2="84%" y2="30%" stroke={activeNodeId === "reliability" ? "#B39A75" : "#D5D7D7"} strokeWidth={activeNodeId === "reliability" ? "3" : "1.5"} strokeDasharray="6 6" />
+            <line x1="50%" y1="50%" x2="84%" y2="70%" stroke={activeNodeId === "excellence" ? "#B39A75" : "#D5D7D7"} strokeWidth={activeNodeId === "excellence" ? "3" : "1.5"} strokeDasharray="6 6" />
+            <line x1="50%" y1="50%" x2="50%" y2="86%" stroke={activeNodeId === "innovation" ? "#B39A75" : "#D5D7D7"} strokeWidth={activeNodeId === "innovation" ? "3" : "1.5"} strokeDasharray="6 6" />
+            <line x1="50%" y1="50%" x2="16%" y2="70%" stroke={activeNodeId === "partnership" ? "#B39A75" : "#D5D7D7"} strokeWidth={activeNodeId === "partnership" ? "3" : "1.5"} strokeDasharray="6 6" />
+            <line x1="50%" y1="50%" x2="16%" y2="30%" stroke={activeNodeId === "improvement" ? "#B39A75" : "#D5D7D7"} strokeWidth={activeNodeId === "improvement" ? "3" : "1.5"} strokeDasharray="6 6" />
           </svg>
 
           {/* The 6 Orbiting Spoke Pills (Sleek & Compact to prevent ANY congestion) */}
@@ -216,20 +216,20 @@ export const CoreValuesNodeMap: React.FC = () => {
 
                   <button
                     onClick={() => handleNodeSelect(node.id)}
-                    className={`cursor-pointer group flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all duration-300 shadow-md ${
+                    className={`cursor-pointer group flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all duration-300 shadow-xs ${
                       isActive
-                        ? "bg-blue-600 text-white scale-110 shadow-blue-500/30 ring-4 ring-blue-500/20 font-800"
+                        ? "bg-[#17191C] text-white scale-110 shadow-md ring-4 ring-[#17191C]/20 font-800"
                         : isVisited
-                        ? "bg-emerald-50 text-emerald-950 border border-emerald-300/80 font-700 hover:bg-emerald-100"
-                        : "bg-white text-[var(--navy)] hover:bg-slate-50 border border-slate-200/90 font-700 hover:border-blue-400"
+                        ? "bg-[#EDF4FF] text-[#17191C] border border-[#D9E2EE] font-700 hover:bg-[#DCEAFF]"
+                        : "bg-white text-[#17191C] hover:bg-[#EDF4FF] border border-[#D9E2EE] font-700 hover:border-[#17191C]"
                     }`}
                   >
                     <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                       isActive 
                         ? "bg-white/20 text-white" 
                         : isVisited
-                        ? "bg-emerald-500 text-white"
-                        : "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
+                        ? "bg-emerald-600 text-white"
+                        : "bg-[#EDF4FF] text-[#17191C] group-hover:bg-[#17191C] group-hover:text-white"
                     }`}>
                       {isVisited && !isActive ? <Check size={14} strokeWidth={3} /> : <NodeIcon size={15} />}
                     </div>
@@ -256,19 +256,19 @@ export const CoreValuesNodeMap: React.FC = () => {
                   onClick={() => handleNodeSelect(node.id)}
                   className={`cursor-pointer relative flex items-center gap-2 p-3 rounded-xl text-left transition-all ${
                     isActive
-                      ? "bg-blue-600 text-white shadow-md font-800 ring-2 ring-blue-400"
+                      ? "bg-[#17191C] text-white shadow-md font-800 ring-2 ring-[#DCEAFF]"
                       : isVisited
-                      ? "bg-emerald-50 text-emerald-950 border border-emerald-300 font-700"
-                      : "bg-slate-50 text-[var(--navy)] border border-slate-200 font-700"
+                      ? "bg-[#EDF4FF] text-[#17191C] border border-[#D9E2EE] font-700"
+                      : "bg-[#EDF4FF] text-[#17191C] border border-[#D9E2EE] font-700"
                   }`}
                 >
                   {isNextGuide && (
-                    <span className="absolute -top-2 -right-1 bg-blue-600 text-white text-[9px] font-800 px-2 py-0.5 rounded-full animate-bounce shadow">
+                    <span className="absolute -top-2 -right-1 bg-[#17191C] text-white text-[9px] font-800 px-2 py-0.5 rounded-full animate-bounce shadow">
                       Next ➔
                     </span>
                   )}
                   <div className={`w-6 h-6 rounded flex items-center justify-center shrink-0 ${
-                    isActive ? "bg-white/20 text-white" : isVisited ? "bg-emerald-500 text-white" : "bg-blue-100 text-blue-600"
+                    isActive ? "bg-white/20 text-white" : isVisited ? "bg-emerald-600 text-white" : "bg-[#DCEAFF] text-[#17191C]"
                   }`}>
                     {isVisited && !isActive ? <Check size={13} strokeWidth={3} /> : <NodeIcon size={15} />}
                   </div>
@@ -289,20 +289,20 @@ export const CoreValuesNodeMap: React.FC = () => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
-              className="bg-[var(--navy)] text-white rounded-3xl p-7 md:p-8 shadow-2xl border border-white/10 flex flex-col justify-between h-full relative overflow-hidden"
+              className="bg-[#17191C] text-white rounded-3xl p-7 md:p-8 shadow-2xl border border-white/10 flex flex-col justify-between h-full relative overflow-hidden"
             >
               {/* Top Accent Glow */}
-              <div className="absolute top-0 right-0 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full blur-3xl pointer-events-none" />
 
               <div>
                 {/* Node Status Header */}
                 <div className="flex items-center justify-between mb-5 pb-3.5 border-b border-white/10">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center border border-blue-400/30">
+                    <div className="w-10 h-10 rounded-xl bg-white/10 text-[#DCEAFF] flex items-center justify-center border border-white/10">
                       <ActiveIcon size={20} />
                     </div>
                     <div>
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-blue-300">
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#DCEAFF]">
                         Selected Node
                       </span>
                       <h3 className="text-xl md:text-2xl font-900 text-white tracking-tight leading-none">
@@ -322,7 +322,7 @@ export const CoreValuesNodeMap: React.FC = () => {
 
                 {/* Proof Metric Box */}
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 mb-5">
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-blue-300 mb-1 flex items-center gap-1.5">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-[#DCEAFF] mb-1 flex items-center gap-1.5">
                     <Sparkles size={13} /> Metric Benchmark
                   </div>
                   <div className="text-xs md:text-sm font-800 text-white">
@@ -333,7 +333,7 @@ export const CoreValuesNodeMap: React.FC = () => {
                 {/* How We Enforce This */}
                 <div>
                   <div className="text-[11px] font-800 uppercase tracking-widest text-white/80 mb-2.5 flex items-center gap-1.5">
-                    <Layers size={13} className="text-blue-400" /> Operational Enforcement:
+                    <Layers size={13} className="text-[#DCEAFF]" /> Operational Enforcement:
                   </div>
                   <ul className="flex flex-col gap-2">
                     {activeNode.enforcement.map((point, idx) => (

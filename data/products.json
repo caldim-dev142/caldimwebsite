@@ -1,7 +1,357 @@
 [
   {
+    "id": "calsteel",
+    "name": "CAL STEEL",
+    "category": "AI-Powered Structural Steel Estimating & Pre-Detailing Platform",
+    "shortCategory": "Structural Steel & AI",
+    "portfolioGroup": "engineering",
+    "isFlagship": true,
+    "tagline": "Transform multi-sheet structural drawings into fabrication-ready steel takeoffs.",
+    "description": "CAL STEEL is an intelligent structural steel estimating and pre-detailing platform. Built for fabricators, estimators, and detailing teams, it transforms structural drawings into accurate material takeoffs, connection designs, welding schedules, and fabrication-ready outputs.",
+    "contents": "CAL STEEL is built for steel fabricators, detailing managers, chief estimators, and EPC contractors. It automates the translation of multi-sheet 2D contract drawings (both CAD vector and scanned raster PDFs) into structured Bills of Materials, AISC 360-16 connection designs, AWS D1.1 code-referenced welding schedules, interactive 2D/3D engineering views, and downstream fabrication exports across cloud SaaS or standalone on-premises deployments.",
+    "color": "#2563EB",
+    "iconName": "Building2",
+    "videoTagline": "Dual-Screen 2D Blueprint & 3D Structural Pre-Detailing Workspace",
+    "mediaTitle": "2D Contract Drawings & 3D Steel Frame Pre-Detailing Intelligence",
+    "architectureHighlight": "Combines computer vision, structural grid snapping, AISC 360-16 connection checks, AWS D1.1 welding audits, and interactive 3D inspection.",
+    "metrics": [
+      "Vector & Scanned PDF Drawing Intelligence",
+      "Automated Material Takeoff & Column Schedule Sync",
+      "AISC 360-16 Connection & AWS D1.1 Welding Analysis",
+      "Interactive 2D Blueprints, 3D Inspection & BIM Exports"
+    ],
+    "unsplashUrl": "/images/our%20work/UI/Engineering%20%26%20Infrastructure.png",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/CALSTEEL.mp4",
+    "capabilities": [
+      "AI Drawing Intelligence",
+      "Material Takeoff & Schedules",
+      "Connection Design Analysis",
+      "AWS D1.1 Welding Intelligence",
+      "Interactive 2D & 3D Review",
+      "Fabrication & BIM Exports"
+    ],
+    "features": [
+      {
+        "title": "AI Drawing Intelligence",
+        "desc": "Ingests vector and scanned PDF drawings to detect beams, columns, braces, base plates, and grids."
+      },
+      {
+        "title": "Automated Material Takeoffs",
+        "desc": "Reconciles plan members with column schedules and calculates structural steel, wall, and plate quantities."
+      },
+      {
+        "title": "Structural Connection Analysis",
+        "desc": "Evaluates structural connection families, bolt capacities, base plates, and anchor layouts cleanly."
+      },
+      {
+        "title": "Welding Intelligence",
+        "desc": "Extracts weld symbols, quantifies fillet footage and consumables, and separates shop and field welds."
+      },
+      {
+        "title": "2D & 3D Structural Review",
+        "desc": "Provides calibrated 2D blueprint layers alongside interactive 3D frame and joint inspection views."
+      },
+      {
+        "title": "Fabrication & BIM Outputs",
+        "desc": "Exports verified estimates directly to Tekla PowerFab Excel, KISS files, IFC models, and markup PDFs."
+      }
+    ],
+    "featureGroups": [
+      {
+        "number": "01",
+        "title": "AI Drawing Intelligence",
+        "summary": "Automated vector and scanned PDF extraction tuned for dense multi-sheet structural contract sets.",
+        "items": [
+          "Vector and scanned PDF drawing ingestion across large-format contract sheets",
+          "AI-powered structural member detection with oriented bounding boxes and callout leader resolution",
+          "Column, beam, base plate, and diagonal/chevron brace identification",
+          "Drawing grid recognition, fractional grid bubbles, and coordinate snapping",
+          "Multi-sheet drawing analysis with border, title block, and schedule margin filtering"
+        ]
+      },
+      {
+        "number": "02",
+        "title": "Structural Engineering Intelligence",
+        "summary": "Engineering math and cross-sheet reconciliation replacing manual percentage weight allowances.",
+        "items": [
+          "Multi-tier graphical column schedule analysis and plan-to-schedule discrepancy alerts",
+          "Base plate dimensions, grout allowance, weight calculation, and anchor bolt sizing",
+          "Structural connection design across seven AISC Manual connection families",
+          "AISC 360-16 Chapter J strength limit state checks across ASD and LRFD methods",
+          "Structural wall material takeoff for CMU, concrete shear, stem, and core walls"
+        ]
+      },
+      {
+        "number": "03",
+        "title": "Welding Intelligence",
+        "summary": "Code-aware weld takeoff, filler material quantification, and compliance review flags.",
+        "items": [
+          "Automated extraction of weld symbols, leg sizes, CJP/PJP grooves, and intermittent pitches",
+          "Fillet weld linear footage and deposited electrode consumables estimation",
+          "Shop and field welding estimation splits for fabrication vs. erection budgeting",
+          "AWS D1.1-related minimum fillet size checks against base plate thickness and heavy-plate UT inspection alerts"
+        ]
+      },
+      {
+        "number": "04",
+        "title": "Interactive 2D and 3D Visualization",
+        "summary": "Full visual verification from calibrated 2D framing sheets down to individual bolted joint geometry.",
+        "items": [
+          "Interactive 2D blueprint viewer with smooth zoom, pan, and hyperlinked section callouts",
+          "Toggleable structural layers, verification status filters, and two-point scale measurement tools",
+          "Exploded 3D connection inspection showing plates, clip angles, bolt gauges, copes, and weld beads",
+          "Full-building structural 3D visualization coordinated by Top of Steel floor elevations"
+        ]
+      },
+      {
+        "number": "05",
+        "title": "Specification Intelligence",
+        "summary": "Context-grounded specification search across structural notes and referenced codes.",
+        "items": [
+          "Natural-language drawing specification queries for bolts, coatings, grades, and framing rules",
+          "General Notes analysis extracting ASTM steel grades, design methods, and deflection criteria",
+          "Specification questionnaire assistance for structured bid preparation",
+          "Sheet-linked reference information anchoring every answer to its source sheet and clause"
+        ]
+      },
+      {
+        "number": "06",
+        "title": "Fabrication and BIM Exports",
+        "summary": "Clean downstream handoff into estimating, shop detailing, and BIM coordination suites.",
+        "items": [
+          "Tekla PowerFab / EPM formatted Excel workbooks with piecemarks, shapes, lengths, and grades",
+          "KISS (Keep It Simple, Steel) ASCII fabrication files for FabTrol, Romac, and StruMIS",
+          "Open-standard IFC 3D BIM model exports for Navisworks and Revit coordination",
+          "Marked-up material takeoff PDF binders with overlaid piecemarks and member color coding"
+        ]
+      }
+    ],
+    "engineeringHighlights": [
+      {
+        "title": "AISC 360-16 Connection Families & Chapter J Checks",
+        "desc": "Built-in library of 427 standard hot-rolled structural sections supports direct geometric sizing and ASD/LRFD limit state evaluation without rough guesswork.",
+        "points": [
+          "Supports Single-Plate Shear Tabs, Bolted Double Clip Angles, Single Angles, Beam & Column Splices, Flush/Extended End Plates, WUF-W, and BFP Moment Connections",
+          "Evaluates bolt shear rupture, bolt bearing and tearout, gross shear yielding, net shear rupture, block shear rupture, and weld capacity",
+          "Synthesizes bolt gauges, edge distances, pitches, flange copes, and end reactions from drawing notes or configurable UDL distribution"
+        ]
+      },
+      {
+        "title": "Column Schedule Reconciliation & Base Plate Sizing",
+        "desc": "Bridges horizontal framing plans with vertical graphical column schedules so specification mismatches are caught prior to bid submission.",
+        "points": [
+          "Parses elevation tiers, floor step-downs, and splice heights across graphical schedule sheets",
+          "Cross-links plan column grid marks (e.g., Col @ C-4) with schedule profiles and flags silent discrepancies",
+          "Calculates base plate geometry, anchor rod layouts (2 to 8 bolts), embedment depth, and mild steel weight"
+        ]
+      },
+      {
+        "title": "AWS D1.1 Weld Auditing & Consumables Takeoff",
+        "desc": "Turns schematic weld callouts into auditable shop and field weld quantities alongside code-compliance review indicators.",
+        "points": [
+          "Parses fillet leg sizes, groove welds, field flags, and weld-all-around symbols locally",
+          "Calculates deposited E70XX electrode filler weight and linear weld footage",
+          "Triggers undersized-weld alerts against AWS D1.1 minimum fillet tables and flags heavy plate joints requiring Ultrasonic Testing"
+        ]
+      }
+    ],
+    "visualizationCapabilities": [
+      {
+        "title": "2D Blueprint Workspace & Multi-Sheet Callouts",
+        "points": [
+          "Hardware-assisted 2D sheet viewer supporting native vector geometry and 300 DPI raster sets",
+          "Layer filtering across beams, columns, braces, structural walls, grids, welds, and QA statuses",
+          "Two-point imperial scale calibration and bidirectional clickable detail/section bubble navigation"
+        ]
+      },
+      {
+        "title": "3D Structural Models & Exploded Joint Inspector",
+        "points": [
+          "Interactive 3D exploded connection view isolating web copes, shear plates, clip angles, bolts, and welds",
+          "Coordinated multi-floor 3D structural frame organized by section profile or floor tier",
+          "Supports visual estimator verification before issuing bid bills of materials and detailing handoffs"
+        ]
+      }
+    ],
+    "exportFormats": [
+      {
+        "name": "Tekla PowerFab / EPM",
+        "format": "XLSX Workbook",
+        "details": "Structured spreadsheets mapping section shapes, sizes, lengths, quantities, steel grades, piecemarks, and labor codes directly into Tekla EPM."
+      },
+      {
+        "name": "KISS Fabrication Standard",
+        "format": "ASCII (.kss)",
+        "details": "Industry-standard Keep It Simple, Steel interchange files carrying heading, member, material, plate, bolt, and weld records for FabTrol, Romac, and StruMIS."
+      },
+      {
+        "name": "IFC 3D BIM Coordination",
+        "format": "Open BIM (.ifc)",
+        "details": "Industry Foundation Classes 3D structural geometry models ready for downstream coordination in Autodesk Navisworks and Revit."
+      },
+      {
+        "name": "Audited Markup PDF",
+        "format": "Print Binder (.pdf)",
+        "details": "Annotated contract drawing package overlaying color-coded member traces, piece marks, and takeoff tags onto the original structural sheets."
+      }
+    ],
+    "deploymentNote": "CAL STEEL supports both multi-tenant cloud SaaS environments with role-based company tenancy and object storage, as well as standalone on-premises workstation deployments with local persistence for sensitive contract drawing sets.",
+    "whyChoose": [
+      {
+        "title": "Engineered Connection Tonnage",
+        "desc": "Models and weighs individual shear tabs, clip angles, moment plates, bolts, and welds instead of relying on flat 5–10% rule-of-thumb allowances."
+      },
+      {
+        "title": "Early Plan-to-Schedule QA Alerts",
+        "desc": "Reconciles plan framing marks against multi-tier graphical column schedules to surface section or splice mismatches before contract award."
+      },
+      {
+        "title": "Code-Checked Weld Schedules",
+        "desc": "Separates shop and field welding, quantifies electrode consumables, and flags undersized fillets or heavy plates requiring ultrasonic testing."
+      },
+      {
+        "title": "Flexible Cloud or On-Premises Operation",
+        "desc": "Deploy as a multi-tenant cloud SaaS workspace with role-based isolation or run core extraction and analysis in standalone on-premises mode."
+      }
+    ],
+    "workflow": {
+      "headline": "Drawing Ingestion to Fabrication Exports",
+      "description": "CAL STEEL guides multi-sheet contract packages through five connected stages—from raw PDF blueprints to verified fabrication deliverables.",
+      "phases": [
+        {
+          "name": "Phase 1: Drawing Ingestion & AI Extraction",
+          "stages": [
+            {
+              "number": 1,
+              "name": "Drawing Ingestion",
+              "action": "Vector & Raster PDF Input",
+              "details": "Uploads multi-sheet structural contract sets, separates sheet indexes, calibrates drawing scales, and filters border/title zones."
+            },
+            {
+              "number": 2,
+              "name": "AI Extraction & Grid Snapping",
+              "action": "Member & Callout Vision",
+              "details": "Detects beams, columns, base plates, diagonal braces, and structural walls, snapping elements to alphanumeric grid coordinates."
+            }
+          ]
+        },
+        {
+          "name": "Phase 2: Engineering Analysis & Welding Review",
+          "stages": [
+            {
+              "number": 3,
+              "name": "Engineering Analysis",
+              "action": "AISC 360-16 & Schedules",
+              "details": "Cross-links plan columns against vertical schedules, sizes base plates, and runs Chapter J limit state connection designs."
+            },
+            {
+              "number": 4,
+              "name": "Estimator & Welding Review",
+              "action": "2D/3D QA & AWS D1.1",
+              "details": "Estimators audit flagged discrepancies in 2D/3D viewers, review AWS D1.1 weld alerts, and query General Notes via Specification Intelligence."
+            }
+          ]
+        },
+        {
+          "name": "Phase 3: Fabrication & BIM Outputs",
+          "stages": [
+            {
+              "number": 5,
+              "name": "Fabrication Exports",
+              "action": "MIS, BIM & Markup Pack",
+              "details": "Compiles finalized Bills of Materials into Tekla PowerFab/EPM Excel, KISS fabrication files, IFC 3D models, and marked-up takeoff PDFs."
+            },
+            {
+              "number": 6,
+              "name": "Detailing Handoff",
+              "action": "Traceable Audit Trail",
+              "details": "Transfers reconciled piecemarks, grid locations, connection geometry, and spec citations directly to shop detailing teams."
+            }
+          ]
+        }
+      ]
+    },
+    "theme": "light"
+  },
+  {
+    "id": "calrims",
+    "name": "CAL RIMS",
+    "category": "Recruitment Intelligence",
+    "tagline": "Automate hiring from application to onboarding.",
+    "description": "CALRIMS automates the end-to-end recruitment process by combining intelligent resume screening with interactive, adaptive AI interviews. It is built for HR managers and corporate recruitment teams. It slashes time-to-hire by eliminating manual screening and administrative tasks.",
+    "contents": "CAL-RIMS is a unified recruitment intelligence platform that automates applicant sourcing, intelligent resume screening, virtual interviews, and digital onboarding workflows.",
+    "color": "#8B5CF6",
+    "iconName": "Package",
+    "videoTagline": "Watch Candidate Resume Parsing & Automated Voice Interview Demo",
+    "mediaTitle": "Recruitment Pipeline & Auto-Screening Dashboard",
+    "architectureHighlight": "Encrypted resume parsing with adaptive AI candidate evaluation nodes.",
+    "metrics": [
+      "Automated Candidate Ingestion & Resume Parsing",
+      "Interactive Voice & Text Interview Screenings",
+      "Visual Kanban Pipeline & Stage Enforcement Policies",
+      "Self-Service Digital Onboarding & Document Signatures"
+    ],
+    "unsplashUrl": "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=1920&auto=format&fit=crop",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/CALRIMS.mp4",
+    "capabilities": [
+      "Screen Resumes Instantly",
+      "Conduct AI Interviews",
+      "Ingest Resumes Automatically",
+      "Generate Digital Offers",
+      "Streamline Employee Onboarding",
+      "Track Pipeline Performance"
+    ],
+    "features": [
+      {
+        "title": "Screen Resumes Instantly",
+        "desc": "Ranks applications automatically by extracting candidate skills and scoring job compatibility."
+      },
+      {
+        "title": "Conduct AI Interviews",
+        "desc": "Evaluates candidate skills in real time using adaptive, voice-enabled online assessments."
+      },
+      {
+        "title": "Ingest Resumes Automatically",
+        "desc": "Converts incoming email attachments into structured candidate profiles without manual data entry."
+      },
+      {
+        "title": "Generate Digital Offers",
+        "desc": "Secures hiring commitments with template-based offer letters and automated PDF creation."
+      },
+      {
+        "title": "Streamline Employee Onboarding",
+        "desc": "Completes pre-employment workflows by collecting documents and printing staff ID cards."
+      },
+      {
+        "title": "Track Pipeline Performance",
+        "desc": "Identifies recruitment bottlenecks using live visual dashboards and custom exportable reports."
+      }
+    ],
+    "whyChoose": [
+      {
+        "title": "Shorter Time-to-Hire",
+        "desc": "Automated screening and AI interviewing shrink the hiring cycle from weeks to days."
+      },
+      {
+        "title": "Zero Manual Data Entry",
+        "desc": "Automated email resume parsing eliminates administrative candidate setup tasks entirely."
+      },
+      {
+        "title": "Fair Candidate Evaluation",
+        "desc": "Standardized AI interviews ensure every applicant receives an objective, unbiased screening."
+      },
+      {
+        "title": "Flawless Compliance Audits",
+        "desc": "Immutable digital audit trails log every pipeline transition and offer decision automatically."
+      }
+    ],
+    "theme": "light",
+    "shortCategory": "Recruitment Intelligence",
+    "portfolioGroup": "workforce"
+  },
+  {
     "id": "caltims",
-    "name": "CALTIMS",
+    "name": "CAL TIMS",
     "category": "HR & Payroll Engine",
     "tagline": "Sync timesheets to payroll instantly.",
     "description": "Our core timesheet and payroll automation engine. CalTIMS bridges the gap between daily work logs and month-end payroll by calculating leaves, task allocations, and tax deductions automatically without manual intervention.",
@@ -18,7 +368,7 @@
       "Zero Spreadsheet Error Margin across 10,000+ Workers"
     ],
     "unsplashUrl": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=1920&auto=format&fit=crop",
-    "videoUrl": "/Product Videos/CALTIMS.mp4",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/CALTIMS.mp4",
     "capabilities": [
       "Log Weekly Timesheets",
       "Manage Employee Leaves",
@@ -127,547 +477,14 @@
           ]
         }
       ]
-    }
-  },
-  {
-    "id": "calrims",
-    "name": "CALRIMS",
-    "category": "Recruitment Intelligence",
-    "tagline": "Automate hiring from application to onboarding.",
-    "description": "CALRIMS automates the end-to-end recruitment process by combining intelligent resume screening with interactive, adaptive AI interviews. It is built for HR managers and corporate recruitment teams. It slashes time-to-hire by eliminating manual screening and administrative tasks.",
-    "contents": "CAL-RIMS is a unified recruitment intelligence platform that automates applicant sourcing, intelligent resume screening, virtual interviews, and digital onboarding workflows.",
-    "color": "#8B5CF6",
-    "iconName": "Package",
-    "videoTagline": "Watch Candidate Resume Parsing & Automated Voice Interview Demo",
-    "mediaTitle": "Recruitment Pipeline & Auto-Screening Dashboard",
-    "architectureHighlight": "Encrypted resume parsing with adaptive AI candidate evaluation nodes.",
-    "metrics": [
-      "Automated Candidate Ingestion & Resume Parsing",
-      "Interactive Voice & Text Interview Screenings",
-      "Visual Kanban Pipeline & Stage Enforcement Policies",
-      "Self-Service Digital Onboarding & Document Signatures"
-    ],
-    "unsplashUrl": "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=1920&auto=format&fit=crop",
-    "videoUrl": "/Product Videos/CALRIMS.mp4",
-    "capabilities": [
-      "Screen Resumes Instantly",
-      "Conduct AI Interviews",
-      "Ingest Resumes Automatically",
-      "Generate Digital Offers",
-      "Streamline Employee Onboarding",
-      "Track Pipeline Performance"
-    ],
-    "features": [
-      {
-        "title": "Screen Resumes Instantly",
-        "desc": "Ranks applications automatically by extracting candidate skills and scoring job compatibility."
-      },
-      {
-        "title": "Conduct AI Interviews",
-        "desc": "Evaluates candidate skills in real time using adaptive, voice-enabled online assessments."
-      },
-      {
-        "title": "Ingest Resumes Automatically",
-        "desc": "Converts incoming email attachments into structured candidate profiles without manual data entry."
-      },
-      {
-        "title": "Generate Digital Offers",
-        "desc": "Secures hiring commitments with template-based offer letters and automated PDF creation."
-      },
-      {
-        "title": "Streamline Employee Onboarding",
-        "desc": "Completes pre-employment workflows by collecting documents and printing staff ID cards."
-      },
-      {
-        "title": "Track Pipeline Performance",
-        "desc": "Identifies recruitment bottlenecks using live visual dashboards and custom exportable reports."
-      }
-    ],
-    "whyChoose": [
-      {
-        "title": "Shorter Time-to-Hire",
-        "desc": "Automated screening and AI interviewing shrink the hiring cycle from weeks to days."
-      },
-      {
-        "title": "Zero Manual Data Entry",
-        "desc": "Automated email resume parsing eliminates administrative candidate setup tasks entirely."
-      },
-      {
-        "title": "Fair Candidate Evaluation",
-        "desc": "Standardized AI interviews ensure every applicant receives an objective, unbiased screening."
-      },
-      {
-        "title": "Flawless Compliance Audits",
-        "desc": "Immutable digital audit trails log every pipeline transition and offer decision automatically."
-      }
-    ]
-  },
-  {
-    "id": "calbuy",
-    "name": "CALBUY",
-    "category": "Procurement Pipeline",
-    "tagline": "The AI-native procurement operating system.",
-    "description": "CalBuy automates the entire industrial procurement lifecycle from engineering drawing intake to final purchase order execution. Built for procurement officers and sourcing specialists in manufacturing, fabrication, and EPC sectors. Cuts procurement cycle times and reduces material acquisition cost using real-time market intelligence.",
-    "contents": "CALBUY is an AI-powered Procurement portal that turns engineering drawings into validated, cost-estimated Bill of Material(BOM) and vendor RFQs in minutes.",
-    "color": "#10B981",
-    "iconName": "ShoppingCart",
-    "videoTagline": "Watch Automated Requisition & Vendor Approval Pipeline Demo",
-    "mediaTitle": "Multi-Tier Enterprise Procurement Hub",
-    "architectureHighlight": "Multi-signature cryptographic approval routing with ERP ledger injection.",
-    "metrics": [
-      "Automated Multi-Stage Governance Approvals",
-      "Live Vendor Lead Time & Delivery SLA Tracking",
-      "Zero Email Requisition Clutter or Rogue Spend",
-      "Instant 3-Way Invoice Matching & Audit Verification"
-    ],
-    "unsplashUrl": "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1920&auto=format&fit=crop",
-    "videoUrl": "/Product Videos/CALBUY.mp4",
-    "capabilities": [
-      "Extract BOMs Instantly",
-      "Price Materials Accurately",
-      "Automate Vendor Negotiations",
-      "Rank Supplier Quotes",
-      "Simplify Bid Collection",
-      "Analyze Spending Trends"
-    ],
-    "features": [
-      {
-        "title": "Extract BOMs Instantly",
-        "desc": "Converts engineering drawings into structured digital material lists."
-      },
-      {
-        "title": "Price Materials Accurately",
-        "desc": "Predicts target should-costs using real-time global commodity rates."
-      },
-      {
-        "title": "Automate Vendor Negotiations",
-        "desc": "Generates optimized negotiation strategies and professional email templates."
-      },
-      {
-        "title": "Rank Supplier Quotes",
-        "desc": "Compares multi-vendor bids instantly on a unified commercial matrix."
-      },
-      {
-        "title": "Simplify Bid Collection",
-        "desc": "Gathers quote details directly via secure, password-free vendor portals."
-      },
-      {
-        "title": "Analyze Spending Trends",
-        "desc": "Delivers automated cost-savings reports and procurement audit trails."
-      }
-    ],
-    "whyChoose": [
-      {
-        "title": "70% Faster Cycle Times",
-        "desc": "Ingests complex drawings and releases RFQs in minutes instead of weeks."
-      },
-      {
-        "title": "15% Lower Material Costs",
-        "desc": "Real-time commodity should-costing prevents overpaying during supplier bidding."
-      },
-      {
-        "title": "Zero Manual Data Entry",
-        "desc": "Intelligent extraction reads line items directly from supplier PDF invoices and quotes."
-      },
-      {
-        "title": "Complete Audit Transparency",
-        "desc": "Logs every step from drawing upload to final PO signature for compliance."
-      }
-    ],
-    "workflow": {
-      "headline": "Drawing to Purchase Order",
-      "description": "CalBuy automates the entire industrial procurement lifecycle from engineering drawing intake to final purchase order execution.",
-      "phases": [
-        {
-          "name": "Phase 1: Demand & Sourcing",
-          "stages": [
-            {
-              "number": 1,
-              "name": "Upload Drawing",
-              "action": "BOM PDF Extraction",
-              "details": "AI extracts parts and materials from engineering drawings automatically."
-            },
-            {
-              "number": 2,
-              "name": "Launch RFQ",
-              "action": "Automated Vendor Invitation",
-              "details": "System groups items into RFQs and invites qualifying suppliers."
-            }
-          ]
-        },
-        {
-          "name": "Phase 2: Bid Collection",
-          "stages": [
-            {
-              "number": 3,
-              "name": "Gather Quotes",
-              "action": "Public Vendor Portal",
-              "details": "Suppliers submit quote line-items directly via secure web links."
-            },
-            {
-              "number": 4,
-              "name": "Price Materials",
-              "action": "Live Should-Cost Calculation",
-              "details": "System computes target material costs using current global market rates."
-            }
-          ]
-        },
-        {
-          "name": "Phase 3: Award & Buy",
-          "stages": [
-            {
-              "number": 5,
-              "name": "Negotiate Bids",
-              "action": "AI Strategy Generator",
-              "details": "AI drafts targeted vendor negotiation emails based on pricing data."
-            },
-            {
-              "number": 6,
-              "name": "Issue Order",
-              "action": "Automatic PO Release",
-              "details": "System drafts the purchase order and triggers transactional workflows."
-            }
-          ]
-        }
-      ]
-    }
-  },
-  {
-    "id": "caltrack",
-    "name": "CALTRACK",
-    "category": "Field Service Management",
-    "tagline": "Master Your Field Service and Payroll Compliance.",
-    "description": "CALTRACK is an end-to-end platform for managing field operations, automated timesheets, and payroll compliance. Built for service-based businesses and mobile workforces, it bridges the gap between customer bookings and field technician dispatching — eliminating labor compliance risks while streamlining your entire mobile workforce.",
-    "contents": "CALTRACK bridges the gap between customer bookings and field technician dispatching. It automates timesheets, GPS clock-in verification, mileage reimbursements, and payroll compliance in one platform — reducing administrative processing time by 90% for mobile workforces.",
-    "color": "#F59E0B",
-    "iconName": "MapPin",
-    "videoTagline": "Watch Live Field Technician Dispatch & GPS Tracking Radar",
-    "mediaTitle": "Smart Dispatch & Mobile Workforce Telemetry",
-    "architectureHighlight": "High-frequency GPS ingestion with real-time labor compliance rules engine.",
-    "metrics": [
-      "Zero Payroll Errors via Automated Calculation",
-      "Real-Time Field Workforce Visibility",
-      "Guaranteed Overtime & Break Compliance",
-      "Seamless Customer Booking & ETA Tracking"
-    ],
-    "unsplashUrl": "https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=1920&auto=format&fit=crop",
-    "videoUrl": "/Product Videos/CALTRACK.mp4",
-    "capabilities": [
-      "Smart Service Dispatch",
-      "Automated Payroll Engine",
-      "GPS Time Tracking",
-      "Mileage Route Logging",
-      "Customer Booking Portal",
-      "Labor Compliance Engine"
-    ],
-    "features": [
-      {
-        "title": "Smart Service Dispatch",
-        "desc": "Assigns technicians to service requests instantly based on real-time availability — the right person, at the right place, every time."
-      },
-      {
-        "title": "Automated Payroll Engine",
-        "desc": "Calculates gross pay, overtime, and mileage reimbursements instantly for both US and UK compliance rules."
-      },
-      {
-        "title": "GPS Time Tracking",
-        "desc": "Verifies employee locations upon clock-in to ensure field accountability — no more buddy punching or unverified hours."
-      },
-      {
-        "title": "Mileage Route Logging",
-        "desc": "Tracks field travel automatically using compliant IRS and HMRC mileage rates — zero manual entry required."
-      },
-      {
-        "title": "Customer Booking Portal",
-        "desc": "Allows clients to schedule services and track technician arrivals in real time — from booking to doorstep."
-      },
-      {
-        "title": "Labor Compliance Engine",
-        "desc": "Proactively monitors breaks and overtime thresholds to prevent costly labor law violations before they happen."
-      }
-    ],
-    "whyChoose": [
-      {
-        "title": "Zero Payroll Errors",
-        "desc": "Automated timesheet calculations eliminate manual data entry mistakes — payroll that runs itself."
-      },
-      {
-        "title": "Real-Time Field Visibility",
-        "desc": "Tracks your entire mobile workforce live on a centralized dashboard map, anytime."
-      },
-      {
-        "title": "Seamless Customer Experience",
-        "desc": "Clients stay informed with transparent booking details and live ETA tracking from dispatch to arrival."
-      },
-      {
-        "title": "Guaranteed Labor Compliance",
-        "desc": "Built-in rules engine protects your business from costly overtime and break violations automatically."
-      }
-    ]
-  },
-  {
-    "id": "ai-beauty",
-    "name": "AI Beauty Consultant",
-    "category": "Salon & Spa Management",
-    "tagline": "AI-powered growth for salons and personalized client beauty.",
-    "description": "AI Beauty Consultant automates salon operations while delivering real-time biometric skin and face-shape analysis. Built for modern salon owners and their clients. It seamlessly connects smart online bookings with predictive customer analytics and tailored service recommendations.",
-    "contents": "AI Beauty Consultant automates salon operations while delivering tailored service recommendations based on live biometric scans. It processes image data in under 2 seconds to instantly boost service conversions and tracks booking analytics in real time.",
-    "color": "#EC4899",
-    "iconName": "Sparkles",
-    "videoTagline": "Watch Neural Trend Predictive Analytics & Stock Engine Demo",
-    "mediaTitle": "AI Neural Recommendation & Forecasting Engine",
-    "architectureHighlight": "Custom LLM & time-series neural network trained on retail purchasing vectors.",
-    "metrics": [
-      "Demographic & Regional Trend Forecasting Matrix",
-      "Automated Store Level Stock Count Optimization",
-      "Real-Time Cosmetic Retail Sales Velocity Analytics",
-      "AI-Driven Consumer Preference Pattern Mapping"
-    ],
-    "unsplashUrl": "https://images.unsplash.com/photo-1522337660859-02fbefca4702?q=80&w=1920&auto=format&fit=crop",
-    "videoUrl": "/Product Videos/AI BEAUTY CONSULTANT.mp4",
-    "capabilities": [
-      "Biometric Beauty Analysis",
-      "AI Business Insights",
-      "No-Show Predictor",
-      "Beauty Reels Marketing",
-      "Client Intelligence",
-      "Smart Slot Management"
-    ],
-    "features": [
-      {
-        "title": "Biometric Beauty Analysis",
-        "desc": "Analyzes client facial features in real time to recommend scientifically tailored salon services."
-      },
-      {
-        "title": "AI Business Insights",
-        "desc": "Uses Gemini AI to process your daily booking data and instantly forecast revenue trends."
-      },
-      {
-        "title": "No-Show Predictor",
-        "desc": "Evaluates bookings to flag high-risk appointments so you never face empty chairs."
-      },
-      {
-        "title": "Beauty Reels Marketing",
-        "desc": "Upload engaging video reels directly to the platform to attract and convert local clients."
-      },
-      {
-        "title": "Client Intelligence",
-        "desc": "Tracks individual customer preferences, invoices, and comprehensive booking history in one place."
-      },
-      {
-        "title": "Smart Slot Management",
-        "desc": "Lets clients secure bookings while automatically handling staff allocation and schedule overlaps."
-      }
-    ],
-    "whyChoose": [
-      {
-        "title": "Hyper-Personalized Beauty",
-        "desc": "Advanced CNN models ensure every client receives accurate, data-backed service recommendations."
-      },
-      {
-        "title": "Stop Missing Revenue",
-        "desc": "The predictive No-Show AI prevents last-minute cancellations from hurting your daily income."
-      },
-      {
-        "title": "Real-Time Analytics",
-        "desc": "Get instant, AI-generated reports on your daily performance, confirmed slots, and total revenue."
-      },
-      {
-        "title": "All-in-One Operations",
-        "desc": "Manage staff, inventory, discount coupons, and invoices from a single Shop Owner portal."
-      }
-    ],
-    "workflow": {
-      "headline": "AI Beauty Consultant — Biometric Discovery to Business Analytics",
-      "description": "AI Beauty Consultant automates salon operations while delivering real-time biometric skin and face-shape analysis.",
-      "phases": [
-        {
-          "name": "Phase 1: Discovery & Analysis",
-          "stages": [
-            {
-              "number": 1,
-              "name": "Facial Analysis",
-              "action": "Live Scan",
-              "details": "Clients upload a photo for real-time skin and face-shape AI analysis."
-            },
-            {
-              "number": 2,
-              "name": "Services Matched",
-              "action": "AI Recommendation",
-              "details": "The system recommends specific salon services based on the biometric results."
-            }
-          ]
-        },
-        {
-          "name": "Phase 2: Booking & Management",
-          "stages": [
-            {
-              "number": 3,
-              "name": "Slot Secured",
-              "action": "Smart Booking",
-              "details": "The client reserves an available time slot with instant confirmation."
-            },
-            {
-              "number": 4,
-              "name": "Risk Evaluated",
-              "action": "No-Show Predictor",
-              "details": "The AI evaluates the new appointment to flag any potential cancellation risk to the owner."
-            }
-          ]
-        },
-        {
-          "name": "Phase 3: Service & Insights",
-          "stages": [
-            {
-              "number": 5,
-              "name": "Service Completed",
-              "action": "Status Update",
-              "details": "The shop owner marks the appointment complete and generates a digital invoice."
-            },
-            {
-              "number": 6,
-              "name": "Profit Analyzed",
-              "action": "AI Insights",
-              "details": "Gemini AI processes the completed data to generate actionable business performance strategies."
-            }
-          ]
-        }
-      ]
-    }
-  },
-  {
-    "id": "project-management",
-    "name": "Project Management",
-    "category": "Engineering Project Management",
-    "tagline": "End-to-End Project Control. Zero Chaos.",
-    "description": "CALDIM PMS manages the full lifecycle of engineering projects — from bid estimation to final payment. Built for project managers, finance teams, and vendors in engineering and construction firms, it eliminates manual tracking, reduces billing errors, and gives leadership real-time project visibility.",
-    "contents": "CALDIM PMS replaces 5+ disconnected spreadsheets with one integrated system that manages bids, projects, change orders, invoices, and vendor payments across the full engineering project lifecycle.",
-    "color": "#6366F1",
-    "iconName": "FolderKanban",
-    "videoTagline": "Watch Industrial Milestone & Delivery Planner Walkthrough",
-    "mediaTitle": "Interactive Gantt & Industrial Milestone Matrix",
-    "architectureHighlight": "Deterministic DAG scheduling engine with automated resource leveling.",
-    "metrics": [
-      "Precision Industrial & Engineering Scheduling",
-      "Automated Task Allocation & Engineer Load Balancing",
-      "Verified Milestone & Phase Gate Verification",
-      "Real-Time Critical Path Bottleneck Detection"
-    ],
-    "unsplashUrl": "https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=1920&auto=format&fit=crop",
-    "videoUrl": "/Product Videos/PROJECT MANAGEMENT.mp4",
-    "capabilities": [
-      "Bid to Project Pipeline",
-      "Live Project Dashboard",
-      "Invoice & Payment Control",
-      "Change Order Management",
-      "Vendor Allocation Engine",
-      "Role-Based Access Control"
-    ],
-    "features": [
-      {
-        "title": "Bid to Project Pipeline",
-        "desc": "Converts approved bid enquiries into live projects instantly — zero re-entry, zero duplication, full continuity."
-      },
-      {
-        "title": "Live Project Dashboard",
-        "desc": "Gives management a real-time view of project status, milestones, hours, and financials — all in one place, always current."
-      },
-      {
-        "title": "Invoice & Payment Control",
-        "desc": "Generates and tracks customer invoices and vendor payments — no more chasing spreadsheets."
-      },
-      {
-        "title": "Change Order Management",
-        "desc": "Captures, prices, and approves change order requests with a full audit trail and hourly rate control — every change documented."
-      },
-      {
-        "title": "Vendor Allocation Engine",
-        "desc": "Assigns vendors to project phases and tracks their deliverables, payments, and change orders centrally across every project."
-      },
-      {
-        "title": "Role-Based Access Control",
-        "desc": "Restricts module access by user role so every team member sees only what they need — secure, clean, and auditable."
-      }
-    ],
-    "whyChoose": [
-      {
-        "title": "One System, Full Visibility",
-        "desc": "From bid to billing, every project action is tracked in a single platform — no more disconnected spreadsheets."
-      },
-      {
-        "title": "Faster Invoice Cycles",
-        "desc": "Milestone-linked billing and automation cut payment delays significantly — cash flow stays healthy."
-      },
-      {
-        "title": "Vendor Cost Under Control",
-        "desc": "Centralised vendor payment and change order tracking prevents cost overruns before they happen."
-      },
-      {
-        "title": "Built for Engineering Firms",
-        "desc": "Designed around real engineering workflows — not generic templates needing months of setup and customisation."
-      }
-    ],
-    "workflow": {
-      "headline": "CALDIM PMS — Bid to Final Payment",
-      "description": "CALDIM PMS controls every step of the engineering project lifecycle — from the first client enquiry to the final reconciled payment, with zero manual handoffs.",
-      "phases": [
-        {
-          "name": "Phase 1: Estimation",
-          "stages": [
-            {
-              "number": 1,
-              "name": "Log Bid Enquiry",
-              "action": "Bid Entry",
-              "details": "Sales team captures client enquiry with full scope and pricing details into the estimation module."
-            },
-            {
-              "number": 2,
-              "name": "Review Estimation Model",
-              "action": "Management Review",
-              "details": "Management reviews the estimation model summary and approves the bid before it advances to project activation."
-            }
-          ]
-        },
-        {
-          "name": "Phase 2: Project Execution",
-          "stages": [
-            {
-              "number": 3,
-              "name": "Activate Live Project",
-              "action": "Project Master",
-              "details": "Approved bid converts instantly into a live project with PO phases, milestones, and vendor assignments."
-            },
-            {
-              "number": 4,
-              "name": "Track Hours & Change Orders",
-              "action": "Hours & CORs",
-              "details": "Team logs hours and raises change order requests against the active project — all captured with full audit trail."
-            }
-          ]
-        },
-        {
-          "name": "Phase 3: Billing & Payments",
-          "stages": [
-            {
-              "number": 5,
-              "name": "Generate Invoice",
-              "action": "Invoice Management",
-              "details": "Milestone-linked invoices are created and sent to the customer for approval — no manual drafting required."
-            },
-            {
-              "number": 6,
-              "name": "Settle Payments",
-              "action": "Payment Master",
-              "details": "Customer and vendor payments are recorded, reconciled, and closed — the project lifecycle is complete."
-            }
-          ]
-        }
-      ]
-    }
+    },
+    "theme": "dark",
+    "shortCategory": "HR & Payroll Engine",
+    "portfolioGroup": "workforce"
   },
   {
     "id": "calems",
-    "name": "CALEMS",
+    "name": "CAL EMS",
     "category": "HR & Employee Management",
     "tagline": "Streamline employee operations from onboarding to exit.",
     "description": "CALEMS automates onboarding, attendance tracking, and payroll on a secure multi-tenant platform. Built for modern HR teams and scaling organizations. Cuts administrative workload by 90% through self-service workflows.",
@@ -684,7 +501,7 @@
       "Isolated Multi-Tenant Security Architecture"
     ],
     "unsplashUrl": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1920&auto=format&fit=crop",
-    "videoUrl": "/Product Videos/CALEMS.mp4",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/CALEMS.mp4",
     "capabilities": [
       "Manage Candidate Onboarding",
       "Monitor Attendance Logs",
@@ -793,7 +610,143 @@
           ]
         }
       ]
-    }
+    },
+    "theme": "light",
+    "shortCategory": "HR & Employee Lifecycle",
+    "portfolioGroup": "workforce"
+  },
+  {
+    "id": "calbuy",
+    "name": "CAL BUY",
+    "category": "Procurement Pipeline",
+    "tagline": "The AI-native procurement operating system.",
+    "description": "CalBuy automates the entire industrial procurement lifecycle from engineering drawing intake to final purchase order execution. Built for procurement officers and sourcing specialists in manufacturing, fabrication, and EPC sectors. Cuts procurement cycle times and reduces material acquisition cost using real-time market intelligence.",
+    "contents": "CALBUY is an AI-powered Procurement portal that turns engineering drawings into validated, cost-estimated Bill of Material(BOM) and vendor RFQs in minutes.",
+    "color": "#10B981",
+    "iconName": "ShoppingCart",
+    "videoTagline": "Watch Automated Requisition & Vendor Approval Pipeline Demo",
+    "mediaTitle": "Multi-Tier Enterprise Procurement Hub",
+    "architectureHighlight": "Multi-signature cryptographic approval routing with ERP ledger injection.",
+    "metrics": [
+      "Automated Multi-Stage Governance Approvals",
+      "Live Vendor Lead Time & Delivery SLA Tracking",
+      "Zero Email Requisition Clutter or Rogue Spend",
+      "Instant 3-Way Invoice Matching & Audit Verification"
+    ],
+    "unsplashUrl": "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1920&auto=format&fit=crop",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/CALBUY.mp4",
+    "capabilities": [
+      "Extract BOMs Instantly",
+      "Price Materials Accurately",
+      "Automate Vendor Negotiations",
+      "Rank Supplier Quotes",
+      "Simplify Bid Collection",
+      "Analyze Spending Trends"
+    ],
+    "features": [
+      {
+        "title": "Extract BOMs Instantly",
+        "desc": "Converts engineering drawings into structured digital material lists."
+      },
+      {
+        "title": "Price Materials Accurately",
+        "desc": "Predicts target should-costs using real-time global commodity rates."
+      },
+      {
+        "title": "Automate Vendor Negotiations",
+        "desc": "Generates optimized negotiation strategies and professional email templates."
+      },
+      {
+        "title": "Rank Supplier Quotes",
+        "desc": "Compares multi-vendor bids instantly on a unified commercial matrix."
+      },
+      {
+        "title": "Simplify Bid Collection",
+        "desc": "Gathers quote details directly via secure, password-free vendor portals."
+      },
+      {
+        "title": "Analyze Spending Trends",
+        "desc": "Delivers automated cost-savings reports and procurement audit trails."
+      }
+    ],
+    "whyChoose": [
+      {
+        "title": "70% Faster Cycle Times",
+        "desc": "Ingests complex drawings and releases RFQs in minutes instead of weeks."
+      },
+      {
+        "title": "15% Lower Material Costs",
+        "desc": "Real-time commodity should-costing prevents overpaying during supplier bidding."
+      },
+      {
+        "title": "Zero Manual Data Entry",
+        "desc": "Intelligent extraction reads line items directly from supplier PDF invoices and quotes."
+      },
+      {
+        "title": "Complete Audit Transparency",
+        "desc": "Logs every step from drawing upload to final PO signature for compliance."
+      }
+    ],
+    "workflow": {
+      "headline": "Drawing to Purchase Order",
+      "description": "CalBuy automates the entire industrial procurement lifecycle from engineering drawing intake to final purchase order execution.",
+      "phases": [
+        {
+          "name": "Phase 1: Demand & Sourcing",
+          "stages": [
+            {
+              "number": 1,
+              "name": "Upload Drawing",
+              "action": "BOM PDF Extraction",
+              "details": "AI extracts parts and materials from engineering drawings automatically."
+            },
+            {
+              "number": 2,
+              "name": "Launch RFQ",
+              "action": "Automated Vendor Invitation",
+              "details": "System groups items into RFQs and invites qualifying suppliers."
+            }
+          ]
+        },
+        {
+          "name": "Phase 2: Bid Collection",
+          "stages": [
+            {
+              "number": 3,
+              "name": "Gather Quotes",
+              "action": "Public Vendor Portal",
+              "details": "Suppliers submit quote line-items directly via secure web links."
+            },
+            {
+              "number": 4,
+              "name": "Price Materials",
+              "action": "Live Should-Cost Calculation",
+              "details": "System computes target material costs using current global market rates."
+            }
+          ]
+        },
+        {
+          "name": "Phase 3: Award & Buy",
+          "stages": [
+            {
+              "number": 5,
+              "name": "Negotiate Bids",
+              "action": "AI Strategy Generator",
+              "details": "AI drafts targeted vendor negotiation emails based on pricing data."
+            },
+            {
+              "number": 6,
+              "name": "Issue Order",
+              "action": "Automatic PO Release",
+              "details": "System drafts the purchase order and triggers transactional workflows."
+            }
+          ]
+        }
+      ]
+    },
+    "theme": "light",
+    "shortCategory": "Procurement Pipeline",
+    "portfolioGroup": "operations"
   },
   {
     "id": "warehouse-management",
@@ -814,7 +767,7 @@
       "Zero Mis-Shipment Rate across High-Volume Bays"
     ],
     "unsplashUrl": "https://images.unsplash.com/photo-1553413077-190dd305871c?q=80&w=1920&auto=format&fit=crop",
-    "videoUrl": "/Product Videos/WAREHOUSE MANAGEMENT.mp4",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/WAREHOUSE%20MANAGEMENT.mp4",
     "capabilities": [
       "Live Engine Tracking",
       "Intelligent Pallet Packing",
@@ -866,7 +819,10 @@
         "title": "Unalterable Audit Trails",
         "desc": "Complete system event logs maintain total compliance and operational accountability."
       }
-    ]
+    ],
+    "theme": "dark",
+    "shortCategory": "Warehouse & Logistics",
+    "portfolioGroup": "operations"
   },
   {
     "id": "asset-management",
@@ -887,7 +843,7 @@
       "Preventive Maintenance Logging & Warranty Tracking"
     ],
     "unsplashUrl": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=1920&auto=format&fit=crop",
-    "videoUrl": "/Product Videos/ASSET MANAGEMENT.mp4",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/ASSETMANAGEMENT.mp4",
     "capabilities": [
       "7-Stage Smart Routing",
       "Secure File Quarantine",
@@ -996,11 +952,14 @@
           ]
         }
       ]
-    }
+    },
+    "theme": "light",
+    "shortCategory": "Engineering Workflow",
+    "portfolioGroup": "engineering"
   },
   {
     "id": "calmisc",
-    "name": "CALMISC",
+    "name": "CAL MISC",
     "category": "Steel Estimation",
     "tagline": "Generate accurate steel bids in minutes.",
     "description": "CALMISC generates precise stair, railing, and guard-rail bids with real-time cost breakdowns. Built specifically for structural steel fabricators and estimators. Slashes bid turnaround times by 90% while eliminating manual pricing errors.",
@@ -1017,7 +976,7 @@
       "Auto-Checked Guard Rail Code Compliance"
     ],
     "unsplashUrl": "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?q=80&w=1920&auto=format&fit=crop",
-    "videoUrl": "/Product Videos/CALMISC.mp4",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/CALMISC.mp4",
     "capabilities": [
       "Configure Stair Geometry",
       "Attach Rails & Landings",
@@ -1126,6 +1085,749 @@
           ]
         }
       ]
-    }
+    },
+    "theme": "light",
+    "shortCategory": "Miscellaneous Steel",
+    "portfolioGroup": "engineering"
+  },
+  {
+    "id": "calcart",
+    "name": "CAL CART",
+    "category": "Specialized Commerce Platform",
+    "tagline": "Multi-tenant commerce, inventory allocation & checkout engine.",
+    "description": "A multi-tenant, modular commerce platform that enables businesses to manage online stores, product catalogues, inventory, orders, payments, shipping, GST and customer experiences through one integrated platform.",
+    "contents": "CALCART is a multi-tenant enterprise commerce platform designed for scalable multi-store operations. It unifies catalog management, concurrency-safe inventory allocation, Indian GST calculation, and verified payment processing into an integrated digital commerce workflow.",
+    "color": "#2563EB",
+    "iconName": "ShoppingCart",
+    "videoTagline": "Watch Multi-Tenant Store Setup & Concurrency-Safe Checkout Walkthrough",
+    "mediaTitle": "Enterprise Commerce & Order Telemetry Hub",
+    "architectureHighlight": "Concurrency-safe inventory reservation with automated Indian GST invoice sequencing.",
+    "metrics": [
+      "Multi-Tenant Store & Organization Management",
+      "Concurrency-Safe Inventory Allocation Engine",
+      "Automated Indian GST & Sequential Invoice Ledger",
+      "Razorpay Webhook Verification & Order Fulfillment"
+    ],
+    "unsplashUrl": "/images/products/calcart.png",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/CALCART.mp4",
+    "capabilities": [
+      "Multi-Tenant Store & Organization Management",
+      "Product Catalogue, Variants & Option Publishing",
+      "Concurrency-Safe Inventory Allocation",
+      "Promotions, Discounts & Cart Management",
+      "Indian GST Calculation & Sequential Invoicing",
+      "Razorpay Payment Integration & Order Fulfillment"
+    ],
+    "features": [
+      {
+        "title": "Multi-Tenant Store Architecture",
+        "desc": "Orchestrates multiple independent storefronts and organization boundaries under a single platform control plane."
+      },
+      {
+        "title": "Catalogue & Variant Publishing",
+        "desc": "Manages complex product matrices with SKU-level attributes, hierarchical categories, and option-level publishing."
+      },
+      {
+        "title": "Concurrency-Safe Inventory",
+        "desc": "Employs atomic stock reservation locks to prevent inventory overselling during high-volume checkout spikes."
+      },
+      {
+        "title": "Cart, Promotions & Discounts",
+        "desc": "Calculates rule-based coupon discounts, tiered promotional logic, and persistent customer shopping carts."
+      },
+      {
+        "title": "Indian GST & Invoicing",
+        "desc": "Computes CGST, SGST, and IGST breakdowns automatically and issues sequential tax invoice records."
+      },
+      {
+        "title": "Orders, Fulfillment & Payments",
+        "desc": "Integrates Razorpay checkout with cryptographically verified webhooks, store-credit ledgers, and return management."
+      }
+    ],
+    "whyChoose": [
+      {
+        "title": "Unified Commerce Operations",
+        "desc": "Consolidates storefronts, catalogues, inventory, orders, and fulfillment in one integrated platform."
+      },
+      {
+        "title": "Automated GST Calculation",
+        "desc": "Automates Indian tax slabs and sequential B2B/B2C invoicing to streamline accounting reconciliation."
+      },
+      {
+        "title": "Concurrency-Safe Inventory Allocation",
+        "desc": "Employs concurrency-safe allocation locks to maintain inventory consistency during peak order volumes."
+      },
+      {
+        "title": "Enterprise Ledger & Governance",
+        "desc": "Tracks gift cards, store credits, customer refunds, and platform audit logs with verifiable accuracy."
+      }
+    ],
+    "workflow": {
+      "headline": "Unified Store-to-Fulfillment Pipeline",
+      "description": "From tenant provisioning and catalog curation to concurrent checkout, GST invoicing, and dispatch fulfillment.",
+      "phases": [
+        {
+          "name": "Phase 1: Tenant & Catalogue Provisioning",
+          "stages": [
+            {
+              "number": 1,
+              "name": "Store & Catalog Setup",
+              "action": "Tenant Onboarding",
+              "details": "Configure brand settings, domain mapping, currency, and multi-tenant organization access policies."
+            },
+            {
+              "number": 2,
+              "name": "Product & Variant Publishing",
+              "action": "SKU Matrix Configuration",
+              "details": "Publish product listings with option variants, pricing tiers, and real-time inventory allocation thresholds."
+            }
+          ]
+        },
+        {
+          "name": "Phase 2: Cart & Checkout Execution",
+          "stages": [
+            {
+              "number": 3,
+              "name": "Cart & Promotional Engine",
+              "action": "Cart Valuation",
+              "details": "Evaluate coupon discounts, customer tier pricing, and atomic cart item allocations in real time."
+            },
+            {
+              "number": 4,
+              "name": "Checkout & Payment Verification",
+              "action": "Razorpay Webhook Handshake",
+              "details": "Execute multi-step shipping selection and verify payment signatures via secure webhook endpoints."
+            }
+          ]
+        },
+        {
+          "name": "Phase 3: Invoicing & Fulfillment",
+          "stages": [
+            {
+              "number": 5,
+              "name": "Sequential GST Invoicing",
+              "action": "Tax Ledger Generation",
+              "details": "Compute CGST/SGST/IGST tax splits and issue chronologically numbered statutory invoice records."
+            },
+            {
+              "number": 6,
+              "name": "Order Fulfillment & Lifecycle",
+              "action": "Dispatch & Returns Ledger",
+              "details": "Coordinate shipping carriers, tracking webhooks, exchange requests, and store credit issuances."
+            }
+          ]
+        }
+      ]
+    },
+    "theme": "dark",
+    "shortCategory": "Enterprise Commerce",
+    "portfolioGroup": "operations"
+  },
+  {
+    "id": "project-management",
+    "name": "Project Management",
+    "category": "Engineering Project Management",
+    "tagline": "End-to-End Project Control. Zero Chaos.",
+    "description": "CALDIM PMS manages the full lifecycle of engineering projects — from bid estimation to final payment. Built for project managers, finance teams, and vendors in engineering and construction firms, it eliminates manual tracking, reduces billing errors, and gives leadership real-time project visibility.",
+    "contents": "CALDIM PMS replaces 5+ disconnected spreadsheets with one integrated system that manages bids, projects, change orders, invoices, and vendor payments across the full engineering project lifecycle.",
+    "color": "#6366F1",
+    "iconName": "FolderKanban",
+    "videoTagline": "Watch Industrial Milestone & Delivery Planner Walkthrough",
+    "mediaTitle": "Interactive Gantt & Industrial Milestone Matrix",
+    "architectureHighlight": "Deterministic DAG scheduling engine with automated resource leveling.",
+    "metrics": [
+      "Precision Industrial & Engineering Scheduling",
+      "Automated Task Allocation & Engineer Load Balancing",
+      "Verified Milestone & Phase Gate Verification",
+      "Real-Time Critical Path Bottleneck Detection"
+    ],
+    "unsplashUrl": "https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=1920&auto=format&fit=crop",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/PROJECT%20MANAGEMENT.mp4",
+    "capabilities": [
+      "Bid to Project Pipeline",
+      "Live Project Dashboard",
+      "Invoice & Payment Control",
+      "Change Order Management",
+      "Vendor Allocation Engine",
+      "Role-Based Access Control"
+    ],
+    "features": [
+      {
+        "title": "Bid to Project Pipeline",
+        "desc": "Converts approved bid enquiries into live projects instantly — zero re-entry, zero duplication, full continuity."
+      },
+      {
+        "title": "Live Project Dashboard",
+        "desc": "Gives management a real-time view of project status, milestones, hours, and financials — all in one place, always current."
+      },
+      {
+        "title": "Invoice & Payment Control",
+        "desc": "Generates and tracks customer invoices and vendor payments — no more chasing spreadsheets."
+      },
+      {
+        "title": "Change Order Management",
+        "desc": "Captures, prices, and approves change order requests with a full audit trail and hourly rate control — every change documented."
+      },
+      {
+        "title": "Vendor Allocation Engine",
+        "desc": "Assigns vendors to project phases and tracks their deliverables, payments, and change orders centrally across every project."
+      },
+      {
+        "title": "Role-Based Access Control",
+        "desc": "Restricts module access by user role so every team member sees only what they need — secure, clean, and auditable."
+      }
+    ],
+    "whyChoose": [
+      {
+        "title": "One System, Full Visibility",
+        "desc": "From bid to billing, every project action is tracked in a single platform — no more disconnected spreadsheets."
+      },
+      {
+        "title": "Faster Invoice Cycles",
+        "desc": "Milestone-linked billing and automation cut payment delays significantly — cash flow stays healthy."
+      },
+      {
+        "title": "Vendor Cost Under Control",
+        "desc": "Centralised vendor payment and change order tracking prevents cost overruns before they happen."
+      },
+      {
+        "title": "Built for Engineering Firms",
+        "desc": "Designed around real engineering workflows — not generic templates needing months of setup and customisation."
+      }
+    ],
+    "workflow": {
+      "headline": "CALDIM PMS — Bid to Final Payment",
+      "description": "CALDIM PMS controls every step of the engineering project lifecycle — from the first client enquiry to the final reconciled payment, with zero manual handoffs.",
+      "phases": [
+        {
+          "name": "Phase 1: Estimation",
+          "stages": [
+            {
+              "number": 1,
+              "name": "Log Bid Enquiry",
+              "action": "Bid Entry",
+              "details": "Sales team captures client enquiry with full scope and pricing details into the estimation module."
+            },
+            {
+              "number": 2,
+              "name": "Review Estimation Model",
+              "action": "Management Review",
+              "details": "Management reviews the estimation model summary and approves the bid before it advances to project activation."
+            }
+          ]
+        },
+        {
+          "name": "Phase 2: Project Execution",
+          "stages": [
+            {
+              "number": 3,
+              "name": "Activate Live Project",
+              "action": "Project Master",
+              "details": "Approved bid converts instantly into a live project with PO phases, milestones, and vendor assignments."
+            },
+            {
+              "number": 4,
+              "name": "Track Hours & Change Orders",
+              "action": "Hours & CORs",
+              "details": "Team logs hours and raises change order requests against the active project — all captured with full audit trail."
+            }
+          ]
+        },
+        {
+          "name": "Phase 3: Billing & Payments",
+          "stages": [
+            {
+              "number": 5,
+              "name": "Generate Invoice",
+              "action": "Invoice Management",
+              "details": "Milestone-linked invoices are created and sent to the customer for approval — no manual drafting required."
+            },
+            {
+              "number": 6,
+              "name": "Settle Payments",
+              "action": "Payment Master",
+              "details": "Customer and vendor payments are recorded, reconciled, and closed — the project lifecycle is complete."
+            }
+          ]
+        }
+      ]
+    },
+    "theme": "light",
+    "shortCategory": "Engineering Projects",
+    "portfolioGroup": "engineering"
+  },
+  {
+    "id": "ai-beauty",
+    "name": "AI Beauty Consultant",
+    "category": "Salon & Spa Management",
+    "tagline": "AI-powered growth for salons and personalized client beauty.",
+    "description": "AI Beauty Consultant automates salon operations while delivering real-time biometric skin and face-shape analysis. Built for modern salon owners and their clients. It seamlessly connects smart online bookings with predictive customer analytics and tailored service recommendations.",
+    "contents": "AI Beauty Consultant automates salon operations while delivering tailored service recommendations based on live biometric scans. It processes image data in under 2 seconds to instantly boost service conversions and tracks booking analytics in real time.",
+    "color": "#EC4899",
+    "iconName": "Sparkles",
+    "videoTagline": "Watch Neural Trend Predictive Analytics & Stock Engine Demo",
+    "mediaTitle": "AI Neural Recommendation & Forecasting Engine",
+    "architectureHighlight": "Custom LLM & time-series neural network trained on retail purchasing vectors.",
+    "metrics": [
+      "Demographic & Regional Trend Forecasting Matrix",
+      "Automated Store Level Stock Count Optimization",
+      "Real-Time Cosmetic Retail Sales Velocity Analytics",
+      "AI-Driven Consumer Preference Pattern Mapping"
+    ],
+    "unsplashUrl": "https://images.unsplash.com/photo-1522337660859-02fbefca4702?q=80&w=1920&auto=format&fit=crop",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/AIBEAUTY.mp4",
+    "capabilities": [
+      "Biometric Beauty Analysis",
+      "AI Business Insights",
+      "No-Show Predictor",
+      "Beauty Reels Marketing",
+      "Client Intelligence",
+      "Smart Slot Management"
+    ],
+    "features": [
+      {
+        "title": "Biometric Beauty Analysis",
+        "desc": "Analyzes client facial features in real time to recommend scientifically tailored salon services."
+      },
+      {
+        "title": "AI Business Insights",
+        "desc": "Uses Gemini AI to process your daily booking data and instantly forecast revenue trends."
+      },
+      {
+        "title": "No-Show Predictor",
+        "desc": "Evaluates bookings to flag high-risk appointments so you never face empty chairs."
+      },
+      {
+        "title": "Beauty Reels Marketing",
+        "desc": "Upload engaging video reels directly to the platform to attract and convert local clients."
+      },
+      {
+        "title": "Client Intelligence",
+        "desc": "Tracks individual customer preferences, invoices, and comprehensive booking history in one place."
+      },
+      {
+        "title": "Smart Slot Management",
+        "desc": "Lets clients secure bookings while automatically handling staff allocation and schedule overlaps."
+      }
+    ],
+    "whyChoose": [
+      {
+        "title": "Hyper-Personalized Beauty",
+        "desc": "Advanced CNN models ensure every client receives accurate, data-backed service recommendations."
+      },
+      {
+        "title": "Stop Missing Revenue",
+        "desc": "The predictive No-Show AI prevents last-minute cancellations from hurting your daily income."
+      },
+      {
+        "title": "Real-Time Analytics",
+        "desc": "Get instant, AI-generated reports on your daily performance, confirmed slots, and total revenue."
+      },
+      {
+        "title": "All-in-One Operations",
+        "desc": "Manage staff, inventory, discount coupons, and invoices from a single Shop Owner portal."
+      }
+    ],
+    "workflow": {
+      "headline": "AI Beauty Consultant — Biometric Discovery to Business Analytics",
+      "description": "AI Beauty Consultant automates salon operations while delivering real-time biometric skin and face-shape analysis.",
+      "phases": [
+        {
+          "name": "Phase 1: Discovery & Analysis",
+          "stages": [
+            {
+              "number": 1,
+              "name": "Facial Analysis",
+              "action": "Live Scan",
+              "details": "Clients upload a photo for real-time skin and face-shape AI analysis."
+            },
+            {
+              "number": 2,
+              "name": "Services Matched",
+              "action": "AI Recommendation",
+              "details": "The system recommends specific salon services based on the biometric results."
+            }
+          ]
+        },
+        {
+          "name": "Phase 2: Booking & Management",
+          "stages": [
+            {
+              "number": 3,
+              "name": "Slot Secured",
+              "action": "Smart Booking",
+              "details": "The client reserves an available time slot with instant confirmation."
+            },
+            {
+              "number": 4,
+              "name": "Risk Evaluated",
+              "action": "No-Show Predictor",
+              "details": "The AI evaluates the new appointment to flag any potential cancellation risk to the owner."
+            }
+          ]
+        },
+        {
+          "name": "Phase 3: Service & Insights",
+          "stages": [
+            {
+              "number": 5,
+              "name": "Service Completed",
+              "action": "Status Update",
+              "details": "The shop owner marks the appointment complete and generates a digital invoice."
+            },
+            {
+              "number": 6,
+              "name": "Profit Analyzed",
+              "action": "AI Insights",
+              "details": "Gemini AI processes the completed data to generate actionable business performance strategies."
+            }
+          ]
+        }
+      ]
+    },
+    "theme": "light",
+    "shortCategory": "Salon & Biometric AI",
+    "portfolioGroup": "operations"
+  },
+  {
+    "id": "caltrack",
+    "name": "CALTRACK",
+    "category": "Field Service Management",
+    "tagline": "Master Your Field Service and Payroll Compliance.",
+    "description": "CALTRACK is an end-to-end platform for managing field operations, automated timesheets, and payroll compliance. Built for service-based businesses and mobile workforces, it bridges the gap between customer bookings and field technician dispatching — eliminating labor compliance risks while streamlining your entire mobile workforce.",
+    "contents": "CALTRACK bridges the gap between customer bookings and field technician dispatching. It automates timesheets, GPS clock-in verification, mileage reimbursements, and payroll compliance in one platform — reducing administrative processing time by 90% for mobile workforces.",
+    "color": "#F59E0B",
+    "iconName": "MapPin",
+    "videoTagline": "Watch Live Field Technician Dispatch & GPS Tracking Radar",
+    "mediaTitle": "Smart Dispatch & Mobile Workforce Telemetry",
+    "architectureHighlight": "High-frequency GPS ingestion with real-time labor compliance rules engine.",
+    "metrics": [
+      "Zero Payroll Errors via Automated Calculation",
+      "Real-Time Field Workforce Visibility",
+      "Guaranteed Overtime & Break Compliance",
+      "Seamless Customer Booking & ETA Tracking"
+    ],
+    "unsplashUrl": "https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=1920&auto=format&fit=crop",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/CALTRACK.mp4",
+    "capabilities": [
+      "Smart Service Dispatch",
+      "Automated Payroll Engine",
+      "GPS Time Tracking",
+      "Mileage Route Logging",
+      "Customer Booking Portal",
+      "Labor Compliance Engine"
+    ],
+    "features": [
+      {
+        "title": "Smart Service Dispatch",
+        "desc": "Assigns technicians to service requests instantly based on real-time availability — the right person, at the right place, every time."
+      },
+      {
+        "title": "Automated Payroll Engine",
+        "desc": "Calculates gross pay, overtime, and mileage reimbursements instantly for both US and UK compliance rules."
+      },
+      {
+        "title": "GPS Time Tracking",
+        "desc": "Verifies employee locations upon clock-in to ensure field accountability — no more buddy punching or unverified hours."
+      },
+      {
+        "title": "Mileage Route Logging",
+        "desc": "Tracks field travel automatically using compliant IRS and HMRC mileage rates — zero manual entry required."
+      },
+      {
+        "title": "Customer Booking Portal",
+        "desc": "Allows clients to schedule services and track technician arrivals in real time — from booking to doorstep."
+      },
+      {
+        "title": "Labor Compliance Engine",
+        "desc": "Proactively monitors breaks and overtime thresholds to prevent costly labor law violations before they happen."
+      }
+    ],
+    "whyChoose": [
+      {
+        "title": "Zero Payroll Errors",
+        "desc": "Automated timesheet calculations eliminate manual data entry mistakes — payroll that runs itself."
+      },
+      {
+        "title": "Real-Time Field Visibility",
+        "desc": "Tracks your entire mobile workforce live on a centralized dashboard map, anytime."
+      },
+      {
+        "title": "Seamless Customer Experience",
+        "desc": "Clients stay informed with transparent booking details and live ETA tracking from dispatch to arrival."
+      },
+      {
+        "title": "Guaranteed Labor Compliance",
+        "desc": "Built-in rules engine protects your business from costly overtime and break violations automatically."
+      }
+    ],
+    "theme": "light",
+    "hidden": true
+  },
+  {
+    "id": "calprojects",
+    "name": "CALProjects",
+    "category": "Industrial & Automotive Program Management, Analytics & Governance Platform",
+    "shortCategory": "Program Governance & AI",
+    "portfolioGroup": "operations",
+    "tagline": "Unify industrial and automotive programs from scheduling to delivery.",
+    "description": "CALProjects is an industrial and automotive program management platform built to unify engineering, quality, procurement, finance, and leadership. It connects project scheduling, stage-gate reviews, quality tracking, financial control, reporting, and AI-powered risk intelligence in one workspace.",
+    "contents": "CALProjects replaces fragmented spreadsheets, siloed status emails, and manual reporting cycles with a unified FastAPI and React/Vite program governance workspace. Across 18 integrated functional modules and a 7-role RBAC hierarchy, it orchestrates CFT allocations, dual-sided working-day CPM milestone scheduling, Capex/Revenue budgets with procurement risk modeling, dynamic SQL spreadsheet datasets, OAuth meeting scheduling with Whisper/GPT-4o-mini MOM capture, 3-tier overdue issue escalations, DV/PV/PPAP quality tracking, customer 8D sentiment workflows, predictive AI/ML risk scoring, real-time WebSockets, and MCP tool exposure.",
+    "color": "#2563EB",
+    "iconName": "FolderKanban",
+    "videoTagline": "Enterprise Program Control, Quality Gateways & Predictive Risk Intelligence",
+    "mediaTitle": "18-Module Industrial & Automotive Program Governance Platform",
+    "architectureHighlight": "Built on FastAPI 0.135.1, React 18.3.1, PostgreSQL (SQLAlchemy QueuePool + Async asyncpg), ECharts 6.0, Whisper & GPT-4o-mini, WebSockets, and FastMCP.",
+    "metrics": [
+      "Working-Day CPM Scheduling & Stage-Gate Reviews",
+      "DV/PV/PPAP Quality, Defects & 8D Complaints",
+      "Capex/Revenue Budgets & Procurement Controls",
+      "Executive Dashboards, Reports & AI Risk Scoring"
+    ],
+    "unsplashUrl": "/images/our%20work/UI/Business%20Applications.png",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/CALPROJECTS.mp4",
+    "capabilities": [
+      "Project & CPM Scheduling",
+      "Stage-Gate Quality Reviews",
+      "Quality, PPAP & 8D Tracking",
+      "Procurement & Financial Tracking",
+      "Meetings, MOM & Issue Escalation",
+      "Reporting & AI Risk Intelligence"
+    ],
+    "features": [
+      {
+        "title": "Project & CPM Scheduling",
+        "desc": "Plans milestones and dependencies with working-day critical path schedules, baselines, and interactive Gantt views."
+      },
+      {
+        "title": "Stage-Gate Governance",
+        "desc": "Tracks five-stage automotive reviews and deliverable maturity across kickoff, design, prototype, and launch."
+      },
+      {
+        "title": "Quality & 8D Tracking",
+        "desc": "Manages DV and PV checklists, PPAP submissions, line quality KPIs, defect Pareto analysis, and 8D complaints."
+      },
+      {
+        "title": "Procurement & Financial Tracking",
+        "desc": "Controls project budgets alongside department costing, parts BOM tracking, and procurement risk assessments."
+      },
+      {
+        "title": "Meetings & Action Escalation",
+        "desc": "Converts meeting discussions into tracked minutes and escalates overdue high-priority project issues automatically."
+      },
+      {
+        "title": "Reporting & AI Risk Intelligence",
+        "desc": "Provides live portfolio dashboards, PDF and PowerPoint exports, delay predictions, and composite risk scoring."
+      }
+    ],
+    "whyChoose": [
+      {
+        "title": "Single Source of Program Truth",
+        "desc": "Unifies schedules, budgets, quality gates, BOMs, and issues in one structured workspace."
+      },
+      {
+        "title": "Proactive Risk Prevention",
+        "desc": "Critical path tracking, budget alerts, and health scoring surface bottlenecks before timelines slip."
+      },
+      {
+        "title": "Clear Meeting Accountability",
+        "desc": "Turns review meetings into assigned action items with automated overdue escalations."
+      },
+      {
+        "title": "Instant Executive Reporting",
+        "desc": "Replaces manual status decks with live dashboards and one-click PDF and PowerPoint exports."
+      }
+    ],
+    "workflow": {
+      "headline": "End-to-End Operational Program Workflow",
+      "description": "CALProjects orchestrates program delivery across six sequential operational stages from onboarding and scheduling through AI governance and board reporting.",
+      "phases": [
+        {
+          "name": "Phase 1: Foundation & Scheduling",
+          "stages": [
+            {
+              "number": 1,
+              "name": "Onboarding & Master Setup",
+              "action": "Access & Masters",
+              "details": "Access requests are approved, employees and roles are provisioned, and departments and engineering parts are cataloged."
+            },
+            {
+              "number": 2,
+              "name": "Project Initiation & Scheduling",
+              "action": "CFT, Budget & CPM",
+              "details": "Projects initialize with join codes, CFT rosters, approved budgets, WBS milestones, working-day CPM calculations, and dynamic tracker ingestion."
+            }
+          ]
+        },
+        {
+          "name": "Phase 2: Quality & Meeting Execution",
+          "stages": [
+            {
+              "number": 3,
+              "name": "Stage-Gate & Quality Governance",
+              "action": "5-Gate & PPAP",
+              "details": "Projects progress from Kickoff to SOP with deliverable maturity scoring, DV/PV testing, 4-level PPAP approvals, and manufacturing FPY/DPPM monitoring."
+            },
+            {
+              "number": 4,
+              "name": "Meetings, Transcription & MOM",
+              "action": "Whisper & GPT-4o-mini",
+              "details": "OAuth-scheduled reviews capture audio or transcripts, filter filler noise, extract MOM action items, and differentially sync issues via WebSockets."
+            }
+          ]
+        },
+        {
+          "name": "Phase 3: Escalation, AI & Board Reporting",
+          "stages": [
+            {
+              "number": 5,
+              "name": "Automated Escalation & 8D Closure",
+              "action": "3-Tier & 8D FSM",
+              "details": "Overdue high-priority issues escalate across three management tiers while customer complaints progress through sentiment scoring and 8D closure."
+            },
+            {
+              "number": 6,
+              "name": "Predictive Risk & Board Packs",
+              "action": "AI/ML & PDF/PPTX",
+              "details": "Composite health scores and delay predictions update alongside real-time analytics hubs, weekly digests, and automated PDF/PPTX/Cron executive reports."
+            }
+          ]
+        }
+      ]
+    },
+    "theme": "dark"
+  },
+  {
+    "id": "interior-management",
+    "name": "Interior Management",
+    "category": "VOOMET · Interior Design, Fit-Out & Turnkey Execution ERP",
+    "shortCategory": "Interior SaaS ERP",
+    "portfolioGroup": "operations",
+    "tagline": "Manage every interior project from design to handover.",
+    "description": "Powered by VOOMET, Interior Management is an interior design, fit-out, and execution management platform for studios and turnkey contractors. It connects lead management, design approvals, BOQ and costing, procurement, inventory, site execution, finance, and client handover in one workspace.",
+    "contents": "VOOMET unifies the end-to-end interior project lifecycle—from lead capture, customer management, design studio moodboards/drawings, and parametric BOQ estimation to proposals, contracts, procurement, multi-warehouse inventory, Daily Progress Reports, change orders, quality snag checklists, handover dossiers, and GST financial reconciliation—backed by PostgreSQL 16, Prisma 5, and the Dash AI workspace.",
+    "color": "#2563EB",
+    "iconName": "Building2",
+    "videoTagline": "VOOMET Two-Panel Workspace: Work, Studio, Projects, Operations, Finance & Admin",
+    "mediaTitle": "Six-Domain Multi-Tenant Interior Fit-Out & Commercial SaaS ERP",
+    "architectureHighlight": "Built on React 18, Node.js 20, Express 4, PostgreSQL 16, Prisma 5, Dash AI (OpenAI/Anthropic/Gemini), Razorpay, and row-level tenantId security.",
+    "metrics": [
+      "Lead Management, Design Studio & Client Approvals",
+      "BOQ Proposals, Internal Costing & Contracts",
+      "Site Execution DPRs, Change Orders & Quality Snags",
+      "Procurement, Inventory, GST Finance & Handover"
+    ],
+    "unsplashUrl": "/images/our%20work/product%20design.png",
+    "videoUrl": "https://caldimproducts.com/Product%20Videos/INTERIORMANAGEMENT.mp4",
+    "capabilities": [
+      "Lead & Customer Management",
+      "Design Boards & Client Sign-Off",
+      "BOQ, Costing & Contracts",
+      "Site Execution & Quality Snags",
+      "Procurement & Warehouse Inventory",
+      "Project Finance & Handover"
+    ],
+    "features": [
+      {
+        "title": "Lead & Customer Management",
+        "desc": "Tracks interior inquiries across pipeline stages and converts qualified leads directly into customer projects."
+      },
+      {
+        "title": "Design Studio & Approvals",
+        "desc": "Organizes room moodboards, drawing revisions, and material finishes with structured client sign-offs."
+      },
+      {
+        "title": "BOQ & Costing Control",
+        "desc": "Manages client-facing BOQ proposals, internal material and labor costing, reusable assemblies, and contracts."
+      },
+      {
+        "title": "Project & Site Execution",
+        "desc": "Plans milestones alongside Daily Progress Reports, labor attendance, material consumption, change orders, and snags."
+      },
+      {
+        "title": "Procurement & Inventory",
+        "desc": "Handles purchase requests, RFQ vendor comparisons, purchase orders, goods receipts, and warehouse stock transfers."
+      },
+      {
+        "title": "Finance & Client Handover",
+        "desc": "Monitors project budgets, GST invoicing, vendor bill matching, handover dossiers, and warranty tracking."
+      }
+    ],
+    "whyChoose": [
+      {
+        "title": "Connected Project Lifecycle",
+        "desc": "Links sales inquiries, design approvals, BOQs, site work, and closeout in a single platform."
+      },
+      {
+        "title": "Accurate BOQ & Margin Control",
+        "desc": "Separates client proposals from internal costing and tracks scope changes before margins erode."
+      },
+      {
+        "title": "Accountable Site Delivery",
+        "desc": "Brings daily progress logs, material usage, quality checklists, and snag closures together."
+      },
+      {
+        "title": "Complete Financial & Handover Clarity",
+        "desc": "Simplifies milestone billing, vendor matching, warranty records, and final project reconciliation."
+      }
+    ],
+    "workflow": {
+      "headline": "End-to-End Interior Project Lifecycle",
+      "description": "VOOMET connects commercial estimation, design studio approvals, procurement, site execution, and financial settlement across twelve linked operational stages.",
+      "phases": [
+        {
+          "name": "Phase 1: Commercial, Design & Estimation",
+          "stages": [
+            {
+              "number": 1,
+              "name": "Lead Capture, Customers & Design Studio",
+              "action": "CRM to Sign-Offs",
+              "details": "Qualified interior leads convert into Customer records while Design Studio tracks room moodboards, 2D/3D revisions, and FF&E specifications."
+            },
+            {
+              "number": 2,
+              "name": "BOQ, Assemblies & Contracts",
+              "action": "Estimate to Contract",
+              "details": "Versioned BOQ proposals and internal costing progress through Estimates, Proposals, Contracts, and tokenized public client approvals."
+            }
+          ]
+        },
+        {
+          "name": "Phase 2: Supply Chain & Site Execution",
+          "stages": [
+            {
+              "number": 3,
+              "name": "Planning, Procurement & Warehouses",
+              "action": "Gantt to Stock",
+              "details": "Project Planning schedules milestones while PRs, RFQs, POs, GRNs, subcontractor work orders, and multi-warehouse stock coordinate material readiness."
+            },
+            {
+              "number": 4,
+              "name": "Site Execution, Change Orders & Snags",
+              "action": "DPRs & Quality",
+              "details": "Supervisors record Daily Progress Reports, labor headcounts, material consumption, scope variations, and room-by-room snag closures."
+            }
+          ]
+        },
+        {
+          "name": "Phase 3: Handover & Financial Settlement",
+          "stages": [
+            {
+              "number": 5,
+              "name": "Handover Dossier & Warranty",
+              "action": "Closeout & Aftercare",
+              "details": "Delivers as-built drawings, warranty certificates, appliance manuals, and post-handover service ticket resolution."
+            },
+            {
+              "number": 6,
+              "name": "Financial Reconciliation & BI",
+              "action": "GST & 3-Way Match",
+              "details": "Closes project budgets vs. actuals, milestone GST collections, PO/GRN matched vendor payables, and accounting analytics exports."
+            }
+          ]
+        }
+      ]
+    },
+    "theme": "light"
   }
 ]

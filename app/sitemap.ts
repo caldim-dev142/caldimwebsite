@@ -12,10 +12,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/industries',
     '/privacy',
     '/terms',
-    '/products/caltims',
+    '/products/calsteel',
     '/products/calrims',
+    '/products/caltims',
+    '/products/calems',
     '/products/calbuy',
-    '/products/caltrack',
+    '/products/warehouse-management',
+    '/products/asset-management',
+    '/products/calmisc',
+    '/products/calcart',
+    '/products/project-management',
+    '/products/ai-beauty',
+    '/products/calprojects',
+    '/products/interior-management',
   ];
 
   return routes.map((route) => ({

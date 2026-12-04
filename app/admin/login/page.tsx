@@ -2,7 +2,6 @@
 
 import React, { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FadeUp } from "@/components/animations/Animations";
 import { Lock, Mail, Loader2 } from "lucide-react";
@@ -41,7 +40,6 @@ export default function AdminLoginPage() {
 
   return (
     <>
-      <Navbar />
       <main id="main-content">
         <section className="relative min-h-screen flex items-center justify-center bg-[var(--background)] hero-bg">
           <div className="container-narrow w-full max-w-sm px-6">
