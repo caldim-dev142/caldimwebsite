@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FadeUp } from "@/components/animations/Animations";
 import { 
@@ -17,7 +16,6 @@ import {
   Save, 
   X, 
   Settings, 
-  Eye, 
   FileText,
   Play,
   Layers,
@@ -98,28 +96,48 @@ export default function AdminAnalyticsPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
+  const handleUnauthorized = useCallback(() => {
+    setAuthorized(false);
+    setData(null);
+    setProducts([]);
+    router.replace("/admin/login");
+  }, [router]);
+
   const fetchAnalytics = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/track");
+      const res = await fetch("/api/track", { cache: "no-store" });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       if (res.ok) {
         const json = await res.json();
-        setData(json);
+        if (json && typeof json === "object" && (json.pageViews || json.logs)) {
+          setData(json);
+        } else {
+          setError("Received unexpected format from analytics API.");
+        }
       } else {
-        setError("Failed to fetch analytics logs.");
+        const errJson = await res.json().catch(() => ({}));
+        setError(errJson.error || "Failed to fetch analytics logs.");
       }
-    } catch (err) {
+    } catch {
       setError("Network error fetching statistics data.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [handleUnauthorized]);
 
   const fetchProducts = useCallback(async () => {
     setProductsLoading(true);
     try {
-      const res = await fetch("/api/admin/products");
+      const res = await fetch("/api/admin/products", { cache: "no-store" });
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
       if (res.ok) {
         const json = await res.json();
         setProducts(json);
@@ -129,21 +147,47 @@ export default function AdminAnalyticsPage() {
     } finally {
       setProductsLoading(false);
     }
-  }, []);
+  }, [handleUnauthorized]);
 
   useEffect(() => {
-    const auth = localStorage.getItem("admin_auth");
-    if (auth !== "true") {
-      router.push("/admin/login");
-    } else {
-      setAuthorized(true);
-      fetchAnalytics();
-      fetchProducts();
-    }
+    let cancelled = false;
+
+    const verifyAndLoad = async () => {
+      try {
+        const authRes = await fetch("/api/admin/auth", {
+          method: "GET",
+          cache: "no-store",
+        });
+
+        if (!authRes.ok) {
+          if (!cancelled) {
+            router.replace("/admin/login");
+          }
+          return;
+        }
+
+        if (cancelled) return;
+        setAuthorized(true);
+        await Promise.all([fetchAnalytics(), fetchProducts()]);
+      } catch {
+        if (!cancelled) {
+          router.replace("/admin/login");
+        }
+      }
+    };
+
+    verifyAndLoad();
+    return () => {
+      cancelled = true;
+    };
   }, [router, fetchAnalytics, fetchProducts]);
 
-  const handleLogout = useCallback(() => {
-    localStorage.removeItem("admin_auth");
+  const handleLogout = useCallback(async () => {
+    try {
+      await fetch("/api/admin/auth", { method: "DELETE" });
+    } catch (e) {
+      console.error("Error during logout:", e);
+    }
     router.push("/admin/login");
   }, [router]);
 
@@ -167,7 +211,7 @@ export default function AdminAnalyticsPage() {
     setIsCreatingNew(false);
   };
 
-  const handleInputChange = (field: keyof Product, value: any) => {
+  const handleInputChange = <K extends keyof Product>(field: K, value: Product[K]) => {
     if (!editingProduct) return;
     setEditingProduct({
       ...editingProduct,
@@ -287,10 +331,14 @@ export default function AdminAnalyticsPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          password: "caldim2026",
           products: updatedList
         })
       });
+
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
 
       if (res.ok) {
         setSaveSuccess(true);
@@ -304,7 +352,7 @@ export default function AdminAnalyticsPage() {
         const errJson = await res.json();
         setSaveError(errJson.error || "Failed to update product details.");
       }
-    } catch (err) {
+    } catch {
       setSaveError("Connection error while submitting product data.");
     } finally {
       setSaveLoading(false);
@@ -324,10 +372,14 @@ export default function AdminAnalyticsPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          password: "caldim2026",
           products: updatedList
         })
       });
+
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
 
       if (res.ok) {
         setProducts(updatedList);
@@ -335,7 +387,7 @@ export default function AdminAnalyticsPage() {
       } else {
         alert("Failed to delete product.");
       }
-    } catch (err) {
+    } catch {
       alert("Network error deleting product.");
     }
   };
@@ -350,7 +402,6 @@ export default function AdminAnalyticsPage() {
 
   return (
     <>
-      <Navbar />
       <main id="main-content" className="pt-24 min-h-screen bg-[var(--background)]">
         <div className="container-wide py-12">
           
@@ -407,12 +458,26 @@ export default function AdminAnalyticsPage() {
             /* ========================================================================= */
             <>
               {error && (
-                <div className="p-4 mb-6 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-500">
-                  {error}
+                <div className="p-4 mb-6 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-500 flex items-center justify-between shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold">Error:</span>
+                    <span>{error}</span>
+                  </div>
+                  <button 
+                    onClick={fetchAnalytics}
+                    className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-700 transition-colors shadow-sm"
+                  >
+                    Retry Loading
+                  </button>
                 </div>
               )}
 
-              {data ? (
+              {loading ? (
+                <div className="text-center py-24 text-[var(--text-muted)] text-sm flex flex-col items-center justify-center gap-3">
+                  <RefreshCw size={24} className="animate-spin text-blue-600" />
+                  <span className="font-600">Loading analytics dashboard data...</span>
+                </div>
+              ) : data ? (
                 <div className="grid lg:grid-cols-12 gap-8">
                   {/* Metrics Grid left */}
                   <div className="lg:col-span-8 flex flex-col gap-8">
@@ -432,22 +497,26 @@ export default function AdminAnalyticsPage() {
                         </button>
                       </div>
                       <div className="flex flex-col gap-4">
-                        {Object.entries(data.pageViews).map(([path, count]) => (
-                          <div key={path} className="flex flex-col gap-1.5">
-                            <div className="flex justify-between text-xs font-600 text-[var(--text-primary)]">
-                              <span>{path}</span>
-                              <span className="text-[var(--accent)] font-bold">{count} views</span>
+                        {Object.entries(data.pageViews || {}).length === 0 ? (
+                          <div className="text-xs text-[var(--text-muted)] italic">No page view data recorded.</div>
+                        ) : (
+                          Object.entries(data.pageViews || {}).map(([path, count]) => (
+                            <div key={path} className="flex flex-col gap-1.5">
+                              <div className="flex justify-between text-xs font-600 text-[var(--text-primary)]">
+                                <span>{path}</span>
+                                <span className="text-[var(--accent)] font-bold">{count} views</span>
+                              </div>
+                              <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                                <div 
+                                  className="h-full bg-[var(--accent)] rounded-full transition-all duration-500" 
+                                  style={{ 
+                                    width: `${Math.min(100, (count / Math.max(1, ...Object.values(data.pageViews || {}))) * 100)}%` 
+                                  }} 
+                                />
+                              </div>
                             </div>
-                            <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                              <div 
-                                className="h-full bg-[var(--accent)] rounded-full transition-all duration-500" 
-                                style={{ 
-                                  width: `${Math.min(100, (count / Math.max(1, ...Object.values(data.pageViews))) * 100)}%` 
-                                }} 
-                              />
-                            </div>
-                          </div>
-                        ))}
+                          ))
+                        )}
                       </div>
                     </FadeUp>
 
@@ -460,7 +529,7 @@ export default function AdminAnalyticsPage() {
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                         <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-center">
                           <div className="text-2xl font-800 text-[var(--navy)] mb-1">
-                            {data.events.consultation_booked || 0}
+                            {data.events?.consultation_booked || 0}
                           </div>
                           <div className="text-[10px] font-700 text-[var(--text-muted)] uppercase tracking-wider">Consultations Booked</div>
                         </div>
@@ -477,7 +546,7 @@ export default function AdminAnalyticsPage() {
                       </h2>
                       
                       <div className="flex-1 overflow-y-auto flex flex-col gap-4 max-h-[400px] pr-2">
-                        {data.logs.length === 0 ? (
+                        {(!data.logs || data.logs.length === 0) ? (
                           <div className="text-center py-12 text-xs text-[var(--text-muted)] italic">
                             No logs recorded yet.
                           </div>
@@ -500,8 +569,14 @@ export default function AdminAnalyticsPage() {
                   </div>
                 </div>
               ) : (
-                <div className="text-center py-24 text-[var(--text-muted)] text-sm">
-                  Loading analytics dashboard data...
+                <div className="text-center py-16 text-[var(--text-muted)] text-sm flex flex-col items-center gap-3">
+                  <p className="font-500">Analytics telemetry data is currently unavailable.</p>
+                  <button 
+                    onClick={fetchAnalytics}
+                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-700 transition-colors shadow-sm"
+                  >
+                    Reload Dashboard
+                  </button>
                 </div>
               )}
             </>
@@ -986,7 +1061,7 @@ export default function AdminAnalyticsPage() {
                     <Settings size={48} className="text-slate-300 animate-spin-slow mb-4" />
                     <h3 className="font-800 text-base text-[var(--navy)] mb-1">Product Configuration Stage</h3>
                     <p className="text-xs text-slate-400 max-w-xs leading-relaxed">
-                      Select any product from the registry on the left to edit its specifications or click "Add Product" to spin up a new platform module.
+                      Select any product from the registry on the left to edit its specifications or click &quot;Add Product&quot; to spin up a new platform module.
                     </p>
                   </div>
                 )}
