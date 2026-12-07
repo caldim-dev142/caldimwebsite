@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -23,7 +24,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://software.caldimengg.in"),
+  metadataBase: new URL("https://caldimproducts.com"),
   title: {
     default: "CALDIM-DAS — Enterprise Digital Solutions",
     template: "%s | CALDIM-DAS",
@@ -47,26 +48,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://software.caldimengg.in",
+    url: "https://caldimproducts.com",
     siteName: "CALDIM Software Division",
     title: "CALDIM Software Division — Enterprise Digital Solutions",
     description:
       "Engineering-grade software solutions for modern enterprises. From ERP to AI, CALDIM delivers technology that works.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "CALDIM Software Division",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "CALDIM Software Division — Enterprise Digital Solutions",
     description:
       "Engineering-grade software solutions for modern enterprises.",
-    images: ["/og-image.png"],
   },
   robots: {
     index: true,
@@ -91,7 +83,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
       <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -99,8 +90,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "CALDIM Software Division",
-              url: "https://software.caldimengg.in",
-              logo: "https://software.caldimengg.in/logo.png",
+              url: "https://caldimproducts.com",
+              logo: "https://caldimproducts.com/logo.png",
               description:
                 "Enterprise software solutions and digital transformation services",
               contactPoint: {
@@ -117,6 +108,24 @@ export default function RootLayout({
           fontFamily: "var(--font-inter, 'Inter', sans-serif)",
         }}
       >
+        {process.env.NEXT_PUBLIC_GA_ID && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga-init" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
+                  page_path: window.location.pathname,
+                });
+              `}
+            </Script>
+          </>
+        )}
         <AnalyticsTracker />
         {children}
       </body>

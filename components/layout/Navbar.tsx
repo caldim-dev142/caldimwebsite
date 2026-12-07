@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -214,7 +215,7 @@ export const Navbar: React.FC = () => {
     <>
       <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none px-2 sm:px-4 md:px-6 flex justify-center">
         <nav
-          className={`w-full max-w-6xl mt-2 sm:mt-4 md:mt-6 pointer-events-auto rounded-full transition-all duration-500 border ${
+          className={`w-full max-w-[98%] mt-2 sm:mt-4 md:mt-6 pointer-events-auto rounded-full transition-all duration-500 border ${
             scrolled
               ? "bg-[#071B34]/95 border-white/20 shadow-[0_8px_32px_rgba(7,27,52,0.8)] backdrop-blur-xl py-1"
               : "bg-[#071B34]/80 border-white/10 shadow-2xl backdrop-blur-md py-1.5 sm:py-2"
@@ -233,9 +234,11 @@ export const Navbar: React.FC = () => {
             >
               <div className="relative h-7 w-9 sm:h-8 sm:w-12 flex items-center justify-center shrink-0">
                 <div className="absolute inset-0 bg-blue-600/20 rounded-full blur-md group-hover:bg-blue-500/40 transition-all duration-500" />
-                <img
+                <Image
                   src="/logo/image.png"
                   alt="CALDIM CD Logo"
+                  width={32}
+                  height={32}
                   className="relative h-6 sm:h-7 w-auto max-w-none object-contain transition-transform duration-500 group-hover:scale-110"
                 />
               </div>
@@ -267,7 +270,7 @@ export const Navbar: React.FC = () => {
                   >
                     <Link
                       href={item.href}
-                      className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-800 tracking-wider uppercase transition-all duration-300 ${
+                      className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] xl:text-[12px] font-800 tracking-wider uppercase transition-all duration-300 ${
                         isActive
                           ? "bg-white/10 text-white"
                           : isCurrentActive
@@ -310,7 +313,7 @@ export const Navbar: React.FC = () => {
                       )}
                     </AnimatePresence>
 
-                    {/* Mega Dropdown Panel for Products */}
+                    {/* Mega Dropdown only */}
                     <AnimatePresence>
                       {item.isMega && isActive && (
                         <motion.div

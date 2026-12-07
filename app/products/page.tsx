@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FadeUp } from "@/components/animations/Animations";
@@ -32,27 +33,53 @@ export default function ProductsPage() {
   const [productsList, setProductsList] = useState<ProductItem[]>(staticProducts as ProductItem[]);
   const [selectedId, setSelectedId] = useState<string>("caltims");
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [imageError, setImageError] = useState<boolean>(false);
+
+  // Sync initial product from URL search params (e.g. ?product=calbuy)
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const paramId = params.get("product") || params.get("id");
+      if (paramId && staticProducts.some((p) => p.id === paramId)) {
+        setSelectedId(paramId);
+      }
+    }
+  }, []);
+
+  // Update browser address bar dynamically to clean path format (e.g. /products/calbuy) without ?
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const targetPath = `/products/${selectedId}`;
+      if (window.location.pathname !== targetPath && !window.location.search) {
+        window.history.replaceState(null, "", targetPath);
+      } else if (window.location.search) {
+        // Clean up any remaining query params into clean route
+        window.history.replaceState(null, "", targetPath);
+      }
+    }
+  }, [selectedId]);
 
   useEffect(() => {
     fetch("/api/admin/products")
-      .then(res => {
+      .then((res) => {
         if (res.ok) return res.json();
       })
-      .then(data => {
+      .then((data) => {
         if (data && Array.isArray(data) && data.length > 0) {
           setProductsList(data);
           // If the selected product is not in the list, select the first one
-          if (!data.some(p => p.id === selectedId)) {
+          if (!data.some((p) => p.id === selectedId)) {
             setSelectedId(data[0].id);
           }
         }
       })
-      .catch(err => console.error("Error refreshing products list:", err));
+      .catch((err) => console.error("Error refreshing products list:", err));
   }, []);
 
   // Reset video playback on product change
   useEffect(() => {
     setIsPlaying(false);
+    setImageError(false);
   }, [selectedId]);
 
   const selectedProduct = productsList.find((p) => p.id === selectedId) || productsList[0];
@@ -103,15 +130,25 @@ export default function ProductsPage() {
       );
     }
 
-    // Direct MP4 link / local file URL
-    const safeUrl = encodeURI(cleanUrl);
+    // Direct MP4 link from public directory (e.g. "/Product Videos/CALTIMS.mp4")
+    // URL-encoded so spaces like "%20" are properly requested by the browser
+    const staticVideoPath = cleanUrl.startsWith("http")
+      ? cleanUrl
+      : encodeURI(cleanUrl.startsWith("/") ? cleanUrl : `/${cleanUrl}`);
+
     return (
       <video 
-        src={safeUrl}
+        key={selectedProduct.id}
+        src={staticVideoPath}
         controls
         autoPlay
+        playsInline
+        preload="auto"
         className="absolute inset-0 w-full h-full object-cover z-20"
-      />
+      >
+        <source src={staticVideoPath} type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
     );
   };
 
@@ -250,14 +287,12 @@ export default function ProductsPage() {
                         ) : (
                           <>
                             {/* Hookup / Poster Image */}
-                            <img 
-                              src={`/images/${selectedProduct.id}-poster.jpg`}
-                              onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = selectedProduct.unsplashUrl;
-                              }}
+                            <Image 
+                              src={selectedProduct.unsplashUrl}
                               alt={`${selectedProduct.name} Preview`}
-                              className="absolute inset-0 w-full h-full object-cover object-center opacity-60 group-hover:opacity-40 transition-all duration-700 pointer-events-none scale-105 group-hover:scale-100"
+                              fill
+                              sizes="(max-width: 768px) 100vw, 800px"
+                              className="object-cover object-center opacity-60 group-hover:opacity-40 transition-all duration-700 pointer-events-none scale-105 group-hover:scale-100"
                             />
                             
                             {/* Blueprint Grid & Simulated Waveforms inside Video Box */}
