@@ -5,7 +5,6 @@ import {
   X,
   RotateCcw,
   Award,
-  ShieldAlert,
   Gamepad2,
   XCircle,
   Undo2,
@@ -26,18 +25,27 @@ import {
   ChevronLeft,
   ChevronRight,
   Flame,
+  BookOpen,
+  Printer,
+  HelpCircle,
+  Cpu,
+  Flag,
+  ArrowUpDown,
 } from "lucide-react";
 import {
   SudokuDifficulty,
   SudokuThemeKey,
   SudokuGameMode,
+  KillerCage,
   SudokuSettings,
   SudokuStatsMap,
   SudokuDailyData,
+  SudokuAwardsData,
   SmartHintResult,
   SUDOKU_DIFFICULTY_ORDER,
   SUDOKU_DIFFICULTIES,
   SUDOKU_THEMES,
+  SUDOKU_ACHIEVEMENTS,
   createDefaultSudokuStats,
   createEmptyNotesGrid,
   cloneSudokuBoard,
@@ -47,10 +55,13 @@ import {
   getDailyDifficultyForDate,
   isValidSudokuPlace,
   generateSudoku,
+  generateKillerSudoku,
+  buildKillerCageLookup,
   checkSudokuConflicts,
   clearPeerNotes,
   getCompletedUnitsAtCell,
   findSmartSudokuHint,
+  solveCustomSudoku,
   playSudokuSound,
   loadSudokuSettings,
   saveSudokuSettings,
@@ -58,169 +69,40 @@ import {
   saveSudokuStats,
   loadSudokuDaily,
   saveSudokuDaily,
+  loadSudokuAwards,
+  saveSudokuAwards,
   loadSavedSudokuGame,
   saveActiveSudokuGame,
+  loadActiveArcadeTab,
+  saveActiveArcadeTab,
+  printSudokuSheet,
 } from "@/lib/sudoku";
-
-// --- Types & Constants for CHESS ---
-type PieceType = "p" | "r" | "n" | "b" | "q" | "k";
-type PieceColor = "w" | "b";
-type ChessDifficulty = 1 | 2 | 3 | 4 | 5;
-type BoardThemeKey = "emerald" | "sapphire" | "walnut";
-
-interface Piece {
-  type: PieceType;
-  color: PieceColor;
-  hasMoved?: boolean;
-}
-
-type ChessBoard = (Piece | null)[][];
-
-const DIFFICULTY_LABELS: Record<ChessDifficulty, string> = {
-  1: "Novice",
-  2: "Easy",
-  3: "Medium",
-  4: "Hard",
-  5: "Master",
-};
-
-const CHESS_DELAYS: Record<ChessDifficulty, number> = {
-  1: 950,
-  2: 1100,
-  3: 1250,
-  4: 1400,
-  5: 1550,
-};
-
-interface BoardThemeConfig {
-  name: string;
-  light: string;
-  dark: string;
-  highlight: string;
-  checkColor: string;
-}
-
-const BOARD_THEMES: Record<BoardThemeKey, BoardThemeConfig> = {
-  emerald: {
-    name: "Tournament",
-    light: "#eaebd0",
-    dark: "#739552",
-    highlight: "bg-amber-400/40 ring-2 ring-amber-400 ring-inset",
-    checkColor: "bg-red-500/60 ring-2 ring-red-500 ring-inset animate-pulse",
-  },
-  sapphire: {
-    name: "Sapphire",
-    light: "#dbeafe",
-    dark: "#334e68",
-    highlight: "bg-cyan-400/40 ring-2 ring-cyan-400 ring-inset",
-    checkColor: "bg-red-500/60 ring-2 ring-red-500 ring-inset animate-pulse",
-  },
-  walnut: {
-    name: "Walnut",
-    light: "#f0d9b5",
-    dark: "#b58863",
-    highlight: "bg-amber-400/40 ring-2 ring-amber-400 ring-inset",
-    checkColor: "bg-red-500/60 ring-2 ring-red-500 ring-inset animate-pulse",
-  },
-};
-
-const initialChessBoard = (): ChessBoard => {
-  const backRow = (color: PieceColor): (Piece | null)[] => [
-    { type: "r", color, hasMoved: false },
-    { type: "n", color, hasMoved: false },
-    { type: "b", color, hasMoved: false },
-    { type: "q", color, hasMoved: false },
-    { type: "k", color, hasMoved: false },
-    { type: "b", color, hasMoved: false },
-    { type: "n", color, hasMoved: false },
-    { type: "r", color, hasMoved: false },
-  ];
-  const pawnRow = (color: PieceColor): (Piece | null)[] =>
-    Array(8).fill(null).map(() => ({ type: "p", color, hasMoved: false }));
-
-  return [
-    backRow("b"),
-    pawnRow("b"),
-    Array(8).fill(null),
-    Array(8).fill(null),
-    Array(8).fill(null),
-    Array(8).fill(null),
-    pawnRow("w"),
-    backRow("w"),
-  ];
-};
-
-const chessPieceSymbols: Record<PieceColor, Record<PieceType, string>> = {
-  w: { p: "♙", r: "♖", n: "♘", b: "♗", q: "♕", k: "♔" },
-  b: { p: "♟", r: "♜", n: "♞", b: "♝", q: "♛", k: "♚" },
-};
-
-// Piece-Square Tables (PST) for AI positional evaluation (relative to White from bottom up)
-const PAWN_TABLE = [
-  [ 0,  0,  0,  0,  0,  0,  0,  0],
-  [50, 50, 50, 50, 50, 50, 50, 50],
-  [10, 10, 20, 30, 30, 20, 10, 10],
-  [ 5,  5, 10, 25, 25, 10,  5,  5],
-  [ 0,  0,  0, 20, 20,  0,  0,  0],
-  [ 5, -5,-10,  0,  0,-10, -5,  5],
-  [ 5, 10, 10,-20,-20, 10, 10,  5],
-  [ 0,  0,  0,  0,  0,  0,  0,  0]
-];
-
-const KNIGHT_TABLE = [
-  [-50,-40,-30,-30,-30,-30,-40,-50],
-  [-40,-20,  0,  0,  0,  0,-20,-40],
-  [-30,  0, 10, 15, 15, 10,  0,-30],
-  [-30,  5, 15, 20, 20, 15,  5,-30],
-  [-30,  0, 15, 20, 20, 15,  0,-30],
-  [-30,  5, 10, 15, 15, 10,  5,-30],
-  [-40,-20,  0,  5,  5,  0,-20,-40],
-  [-50,-40,-30,-30,-30,-30,-40,-50]
-];
-
-const BISHOP_TABLE = [
-  [-20,-10,-10,-10,-10,-10,-10,-20],
-  [-10,  0,  0,  0,  0,  0,  0,-10],
-  [-10,  0,  5, 10, 10,  5,  0,-10],
-  [-10,  5,  5, 10, 10,  5,  5,-10],
-  [-10,  0, 10, 10, 10, 10,  0,-10],
-  [-10, 10, 10, 10, 10, 10, 10,-10],
-  [-10,  5,  0,  0,  0,  0,  5,-10],
-  [-20,-10,-10,-10,-10,-10,-10,-20]
-];
-
-const ROOK_TABLE = [
-  [  0,  0,  0,  0,  0,  0,  0,  0],
-  [  5, 10, 10, 10, 10, 10, 10,  5],
-  [ -5,  0,  0,  0,  0,  0,  0, -5],
-  [ -5,  0,  0,  0,  0,  0,  0, -5],
-  [ -5,  0,  0,  0,  0,  0,  0, -5],
-  [ -5,  0,  0,  0,  0,  0,  0, -5],
-  [ -5,  0,  0,  0,  0,  0,  0, -5],
-  [  0,  0,  0,  5,  5,  0,  0,  0]
-];
-
-const QUEEN_TABLE = [
-  [-20,-10,-10, -5, -5,-10,-10,-20],
-  [-10,  0,  0,  0,  0,  0,  0,-10],
-  [-10,  0,  5,  5,  5,  5,  0,-10],
-  [ -5,  0,  5,  5,  5,  5,  0, -5],
-  [  0,  0,  5,  5,  5,  5,  0, -5],
-  [-10,  5,  5,  5,  5,  5,  0,-10],
-  [-10,  0,  5,  0,  0,  0,  0,-10],
-  [-20,-10,-10, -5, -5,-10,-10,-20]
-];
-
-const KING_TABLE = [
-  [-30,-40,-40,-50,-50,-40,-40,-30],
-  [-30,-40,-40,-50,-50,-40,-40,-30],
-  [-30,-40,-40,-50,-50,-40,-40,-30],
-  [-30,-40,-40,-50,-50,-40,-40,-30],
-  [-20,-30,-30,-40,-40,-30,-30,-20],
-  [-10,-20,-20,-20,-20,-20,-20,-10],
-  [ 20, 20,  0,  0,  0,  0, 20, 20],
-  [ 20, 30, 10,  0,  0, 10, 30, 20]
-];
+import {
+  PieceColor,
+  PromotionPieceType,
+  ChessDifficulty,
+  BoardThemeKey,
+  ChessMode,
+  ChessTimeControl,
+  ChessMove,
+  ChessGameState,
+  ChessStats,
+  DIFFICULTY_LABELS,
+  CHESS_TIME_CONTROLS,
+  BOARD_THEMES,
+  createInitialChessState,
+  cloneChessGameState,
+  getLegalChessMovesForSquare,
+  isKingInCheck,
+  applyChessMove,
+  getCapturedAndAdvantage,
+  findBestChessMove,
+  playChessSound,
+  loadSavedChessSession,
+  saveActiveChessSession,
+  loadChessStats,
+  saveChessStats,
+} from "@/lib/chess";
 
 // Sudoku engine, types, themes, daily challenge, and storage helpers live in @/lib/sudoku.
 
@@ -229,646 +111,348 @@ interface GameCenterProps {
 }
 
 export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
-  const [activeTab, setActiveTab] = useState<"chess" | "sudoku">("chess");
+  const [activeTab, setActiveTab] = useState<"chess" | "sudoku">(() => loadActiveArcadeTab());
 
-  // --- CHESS STATE & LOGIC ---
-  const [chessBoard, setChessBoard] = useState<ChessBoard>(initialChessBoard());
-  const [chessTurn, setChessTurn] = useState<PieceColor>("w");
+  const handleArcadeTabSwitch = (tab: "chess" | "sudoku") => {
+    setActiveTab(tab);
+    saveActiveArcadeTab(tab);
+  };
+
+  // --- CHESS STATE & LOGIC (Full Suite via @/lib/chess) ---
+  const [initialChessSession] = useState(() => loadSavedChessSession());
+  const [chessState, setChessState] = useState<ChessGameState>(
+    () => initialChessSession?.state ?? createInitialChessState()
+  );
+  const [chessMode, setChessMode] = useState<ChessMode>(() => initialChessSession?.mode ?? "cpu");
+  const [chessPlayerColor, setChessPlayerColor] = useState<PieceColor>(
+    () => initialChessSession?.playerColor ?? "w"
+  );
+  const [chessDifficulty, setChessDifficulty] = useState<ChessDifficulty>(
+    () => initialChessSession?.difficulty ?? 3
+  );
+  const [chessTimeControl, setChessTimeControl] = useState<ChessTimeControl>(
+    () => initialChessSession?.timeControl ?? 300
+  );
+  const [chessWhiteTime, setChessWhiteTime] = useState<number>(
+    () => initialChessSession?.whiteTime ?? 300
+  );
+  const [chessBlackTime, setChessBlackTime] = useState<number>(
+    () => initialChessSession?.blackTime ?? 300
+  );
+  const [boardTheme, setBoardTheme] = useState<BoardThemeKey>(
+    () => initialChessSession?.boardTheme ?? "emerald"
+  );
+  const [chessSoundEnabled, setChessSoundEnabled] = useState<boolean>(
+    () => initialChessSession?.soundEnabled ?? true
+  );
+  const [chessFlipped, setChessFlipped] = useState<boolean>(
+    () => initialChessSession?.flipped ?? false
+  );
+  const [chessStats, setChessStats] = useState<ChessStats>(() => loadChessStats());
+  const [chessUndoStack, setChessUndoStack] = useState<
+    { state: ChessGameState; whiteTime: number; blackTime: number }[]
+  >([]);
   const [chessSelected, setChessSelected] = useState<[number, number] | null>(null);
-  const [chessValidMoves, setChessValidMoves] = useState<[number, number][]>([]);
-  const [chessStatus, setChessStatus] = useState<string>("Your turn. Play as White.");
-  const [chessWinner, setChessWinner] = useState<PieceColor | "draw" | null>(null);
+  const [chessLegalMoves, setChessLegalMoves] = useState<ChessMove[]>([]);
+  const [chessPendingPromo, setChessPendingPromo] = useState<{
+    from: [number, number];
+    to: [number, number];
+  } | null>(null);
+  const [chessHintMove, setChessHintMove] = useState<ChessMove | null>(null);
   const [chessCpuThinking, setChessCpuThinking] = useState(false);
-  const [chessDifficulty, setChessDifficulty] = useState<ChessDifficulty>(3);
-  const [chessLastMove, setChessLastMove] = useState<{ from: [number, number]; to: [number, number] } | null>(null);
-  const [boardTheme, setBoardTheme] = useState<BoardThemeKey>("emerald");
 
-  const isChessInside = (r: number, c: number) => r >= 0 && r < 8 && c >= 0 && c < 8;
-
-  // 1. Raw geometric moves without check/castling filtering
-  const getRawChessMoves = useCallback((r: number, c: number, currentBoard: ChessBoard): [number, number][] => {
-    const piece = currentBoard[r][c];
-    if (!piece) return [];
-
-    const moves: [number, number][] = [];
-    const color = piece.color;
-    const oppColor: PieceColor = color === "w" ? "b" : "w";
-
-    switch (piece.type) {
-      case "p": {
-        const dir = color === "w" ? -1 : 1;
-        if (isChessInside(r + dir, c) && !currentBoard[r + dir][c]) {
-          moves.push([r + dir, c]);
-          const startRow = color === "w" ? 6 : 1;
-          if (r === startRow && !currentBoard[r + 2 * dir][c]) {
-            moves.push([r + 2 * dir, c]);
-          }
-        }
-        const captureOffsets = [-1, 1];
-        for (const offset of captureOffsets) {
-          const nextR = r + dir;
-          const nextC = c + offset;
-          if (isChessInside(nextR, nextC)) {
-            const destPiece = currentBoard[nextR][nextC];
-            if (destPiece && destPiece.color === oppColor) {
-              moves.push([nextR, nextC]);
-            }
-          }
-        }
-        break;
-      }
-      case "r": {
-        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-        for (const [dr, dc] of dirs) {
-          let nextR = r + dr;
-          let nextC = c + dc;
-          while (isChessInside(nextR, nextC)) {
-            const destPiece = currentBoard[nextR][nextC];
-            if (!destPiece) {
-              moves.push([nextR, nextC]);
-            } else {
-              if (destPiece.color === oppColor) moves.push([nextR, nextC]);
-              break;
-            }
-            nextR += dr;
-            nextC += dc;
-          }
-        }
-        break;
-      }
-      case "b": {
-        const dirs = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
-        for (const [dr, dc] of dirs) {
-          let nextR = r + dr;
-          let nextC = c + dc;
-          while (isChessInside(nextR, nextC)) {
-            const destPiece = currentBoard[nextR][nextC];
-            if (!destPiece) {
-              moves.push([nextR, nextC]);
-            } else {
-              if (destPiece.color === oppColor) moves.push([nextR, nextC]);
-              break;
-            }
-            nextR += dr;
-            nextC += dc;
-          }
-        }
-        break;
-      }
-      case "n": {
-        const offsets = [
-          [2, 1], [2, -1], [-2, 1], [-2, -1],
-          [1, 2], [1, -2], [-1, 2], [-1, -2]
-        ];
-        for (const [dr, dc] of offsets) {
-          const nextR = r + dr;
-          const nextC = c + dc;
-          if (isChessInside(nextR, nextC)) {
-            const destPiece = currentBoard[nextR][nextC];
-            if (!destPiece || destPiece.color === oppColor) {
-              moves.push([nextR, nextC]);
-            }
-          }
-        }
-        break;
-      }
-      case "q": {
-        const dirs = [
-          [1, 0], [-1, 0], [0, 1], [0, -1],
-          [1, 1], [1, -1], [-1, 1], [-1, -1]
-        ];
-        for (const [dr, dc] of dirs) {
-          let nextR = r + dr;
-          let nextC = c + dc;
-          while (isChessInside(nextR, nextC)) {
-            const destPiece = currentBoard[nextR][nextC];
-            if (!destPiece) {
-              moves.push([nextR, nextC]);
-            } else {
-              if (destPiece.color === oppColor) moves.push([nextR, nextC]);
-              break;
-            }
-            nextR += dr;
-            nextC += dc;
-          }
-        }
-        break;
-      }
-      case "k": {
-        const dirs = [
-          [1, 0], [-1, 0], [0, 1], [0, -1],
-          [1, 1], [1, -1], [-1, 1], [-1, -1]
-        ];
-        for (const [dr, dc] of dirs) {
-          const nextR = r + dr;
-          const nextC = c + dc;
-          if (isChessInside(nextR, nextC)) {
-            const destPiece = currentBoard[nextR][nextC];
-            if (!destPiece || destPiece.color === oppColor) {
-              moves.push([nextR, nextC]);
-            }
-          }
-        }
-        break;
-      }
-    }
-    return moves;
-  }, []);
-
-  // 2. Square Attack Detector (handles pawn diagonals and geometric attacks)
-  const isSquareAttacked = useCallback((targetR: number, targetC: number, attackerColor: PieceColor, board: ChessBoard): boolean => {
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const p = board[r][c];
-        if (p && p.color === attackerColor) {
-          if (p.type === "p") {
-            const dir = attackerColor === "w" ? -1 : 1;
-            if (targetR === r + dir && (targetC === c - 1 || targetC === c + 1)) {
-              return true;
-            }
-          } else if (p.type === "k") {
-            if (Math.abs(targetR - r) <= 1 && Math.abs(targetC - c) <= 1) {
-              return true;
-            }
-          } else {
-            const moves = getRawChessMoves(r, c, board);
-            if (moves.some(([tr, tc]) => tr === targetR && tc === targetC)) {
-              return true;
-            }
-          }
-        }
-      }
-    }
-    return false;
-  }, [getRawChessMoves]);
-
-  // 3. King in Check detector
-  const isKingInCheck = useCallback((color: PieceColor, board: ChessBoard): boolean => {
-    let kingR = -1;
-    let kingC = -1;
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const p = board[r][c];
-        if (p && p.type === "k" && p.color === color) {
-          kingR = r;
-          kingC = c;
-          break;
-        }
-      }
-      if (kingR !== -1) break;
-    }
-
-    if (kingR === -1) return false;
-
-    const oppColor: PieceColor = color === "w" ? "b" : "w";
-    return isSquareAttacked(kingR, kingC, oppColor, board);
-  }, [isSquareAttacked]);
-
-  // 4. Legal moves (raw moves + castling moves filtered to ensure own King is not left in check)
-  const getChessMoves = useCallback((r: number, c: number, currentBoard: ChessBoard): [number, number][] => {
-    const piece = currentBoard[r][c];
-    if (!piece) return [];
-    const rawMoves = getRawChessMoves(r, c, currentBoard);
-
-    // Standard moves validated to not leave King in check
-    const legalMoves = rawMoves.filter(([tr, tc]) => {
-      const target = currentBoard[tr][tc];
-      if (target && target.type === "k") return false;
-
-      const tempBoard = currentBoard.map(row => [...row]);
-      tempBoard[tr][tc] = tempBoard[r][c];
-      tempBoard[r][c] = null;
-      return !isKingInCheck(piece.color, tempBoard);
+  useEffect(() => {
+    saveActiveChessSession({
+      state: chessState,
+      mode: chessMode,
+      playerColor: chessPlayerColor,
+      difficulty: chessDifficulty,
+      timeControl: chessTimeControl,
+      whiteTime: chessWhiteTime,
+      blackTime: chessBlackTime,
+      boardTheme,
+      soundEnabled: chessSoundEnabled,
+      flipped: chessFlipped,
     });
+  }, [
+    chessState,
+    chessMode,
+    chessPlayerColor,
+    chessDifficulty,
+    chessTimeControl,
+    chessWhiteTime,
+    chessBlackTime,
+    boardTheme,
+    chessSoundEnabled,
+    chessFlipped,
+  ]);
 
-    // CASTLING VALIDATION FOR KING
-    if (piece.type === "k" && !piece.hasMoved && !isKingInCheck(piece.color, currentBoard)) {
-      const oppColor: PieceColor = piece.color === "w" ? "b" : "w";
-      const rank = r;
+  const recordChessOutcome = useCallback(
+    (winner: PieceColor | "draw", mode: ChessMode, playerSide: PieceColor) => {
+      if (mode !== "cpu") return;
+      setChessStats((prev) => {
+        const next: ChessStats = {
+          wins: prev.wins + (winner === playerSide ? 1 : 0),
+          losses: prev.losses + (winner !== "draw" && winner !== playerSide ? 1 : 0),
+          draws: prev.draws + (winner === "draw" ? 1 : 0),
+        };
+        saveChessStats(next);
+        return next;
+      });
+    },
+    []
+  );
 
-      // Kingside Castling: King moves to (rank, 6), Rook at (rank, 7)
-      const kingRook = currentBoard[rank][7];
-      if (
-        kingRook &&
-        kingRook.type === "r" &&
-        kingRook.color === piece.color &&
-        !kingRook.hasMoved &&
-        currentBoard[rank][5] === null &&
-        currentBoard[rank][6] === null &&
-        !isSquareAttacked(rank, 5, oppColor, currentBoard) &&
-        !isSquareAttacked(rank, 6, oppColor, currentBoard)
-      ) {
-        legalMoves.push([rank, 6]);
-      }
+  const commitChessMove = useCallback(
+    (move: ChessMove) => {
+      const targetBefore = chessState.board[move.to[0]]?.[move.to[1]];
+      const wasCapture = Boolean(targetBefore || move.isEnPassant);
+      const nextState = applyChessMove(chessState, move);
 
-      // Queenside Castling: King moves to (rank, 2), Rook at (rank, 0)
-      const queenRook = currentBoard[rank][0];
-      if (
-        queenRook &&
-        queenRook.type === "r" &&
-        queenRook.color === piece.color &&
-        !queenRook.hasMoved &&
-        currentBoard[rank][1] === null &&
-        currentBoard[rank][2] === null &&
-        currentBoard[rank][3] === null &&
-        !isSquareAttacked(rank, 2, oppColor, currentBoard) &&
-        !isSquareAttacked(rank, 3, oppColor, currentBoard)
-      ) {
-        legalMoves.push([rank, 2]);
-      }
-    }
+      setChessUndoStack((prev) => [
+        ...prev.slice(-49),
+        { state: cloneChessGameState(chessState), whiteTime: chessWhiteTime, blackTime: chessBlackTime },
+      ]);
+      setChessState(nextState);
+      setChessSelected(null);
+      setChessLegalMoves([]);
+      setChessPendingPromo(null);
+      setChessHintMove(null);
 
-    return legalMoves;
-  }, [getRawChessMoves, isKingInCheck, isSquareAttacked]);
-
-  // 5. Verify if any legal moves exist
-  const hasLegalMoves = useCallback((color: PieceColor, currentBoard: ChessBoard): boolean => {
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const p = currentBoard[r][c];
-        if (p && p.color === color) {
-          const moves = getChessMoves(r, c, currentBoard);
-          if (moves.length > 0) return true;
-        }
-      }
-    }
-    return false;
-  }, [getChessMoves]);
-
-  // Execute a chess move (handles castling, pawn promotion, last move tracking)
-  const executeChessMove = useCallback((fromR: number, fromC: number, toR: number, toC: number) => {
-    const newBoard = chessBoard.map((row) => [...row]);
-    const p = newBoard[fromR][fromC];
-    if (!p) return;
-
-    let moveDesc = "";
-    const isWhite = p.color === "w";
-    const pieceSym = chessPieceSymbols[p.color][p.type];
-    const toCoord = `${String.fromCharCode(97 + toC)}${8 - toR}`;
-
-    // Handle Castling
-    if (p.type === "k" && Math.abs(toC - fromC) === 2) {
-      if (toC === 6) {
-        // Kingside castling
-        const rook = newBoard[fromR][7];
-        newBoard[fromR][5] = rook ? { ...rook, hasMoved: true } : null;
-        newBoard[fromR][7] = null;
-        moveDesc = isWhite ? "Castled Kingside (O-O)" : "CPU castled Kingside (O-O)";
-      } else if (toC === 2) {
-        // Queenside castling
-        const rook = newBoard[fromR][0];
-        newBoard[fromR][3] = rook ? { ...rook, hasMoved: true } : null;
-        newBoard[fromR][0] = null;
-        moveDesc = isWhite ? "Castled Queenside (O-O-O)" : "CPU castled Queenside (O-O-O)";
-      }
-    } else {
-      const isCapture = newBoard[toR][toC] !== null;
-      moveDesc = `${isWhite ? "You" : "CPU"}: ${pieceSym} ${isCapture ? "x" : "➔"} ${toCoord}`;
-    }
-
-    // Pawn Promotion
-    if (p.type === "p" && (toR === 0 || toR === 7)) {
-      newBoard[toR][toC] = { type: "q", color: p.color, hasMoved: true };
-    } else {
-      newBoard[toR][toC] = { ...p, hasMoved: true };
-    }
-    newBoard[fromR][fromC] = null;
-
-    // Track last move for square highlighting
-    setChessLastMove({ from: [fromR, fromC], to: [toR, toC] });
-
-    const nextColor: PieceColor = chessTurn === "w" ? "b" : "w";
-    const oppColor: PieceColor = nextColor === "w" ? "b" : "w";
-
-    const inCheck = isKingInCheck(nextColor, newBoard);
-    const hasMoves = hasLegalMoves(nextColor, newBoard);
-
-    setChessBoard(newBoard);
-    setChessSelected(null);
-    setChessValidMoves([]);
-
-    if (!hasMoves) {
-      if (inCheck) {
-        setChessWinner(oppColor);
-        setChessStatus(oppColor === "w" ? "Checkmate! You win! 🎉" : "Checkmate! CPU wins.");
+      if (nextState.winner) {
+        playChessSound("gameOver", chessSoundEnabled);
+        recordChessOutcome(nextState.winner, chessMode, chessPlayerColor);
+      } else if (isKingInCheck(nextState.turn, nextState.board)) {
+        playChessSound("check", chessSoundEnabled);
+      } else if (move.isCastle) {
+        playChessSound("castle", chessSoundEnabled);
+      } else if (wasCapture) {
+        playChessSound("capture", chessSoundEnabled);
       } else {
-        setChessWinner("draw");
-        setChessStatus("Stalemate! Game is a draw.");
+        playChessSound("move", chessSoundEnabled);
       }
-    } else {
-      setChessTurn(nextColor);
-      if (inCheck) {
-        setChessStatus(nextColor === "w" ? "Check! Save your King." : "Check! CPU King is checked.");
-      } else {
-        setChessStatus(nextColor === "w" ? `Your turn (${moveDesc})` : `${moveDesc}... CPU thinking`);
-      }
-    }
-  }, [chessBoard, chessTurn, isKingInCheck, hasLegalMoves]);
+    },
+    [
+      chessState,
+      chessWhiteTime,
+      chessBlackTime,
+      chessSoundEnabled,
+      chessMode,
+      chessPlayerColor,
+      recordChessOutcome,
+    ]
+  );
 
   const handleChessSquareClick = (r: number, c: number) => {
-    if (chessTurn !== "w" || chessWinner || chessCpuThinking) return;
+    if (chessState.winner || chessCpuThinking || chessPendingPromo) return;
+    if (chessMode === "cpu" && chessState.turn !== chessPlayerColor) return;
 
-    const piece = chessBoard[r][c];
-    const isVal = chessValidMoves.some(([vr, vc]) => vr === r && vc === c);
-    if (chessSelected && isVal) {
-      executeChessMove(chessSelected[0], chessSelected[1], r, c);
+    const matchingMoves = chessLegalMoves.filter((m) => m.to[0] === r && m.to[1] === c);
+    if (chessSelected && matchingMoves.length > 0) {
+      if (matchingMoves.some((m) => Boolean(m.promotion))) {
+        setChessPendingPromo({ from: chessSelected, to: [r, c] });
+        return;
+      }
+      commitChessMove(matchingMoves[0]);
       return;
     }
 
-    if (piece && piece.color === "w") {
+    const piece = chessState.board[r][c];
+    if (piece && piece.color === chessState.turn) {
       setChessSelected([r, c]);
-      setChessValidMoves(getChessMoves(r, c, chessBoard));
+      setChessLegalMoves(
+        getLegalChessMovesForSquare(r, c, chessState.board, chessState.enPassantTarget)
+      );
     } else {
       setChessSelected(null);
-      setChessValidMoves([]);
+      setChessLegalMoves([]);
     }
   };
 
-  const getPieceValue = (type: PieceType): number => {
-    const values: Record<PieceType, number> = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
-    return values[type];
-  };
-
-  // Positional evaluation using Piece-Square Tables (PST)
-  const evaluateBoardPositional = useCallback((board: ChessBoard): number => {
-    let score = 0;
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const p = board[r][c];
-        if (p) {
-          const val = getPieceValue(p.type);
-          let posVal = 0;
-          switch (p.type) {
-            case "p": posVal = p.color === "w" ? PAWN_TABLE[r][c] : PAWN_TABLE[7 - r][c]; break;
-            case "n": posVal = p.color === "w" ? KNIGHT_TABLE[r][c] : KNIGHT_TABLE[7 - r][c]; break;
-            case "b": posVal = p.color === "w" ? BISHOP_TABLE[r][c] : BISHOP_TABLE[7 - r][c]; break;
-            case "r": posVal = p.color === "w" ? ROOK_TABLE[r][c] : ROOK_TABLE[7 - r][c]; break;
-            case "q": posVal = p.color === "w" ? QUEEN_TABLE[r][c] : QUEEN_TABLE[7 - r][c]; break;
-            case "k": posVal = p.color === "w" ? KING_TABLE[r][c] : KING_TABLE[7 - r][c]; break;
-          }
-
-          const total = val + posVal;
-          if (p.color === "b") {
-            score += total;
-          } else {
-            score -= total;
-          }
-        }
-      }
-    }
-    return score;
-  }, []);
-
-  // Multi-tier AI Engine for Levels 1 to 5
-  const makeChessCpuMove = useCallback(() => {
-    setChessCpuThinking(true);
-
-    // Collect all legal moves for CPU (Black)
-    const allMoves: { from: [number, number]; to: [number, number]; score: number }[] = [];
-
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const piece = chessBoard[r][c];
-        if (piece && piece.color === "b") {
-          const moves = getChessMoves(r, c, chessBoard);
-          for (const [tr, tc] of moves) {
-            allMoves.push({ from: [r, c], to: [tr, tc], score: 0 });
-          }
-        }
-      }
-    }
-
-    if (allMoves.length === 0) {
-      setChessWinner("w");
-      setChessStatus("Victory! CPU has no legal moves.");
-      setChessCpuThinking(false);
+  useEffect(() => {
+    if (
+      activeTab !== "chess" ||
+      chessMode !== "cpu" ||
+      chessState.winner ||
+      chessState.turn === chessPlayerColor ||
+      chessPendingPromo
+    ) {
       return;
     }
-
-    let selectedMove = allMoves[0];
-
-    // --- LEVEL 1: NOVICE ---
-    // 65% random moves, 35% basic captures, high blunder rate
-    if (chessDifficulty === 1) {
-      if (Math.random() < 0.65) {
-        selectedMove = allMoves[Math.floor(Math.random() * allMoves.length)];
-      } else {
-        allMoves.forEach(m => {
-          const target = chessBoard[m.to[0]][m.to[1]];
-          m.score = target ? getPieceValue(target.type) : 0;
-          m.score += (Math.random() * 40 - 20);
-        });
-        allMoves.sort((a, b) => b.score - a.score);
-        selectedMove = allMoves[0];
+    const thinkingTimer = setTimeout(() => {
+      setChessCpuThinking(true);
+      const best = findBestChessMove(chessState, chessDifficulty);
+      if (best) {
+        commitChessMove(best);
       }
-    }
+      setChessCpuThinking(false);
+    }, 320 + chessDifficulty * 110);
+    return () => clearTimeout(thinkingTimer);
+  }, [
+    activeTab,
+    chessMode,
+    chessState,
+    chessPlayerColor,
+    chessPendingPromo,
+    chessDifficulty,
+    commitChessMove,
+  ]);
 
-    // --- LEVEL 2: EASY ---
-    // Evaluates immediate captures and basic material with moderate noise (30% random)
-    else if (chessDifficulty === 2) {
-      if (Math.random() < 0.30) {
-        selectedMove = allMoves[Math.floor(Math.random() * allMoves.length)];
-      } else {
-        allMoves.forEach(m => {
-          const tempBoard = chessBoard.map(row => [...row]);
-          const target = tempBoard[m.to[0]][m.to[1]];
-          const piece = tempBoard[m.from[0]][m.from[1]]!;
-          tempBoard[m.to[0]][m.to[1]] = { ...piece, hasMoved: true };
-          tempBoard[m.from[0]][m.from[1]] = null;
-
-          let score = target ? getPieceValue(target.type) : 0;
-          if (m.to[0] >= 3 && m.to[0] <= 4 && m.to[1] >= 3 && m.to[1] <= 4) score += 15;
-          score += (Math.random() * 20 - 10);
-          m.score = score;
-        });
-        allMoves.sort((a, b) => b.score - a.score);
-        selectedMove = allMoves[0];
-      }
-    }
-
-    // --- LEVEL 3: MEDIUM ---
-    // 1-ply minimax with player counter-move awareness and positional bonuses
-    else if (chessDifficulty === 3) {
-      allMoves.forEach(m => {
-        const tempBoard = chessBoard.map(row => [...row]);
-        const piece = tempBoard[m.from[0]][m.from[1]]!;
-        tempBoard[m.to[0]][m.to[1]] = { ...piece, hasMoved: true };
-        tempBoard[m.from[0]][m.from[1]] = null;
-
-        let cpuScore = evaluateBoardPositional(tempBoard);
-
-        // Check if player can capture anything high-value immediately
-        let bestPlayerReply = -Infinity;
-        for (let pr = 0; pr < 8; pr++) {
-          for (let pc = 0; pc < 8; pc++) {
-            const playerPiece = tempBoard[pr][pc];
-            if (playerPiece && playerPiece.color === "w") {
-              const playerMoves = getChessMoves(pr, pc, tempBoard);
-              for (const [ptr, ptc] of playerMoves) {
-                const target = tempBoard[ptr][ptc];
-                const replyVal = target ? getPieceValue(target.type) : 0;
-                if (replyVal > bestPlayerReply) bestPlayerReply = replyVal;
-              }
-            }
-          }
-        }
-
-        if (bestPlayerReply > -Infinity) {
-          cpuScore -= bestPlayerReply * 0.8;
-        }
-
-        cpuScore += Math.random() * 6 - 3;
-        m.score = cpuScore;
-      });
-      allMoves.sort((a, b) => b.score - a.score);
-      selectedMove = allMoves[0];
-    }
-
-    // --- LEVEL 4: HARD ---
-    // 2-ply minimax with full Piece-Square Tables (PST), center control & king safety
-    else if (chessDifficulty === 4) {
-      allMoves.forEach(m => {
-        const tempBoard = chessBoard.map(row => [...row]);
-        const piece = tempBoard[m.from[0]][m.from[1]]!;
-        tempBoard[m.to[0]][m.to[1]] = { ...piece, hasMoved: true };
-        tempBoard[m.from[0]][m.from[1]] = null;
-
-        let cpuScore = evaluateBoardPositional(tempBoard);
-
-        // Reward castling for King safety
-        if (piece.type === "k" && Math.abs(m.to[1] - m.from[1]) === 2) {
-          cpuScore += 60;
-        }
-
-        let bestPlayerReplyScore = -Infinity;
-        for (let pr = 0; pr < 8; pr++) {
-          for (let pc = 0; pc < 8; pc++) {
-            const playerPiece = tempBoard[pr][pc];
-            if (playerPiece && playerPiece.color === "w") {
-              const playerMoves = getChessMoves(pr, pc, tempBoard);
-              for (const [ptr, ptc] of playerMoves) {
-                const postPlayerBoard = tempBoard.map(row => [...row]);
-                postPlayerBoard[ptr][ptc] = { ...playerPiece, hasMoved: true };
-                postPlayerBoard[pr][pc] = null;
-
-                const playerReplyScore = -evaluateBoardPositional(postPlayerBoard);
-                if (playerReplyScore > bestPlayerReplyScore) {
-                  bestPlayerReplyScore = playerReplyScore;
-                }
-              }
-            }
-          }
-        }
-
-        if (bestPlayerReplyScore > -Infinity) {
-          cpuScore -= bestPlayerReplyScore;
-        }
-
-        cpuScore += Math.random() * 2;
-        m.score = cpuScore;
-      });
-      allMoves.sort((a, b) => b.score - a.score);
-      selectedMove = allMoves[0];
-    }
-
-    // --- LEVEL 5: MASTER ---
-    // Deep minimax search with alpha-beta pruning, PST, checkmate search & defense
-    else {
-      let bestScore = -Infinity;
-      for (const m of allMoves) {
-        const tempBoard = chessBoard.map(row => [...row]);
-        const piece = tempBoard[m.from[0]][m.from[1]]!;
-        
-        // Handle castling rook on tempBoard
-        if (piece.type === "k" && Math.abs(m.to[1] - m.from[1]) === 2) {
-          if (m.to[1] === 6) {
-            tempBoard[m.from[0]][5] = { ...tempBoard[m.from[0]][7]!, hasMoved: true };
-            tempBoard[m.from[0]][7] = null;
-          } else if (m.to[1] === 2) {
-            tempBoard[m.from[0]][3] = { ...tempBoard[m.from[0]][0]!, hasMoved: true };
-            tempBoard[m.from[0]][0] = null;
-          }
-        }
-
-        tempBoard[m.to[0]][m.to[1]] = { ...piece, hasMoved: true };
-        tempBoard[m.from[0]][m.from[1]] = null;
-
-        // Check if CPU just delivered checkmate
-        if (!hasLegalMoves("w", tempBoard)) {
-          if (isKingInCheck("w", tempBoard)) {
-            selectedMove = m;
-            bestScore = 100000;
-            break;
-          }
-        }
-
-        let evalScore = evaluateBoardPositional(tempBoard);
-
-        // Castling King safety bonus
-        if (piece.type === "k" && Math.abs(m.to[1] - m.from[1]) === 2) {
-          evalScore += 80;
-        }
-
-        // 2nd ply: Minimize White's best counter-reply
-        let maxWhiteResponse = -Infinity;
-        for (let pr = 0; pr < 8; pr++) {
-          for (let pc = 0; pc < 8; pc++) {
-            const playerPiece = tempBoard[pr][pc];
-            if (playerPiece && playerPiece.color === "w") {
-              const playerMoves = getChessMoves(pr, pc, tempBoard);
-              for (const [ptr, ptc] of playerMoves) {
-                const postWhiteBoard = tempBoard.map(row => [...row]);
-                postWhiteBoard[ptr][ptc] = { ...playerPiece, hasMoved: true };
-                postWhiteBoard[pr][pc] = null;
-
-                const whiteScore = -evaluateBoardPositional(postWhiteBoard);
-                if (whiteScore > maxWhiteResponse) {
-                  maxWhiteResponse = whiteScore;
-                }
-              }
-            }
-          }
-        }
-
-        if (maxWhiteResponse > -Infinity) {
-          evalScore -= maxWhiteResponse;
-        }
-
-        if (evalScore > bestScore) {
-          bestScore = evalScore;
-          selectedMove = m;
-        }
-      }
-    }
-
-    executeChessMove(selectedMove.from[0], selectedMove.from[1], selectedMove.to[0], selectedMove.to[1]);
-    setChessCpuThinking(false);
-  }, [chessBoard, chessDifficulty, getChessMoves, executeChessMove, evaluateBoardPositional, hasLegalMoves, isKingInCheck]);
-
-  // Bot thinking trigger with difficulty-calibrated realistic human pacing
   useEffect(() => {
-    if (activeTab === "chess" && chessTurn === "b" && !chessWinner) {
-      const delay = CHESS_DELAYS[chessDifficulty];
-      const timer = setTimeout(makeChessCpuMove, delay);
-      return () => clearTimeout(timer);
+    if (
+      activeTab !== "chess" ||
+      chessTimeControl === 0 ||
+      chessState.winner ||
+      chessState.historyMoves.length === 0
+    ) {
+      return;
     }
-  }, [chessTurn, chessWinner, activeTab, chessDifficulty, makeChessCpuMove]);
+    const interval = setInterval(() => {
+      if (chessState.turn === "w") {
+        setChessWhiteTime((prev) => {
+          if (prev <= 1) {
+            setChessState((s) =>
+              s.winner
+                ? s
+                : { ...s, winner: "b", winReason: "Time Out", status: "White flagged! Black wins on time." }
+            );
+            playChessSound("gameOver", chessSoundEnabled);
+            recordChessOutcome("b", chessMode, chessPlayerColor);
+            return 0;
+          }
+          return prev - 1;
+        });
+      } else {
+        setChessBlackTime((prev) => {
+          if (prev <= 1) {
+            setChessState((s) =>
+              s.winner
+                ? s
+                : { ...s, winner: "w", winReason: "Time Out", status: "Black flagged! White wins on time." }
+            );
+            playChessSound("gameOver", chessSoundEnabled);
+            recordChessOutcome("w", chessMode, chessPlayerColor);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [
+    activeTab,
+    chessTimeControl,
+    chessState.winner,
+    chessState.historyMoves.length,
+    chessState.turn,
+    chessSoundEnabled,
+    chessMode,
+    chessPlayerColor,
+    recordChessOutcome,
+  ]);
 
-  const resetChess = () => {
-    setChessBoard(initialChessBoard());
-    setChessTurn("w");
+  const startNewChessGame = (
+    nextMode: ChessMode = chessMode,
+    nextPlayerColor: PieceColor = chessPlayerColor,
+    nextClock: ChessTimeControl = chessTimeControl
+  ) => {
+    const statusText =
+      nextMode === "local"
+        ? "Pass & Play: White to move."
+        : nextPlayerColor === "w"
+        ? "Your turn. Play as White."
+        : "CPU (White) thinking...";
+    setChessMode(nextMode);
+    setChessPlayerColor(nextPlayerColor);
+    setChessTimeControl(nextClock);
+    setChessState(createInitialChessState(statusText));
+    setChessWhiteTime(nextClock);
+    setChessBlackTime(nextClock);
+    setChessUndoStack([]);
     setChessSelected(null);
-    setChessValidMoves([]);
-    setChessStatus("Your turn. Play as White.");
-    setChessWinner(null);
-    setChessLastMove(null);
+    setChessLegalMoves([]);
+    setChessPendingPromo(null);
+    setChessHintMove(null);
+    setChessCpuThinking(false);
+    setChessFlipped(nextMode === "cpu" && nextPlayerColor === "b");
   };
+
+  const handleChessUndo = () => {
+    if (chessUndoStack.length === 0 || chessCpuThinking || chessPendingPromo) return;
+    let popSteps = 1;
+    if (
+      chessMode === "cpu" &&
+      chessState.turn === chessPlayerColor &&
+      !chessState.winner &&
+      chessUndoStack.length >= 2
+    ) {
+      popSteps = 2;
+    }
+    const targetIdx = chessUndoStack.length - popSteps;
+    const snap = chessUndoStack[targetIdx];
+    if (!snap) return;
+    setChessUndoStack((prev) => prev.slice(0, targetIdx));
+    setChessState(snap.state);
+    setChessWhiteTime(snap.whiteTime);
+    setChessBlackTime(snap.blackTime);
+    setChessSelected(null);
+    setChessLegalMoves([]);
+    setChessHintMove(null);
+  };
+
+  const handleChessHint = () => {
+    if (chessState.winner || chessCpuThinking || chessPendingPromo) return;
+    if (chessMode === "cpu" && chessState.turn !== chessPlayerColor) return;
+    const best = findBestChessMove(chessState, 5);
+    if (best) {
+      setChessHintMove(best);
+      setChessSelected(best.from);
+      setChessLegalMoves(
+        getLegalChessMovesForSquare(
+          best.from[0],
+          best.from[1],
+          chessState.board,
+          chessState.enPassantTarget
+        )
+      );
+    }
+  };
+
+  const handleChessResign = () => {
+    if (chessState.winner) return;
+    const loser = chessMode === "cpu" ? chessPlayerColor : chessState.turn;
+    const winner: PieceColor = loser === "w" ? "b" : "w";
+    setChessState((s) => ({
+      ...s,
+      winner,
+      winReason: "Resignation",
+      status: `${loser === "w" ? "White" : "Black"} resigned. ${winner === "w" ? "White" : "Black"} wins.`,
+    }));
+    playChessSound("gameOver", chessSoundEnabled);
+    recordChessOutcome(winner, chessMode, chessPlayerColor);
+  };
+
+  const chessCapturedInfo = useMemo(
+    () => getCapturedAndAdvantage(chessState.historyMoves),
+    [chessState.historyMoves]
+  );
 
   // --- SUDOKU STATE & LOGIC (Sudoku.com Full Architecture) ---
   const [sudokuSettings, setSudokuSettings] = useState<SudokuSettings>(() => loadSudokuSettings());
   const [sudokuStats, setSudokuStats] = useState<SudokuStatsMap>(() => loadSudokuStats());
   const [sudokuDaily, setSudokuDaily] = useState<SudokuDailyData>(() => loadSudokuDaily());
-  const [sudokuSubView, setSudokuSubView] = useState<"board" | "daily" | "stats" | "settings">("board");
+  const [sudokuAwards, setSudokuAwards] = useState<SudokuAwardsData>(() => loadSudokuAwards());
+  const [sudokuSubView, setSudokuSubView] = useState<
+    "board" | "daily" | "awards" | "rules" | "solver" | "stats" | "settings"
+  >("board");
+  const [solverBoard, setSolverBoard] = useState<number[][]>(() =>
+    Array.from({ length: 9 }, () => Array(9).fill(0))
+  );
+  const [solverClues, setSolverClues] = useState<number[][]>(() =>
+    Array.from({ length: 9 }, () => Array(9).fill(0))
+  );
+  const [solverSelected, setSolverSelected] = useState<[number, number] | null>([0, 0]);
+  const [solverMessage, setSolverMessage] = useState<string>("Enter puzzle clues, then Validate, Step, or Solve.");
   const [sudokuStatsTab, setSudokuStatsTab] = useState<SudokuDifficulty>("hard");
   const [sudokuDailyMonth, setSudokuDailyMonth] = useState<{ year: number; month: number }>(() => {
     const now = new Date();
@@ -886,6 +470,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       puzzle: generated.puzzle,
       solution: generated.solution,
       board: cloneSudokuBoard(generated.puzzle),
+      cages: [] as KillerCage[],
       notes: createEmptyNotesGrid(),
       mistakes: 0,
       hintsLeft: 3,
@@ -904,6 +489,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
   const [sudokuPuzzleState, setSudokuPuzzleState] = useState<number[][]>(() => initialSudokuSession.puzzle);
   const [sudokuSolutionState, setSudokuSolutionState] = useState<number[][]>(() => initialSudokuSession.solution);
   const [sudokuBoard, setSudokuBoard] = useState<number[][]>(() => initialSudokuSession.board);
+  const [sudokuCages, setSudokuCages] = useState<KillerCage[]>(() => initialSudokuSession.cages ?? []);
   const [sudokuNotes, setSudokuNotes] = useState<number[][][]>(() => initialSudokuSession.notes);
   const [sudokuHistory, setSudokuHistory] = useState<{ board: number[][]; notes: number[][][] }[]>([]);
   const [sudokuNotesMode, setSudokuNotesMode] = useState(false);
@@ -912,7 +498,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
   const [sudokuShowNewMenu, setSudokuShowNewMenu] = useState(false);
   const [sudokuSelected, setSudokuSelected] = useState<[number, number] | null>([0, 0]);
   const [sudokuConflicts, setSudokuConflicts] = useState<Set<string>>(() =>
-    checkSudokuConflicts(initialSudokuSession.board)
+    checkSudokuConflicts(initialSudokuSession.board, initialSudokuSession.cages)
   );
   const [sudokuStatus, setSudokuStatus] = useState<string>(
     initialSudokuSession.elapsed > 0 ? "Resumed saved game." : "Select a cell to begin."
@@ -948,6 +534,8 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     });
   };
 
+  const sudokuCageLookup = useMemo(() => buildKillerCageLookup(sudokuCages), [sudokuCages]);
+
   useEffect(() => {
     saveActiveSudokuGame({
       mode: sudokuMode,
@@ -956,6 +544,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       puzzle: sudokuPuzzleState,
       solution: sudokuSolutionState,
       board: sudokuBoard,
+      cages: sudokuCages,
       notes: sudokuNotes,
       mistakes: sudokuMistakes,
       hintsLeft: sudokuHintsLeft,
@@ -973,6 +562,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     sudokuPuzzleState,
     sudokuSolutionState,
     sudokuBoard,
+    sudokuCages,
     sudokuNotes,
     sudokuMistakes,
     sudokuHintsLeft,
@@ -1002,15 +592,27 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
   );
 
   const startNewSudokuGame = useCallback(
-    (difficulty: SudokuDifficulty = sudokuDifficulty, dailyDateKey: string | null = null) => {
-      const mode: SudokuGameMode = dailyDateKey ? "daily" : "classic";
-      const { puzzle, solution } = generateSudoku(difficulty, dailyDateKey ?? undefined);
-      setSudokuMode(mode);
+    (
+      difficulty: SudokuDifficulty = sudokuDifficulty,
+      dailyDateKey: string | null = null,
+      nextModeOverride?: "classic" | "killer"
+    ) => {
+      const targetMode: SudokuGameMode = dailyDateKey
+        ? "daily"
+        : nextModeOverride ?? (sudokuMode === "killer" ? "killer" : "classic");
+      const killerResult = targetMode === "killer" ? generateKillerSudoku(difficulty) : null;
+      const classicResult = killerResult ? null : generateSudoku(difficulty, dailyDateKey ?? undefined);
+      const puzzle = killerResult ? killerResult.puzzle : classicResult!.puzzle;
+      const solution = killerResult ? killerResult.solution : classicResult!.solution;
+      const cages = killerResult ? killerResult.cages : [];
+
+      setSudokuMode(targetMode);
       setSudokuDailyDate(dailyDateKey);
       setSudokuDifficulty(difficulty);
       setSudokuPuzzleState(puzzle);
       setSudokuSolutionState(solution);
       setSudokuBoard(cloneSudokuBoard(puzzle));
+      setSudokuCages(cages);
       setSudokuNotes(createEmptyNotesGrid());
       setSudokuHistory([]);
       setSudokuSelected([0, 0]);
@@ -1018,7 +620,13 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       setSudokuShowNewMenu(false);
       setSudokuSubView("board");
       setSudokuConflicts(new Set());
-      setSudokuStatus(dailyDateKey ? `Daily Challenge (${dailyDateKey})` : "Select a cell to begin.");
+      setSudokuStatus(
+        dailyDateKey
+          ? `Daily Challenge (${dailyDateKey})`
+          : targetMode === "killer"
+          ? "Killer Sudoku — Match cage sums!"
+          : "Select a cell to begin."
+      );
       setSudokuStartToast(SUDOKU_DIFFICULTIES[difficulty].solveRate);
       setSudokuWinner(false);
       setSudokuMistakes(0);
@@ -1036,12 +644,12 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       setSudokuActiveHint(null);
       setSudokuHintStep(0);
     },
-    [sudokuDifficulty]
+    [sudokuDifficulty, sudokuMode]
   );
 
   const startDailyChallenge = (dateKey: string) => {
     const diff = getDailyDifficultyForDate(dateKey);
-    startNewSudokuGame(diff, dateKey);
+    startNewSudokuGame(diff, dateKey, "classic");
   };
 
   const restartSameSudokuBoard = useCallback(() => {
@@ -1079,7 +687,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
 
   const handleSudokuDifficultyChange = (diff: SudokuDifficulty) => {
     setSudokuDifficulty(diff);
-    startNewSudokuGame(diff, null);
+    startNewSudokuGame(diff, null, sudokuMode === "killer" ? "killer" : "classic");
   };
 
   useEffect(() => {
@@ -1145,7 +753,11 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       });
       setSudokuStartedRecorded(true);
 
+      let nextDailyStreak = sudokuDaily.currentStreak;
       if (sudokuMode === "daily" && sudokuDailyDate) {
+        if (!sudokuDaily.completedDates.includes(sudokuDailyDate)) {
+          nextDailyStreak = sudokuDaily.currentStreak + 1;
+        }
         setSudokuDaily((prev) => {
           if (prev.completedDates.includes(sudokuDailyDate)) return prev;
           const completedDates = [...prev.completedDates, sudokuDailyDate].sort();
@@ -1159,6 +771,27 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
           return next;
         });
       }
+
+      setSudokuAwards((prev) => {
+        const unlocked = new Set(prev.unlockedIds);
+        unlocked.add("first_win");
+        if (["hard", "expert", "master", "extreme"].includes(sudokuDifficulty)) {
+          unlocked.add("hard_master");
+        }
+        if (mistakesCount === 0) unlocked.add("clean_sweep");
+        if (sudokuElapsed < 180) unlocked.add("speed_solver");
+        if (nextDailyStreak >= 3) unlocked.add("daily_streak_7");
+        if (sudokuMode === "killer") unlocked.add("killer_solver");
+        const next: SudokuAwardsData = {
+          killerWins: prev.killerWins + (sudokuMode === "killer" ? 1 : 0),
+          zeroMistakeWins: prev.zeroMistakeWins + (mistakesCount === 0 ? 1 : 0),
+          fastestWinSeconds:
+            prev.fastestWinSeconds === null ? sudokuElapsed : Math.min(prev.fastestWinSeconds, sudokuElapsed),
+          unlockedIds: Array.from(unlocked),
+        };
+        saveSudokuAwards(next);
+        return next;
+      });
     },
     [
       sudokuElapsed,
@@ -1168,6 +801,8 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       sudokuStartedRecorded,
       sudokuMode,
       sudokuDailyDate,
+      sudokuDaily.completedDates,
+      sudokuDaily.currentStreak,
     ]
   );
 
@@ -1245,7 +880,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
         setSudokuLastMistakeCell([r, c]);
       }
 
-      const newConflicts = checkSudokuConflicts(newGrid);
+      const newConflicts = checkSudokuConflicts(newGrid, sudokuCages);
 
       let currentMistakes = sudokuMistakes;
       if (isWrongEntry && sudokuSettings.autoCheckMistakes) {
@@ -1326,6 +961,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       sudokuElapsed,
       sudokuLastCorrectElapsed,
       sudokuHintsLeft,
+      sudokuCages,
       markDifficultyStarted,
       triggerCompletionFlash,
       recordSudokuWin,
@@ -1348,7 +984,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
         const nextGrid = cloneSudokuBoard(sudokuBoard);
         nextGrid[mr][mc] = 0;
         setSudokuBoard(nextGrid);
-        setSudokuConflicts(checkSudokuConflicts(nextGrid));
+        setSudokuConflicts(checkSudokuConflicts(nextGrid, sudokuCages));
       }
     }
     setSudokuMistakes(2);
@@ -1396,10 +1032,10 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     setSudokuHistory((h) => h.slice(0, -1));
     setSudokuBoard(prev.board);
     setSudokuNotes(prev.notes);
-    setSudokuConflicts(checkSudokuConflicts(prev.board));
+    setSudokuConflicts(checkSudokuConflicts(prev.board, sudokuCages));
     setSudokuActiveHint(null);
     setSudokuStatus("Move undone.");
-  }, [sudokuHistory, sudokuWinner, sudokuGameOver, sudokuPaused]);
+  }, [sudokuHistory, sudokuWinner, sudokuGameOver, sudokuPaused, sudokuCages]);
 
   const handleSudokuErase = useCallback(() => {
     if (!sudokuSelected || sudokuWinner || sudokuGameOver || sudokuPaused) return;
@@ -1427,7 +1063,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       clearPeerNotes(newNotes, tr, tc, hint.value);
     }
 
-    const newConflicts = checkSudokuConflicts(newGrid);
+    const newConflicts = checkSudokuConflicts(newGrid, sudokuCages);
     const remainingHints = Math.max(0, sudokuHintsLeft - 1);
     const completedFlash = getCompletedUnitsAtCell(sudokuBoard, newGrid, sudokuSolutionState, tr, tc);
 
@@ -1490,6 +1126,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     sudokuScore,
     sudokuScoredCells,
     sudokuMistakes,
+    sudokuCages,
     triggerCompletionFlash,
     recordSudokuWin,
   ]);
@@ -1534,6 +1171,50 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       ) {
         return;
       }
+
+      if (sudokuSubView === "solver") {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+          e.preventDefault();
+          setSolverSelected((prev) => {
+            if (!prev) return [0, 0];
+            const [r, c] = prev;
+            if (e.key === "ArrowUp") return [Math.max(0, r - 1), c];
+            if (e.key === "ArrowDown") return [Math.min(8, r + 1), c];
+            if (e.key === "ArrowLeft") return [r, Math.max(0, c - 1)];
+            return [r, Math.min(8, c + 1)];
+          });
+          return;
+        }
+        if (!solverSelected) return;
+        const [sr, sc] = solverSelected;
+        if (e.key >= "1" && e.key <= "9") {
+          const val = parseInt(e.key, 10);
+          setSolverBoard((prev) => {
+            const next = cloneSudokuBoard(prev);
+            next[sr][sc] = val;
+            return next;
+          });
+          setSolverClues((prev) => {
+            const next = cloneSudokuBoard(prev);
+            next[sr][sc] = val;
+            return next;
+          });
+        } else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") {
+          setSolverBoard((prev) => {
+            const next = cloneSudokuBoard(prev);
+            next[sr][sc] = 0;
+            return next;
+          });
+          setSolverClues((prev) => {
+            const next = cloneSudokuBoard(prev);
+            next[sr][sc] = 0;
+            return next;
+          });
+        }
+        return;
+      }
+
+      if (sudokuSubView !== "board") return;
 
       if (e.key === "p" || e.key === "P") {
         if (!sudokuGameOver && !sudokuWinner) {
@@ -1587,6 +1268,8 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
     activeTab,
+    sudokuSubView,
+    solverSelected,
     sudokuSelected,
     setSudokuVal,
     sudokuGameOver,
@@ -1610,9 +1293,9 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
   }, [sudokuBoard, sudokuSolutionState]);
 
   const isKingChecked = (r: number, c: number): boolean => {
-    const piece = chessBoard[r][c];
+    const piece = chessState.board[r][c];
     if (piece && piece.type === "k") {
-      return isKingInCheck(piece.color, chessBoard);
+      return isKingInCheck(piece.color, chessState.board);
     }
     return false;
   };
@@ -1621,9 +1304,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
 
   return (
     <div
-      className={`absolute bottom-[75px] right-0 max-w-[calc(100vw-24px)] bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-3.5 flex flex-col gap-2.5 font-sans text-slate-200 select-none animate-in fade-in slide-in-from-bottom-5 duration-200 transition-[width] ${
-        activeTab === "sudoku" ? "w-[344px] sm:w-[548px]" : "w-[316px]"
-      }`}
+      className="absolute bottom-[75px] right-0 w-[344px] sm:w-[548px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-100px)] overflow-y-auto bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-3.5 flex flex-col gap-2.5 font-sans text-slate-200 select-none animate-in fade-in slide-in-from-bottom-5 duration-200"
     >
       
       {/* Header */}
@@ -1634,7 +1315,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
         </div>
         <button
           onClick={onClose}
-          className="text-slate-400 hover:text-white p-1 hover:bg-slate-800/80 rounded transition-colors"
+          className="text-slate-400 hover:text-white p-1 hover:bg-slate-800/80 rounded transition-colors cursor-pointer"
           aria-label="Close Arcade"
         >
           <X size={15} />
@@ -1644,8 +1325,8 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       {/* Game Selector Tabs */}
       <div className="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
         <button
-          onClick={() => setActiveTab("chess")}
-          className={`py-1.5 text-[10px] font-bold rounded-lg transition-all flex items-center justify-center gap-1 ${
+          onClick={() => handleArcadeTabSwitch("chess")}
+          className={`py-1.5 text-[10px] font-bold rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
             activeTab === "chess"
               ? "bg-slate-800 text-white shadow-sm"
               : "text-slate-400 hover:text-slate-200"
@@ -1653,12 +1334,12 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
         >
           <span>♔ Chess</span>
           <span className="text-[9px] px-1 py-0.2 bg-cyan-500/20 text-cyan-300 rounded font-semibold">
-            Lvl {chessDifficulty}
+            {chessMode === "local" ? "2P" : DIFFICULTY_LABELS[chessDifficulty]}
           </span>
         </button>
         <button
-          onClick={() => setActiveTab("sudoku")}
-          className={`py-1.5 text-[10px] font-bold rounded-lg transition-all flex items-center justify-center gap-1 ${
+          onClick={() => handleArcadeTabSwitch("sudoku")}
+          className={`py-1.5 text-[10px] font-bold rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
             activeTab === "sudoku"
               ? "bg-slate-800 text-white shadow-sm"
               : "text-slate-400 hover:text-slate-200"
@@ -1666,166 +1347,417 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
         >
           <span>🔢 Sudoku</span>
           <span className="text-[9px] px-1 py-0.2 bg-cyan-500/20 text-cyan-300 rounded font-semibold">
-            {SUDOKU_DIFFICULTIES[sudokuDifficulty].label}
+            {sudokuMode === "killer" ? "Killer" : SUDOKU_DIFFICULTIES[sudokuDifficulty].label}
           </span>
         </button>
       </div>
 
-      {/* CHESS VIEW */}
+      {/* CHESS VIEW (Full Two-Column Chess.com-style Suite) */}
       {activeTab === "chess" ? (
-        <div className="flex flex-col gap-2.5">
-          {/* Difficulty & Theme Controls */}
-          <div className="flex items-center justify-between px-0.5 text-[10px]">
-            <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 font-semibold uppercase tracking-wider text-[9px]">AI Lvl:</span>
-              <div className="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800">
-                {([1, 2, 3, 4, 5] as ChessDifficulty[]).map((lvl) => (
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_198px] gap-3 items-start">
+          {/* Left: Top Opponent Strip + 8x8 Board + Bottom Player Strip */}
+          <div className="flex flex-col gap-1.5">
+            {(() => {
+              const topColor: PieceColor = chessFlipped ? "w" : "b";
+              const bottomColor: PieceColor = chessFlipped ? "b" : "w";
+              const renderPlayerBar = (side: PieceColor) => {
+                const isActive = !chessState.winner && chessState.turn === side;
+                const captured =
+                  side === "w" ? chessCapturedInfo.capturedByWhite : chessCapturedInfo.capturedByBlack;
+                const adv =
+                  side === "w"
+                    ? chessCapturedInfo.whiteAdvantage
+                    : -chessCapturedInfo.whiteAdvantage;
+                const timeLeft = side === "w" ? chessWhiteTime : chessBlackTime;
+                const label =
+                  chessMode === "local"
+                    ? side === "w"
+                      ? "White"
+                      : "Black"
+                    : side === chessPlayerColor
+                    ? "You"
+                    : `CPU (${DIFFICULTY_LABELS[chessDifficulty]})`;
+
+                return (
+                  <div className="flex items-center justify-between bg-slate-950/70 px-2 py-1 rounded-lg border border-slate-800 text-[10px]">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full border ${
+                          side === "w" ? "bg-white border-slate-300" : "bg-slate-800 border-slate-500"
+                        }`}
+                      />
+                      <span className="font-bold text-slate-200 truncate">{label}</span>
+                      <div className="flex items-center -space-x-1 overflow-hidden">
+                        {captured.slice(0, 7).map((pt, idx) => (
+                          <img
+                            key={`${pt}-${idx}`}
+                            src={`/chess/${side === "w" ? "b" : "w"}${pt.toUpperCase()}.svg`}
+                            alt={pt}
+                            className="w-3.5 h-3.5 object-contain"
+                          />
+                        ))}
+                      </div>
+                      {adv > 0 && (
+                        <span className="text-[9px] font-bold text-emerald-400">+{adv}</span>
+                      )}
+                    </div>
+                    {chessTimeControl > 0 && (
+                      <span
+                        className={`px-1.5 py-0.5 rounded font-mono font-bold text-[10px] tabular-nums ${
+                          isActive
+                            ? "bg-cyan-500 text-slate-950"
+                            : "bg-slate-800 text-slate-400"
+                        }`}
+                      >
+                        {formatSudokuTime(timeLeft)}
+                      </span>
+                    )}
+                  </div>
+                );
+              };
+
+              return (
+                <>
+                  {renderPlayerBar(topColor)}
+
+                  <div className="relative border border-slate-700/80 rounded-lg overflow-hidden bg-slate-950 p-1 shadow-inner">
+                    <div className="grid grid-cols-8 gap-0 rounded overflow-hidden">
+                      {Array.from({ length: 8 }, (_, vr) =>
+                        Array.from({ length: 8 }, (_, vc) => {
+                          const rIdx = chessFlipped ? 7 - vr : vr;
+                          const cIdx = chessFlipped ? 7 - vc : vc;
+                          const piece = chessState.board[rIdx][cIdx];
+                          const isDark = (rIdx + cIdx) % 2 === 1;
+                          const isSelected =
+                            chessSelected !== null &&
+                            chessSelected[0] === rIdx &&
+                            chessSelected[1] === cIdx;
+                          const isValid = chessLegalMoves.some(
+                            (m) => m.to[0] === rIdx && m.to[1] === cIdx
+                          );
+                          const isCapture =
+                            isValid &&
+                            (chessState.board[rIdx][cIdx] !== null ||
+                              chessLegalMoves.some(
+                                (m) => m.to[0] === rIdx && m.to[1] === cIdx && m.isEnPassant
+                              ));
+                          const isChecked = isKingChecked(rIdx, cIdx);
+                          const isLastMove =
+                            chessState.lastMove &&
+                            ((chessState.lastMove.from[0] === rIdx &&
+                              chessState.lastMove.from[1] === cIdx) ||
+                              (chessState.lastMove.to[0] === rIdx &&
+                                chessState.lastMove.to[1] === cIdx));
+                          const isHintSquare =
+                            chessHintMove &&
+                            ((chessHintMove.from[0] === rIdx && chessHintMove.from[1] === cIdx) ||
+                              (chessHintMove.to[0] === rIdx && chessHintMove.to[1] === cIdx));
+
+                          return (
+                            <div
+                              key={`${rIdx}-${cIdx}`}
+                              onClick={() => handleChessSquareClick(rIdx, cIdx)}
+                              style={{
+                                backgroundColor: isDark ? currentTheme.dark : currentTheme.light,
+                              }}
+                              className={`aspect-square flex items-center justify-center relative cursor-pointer select-none transition-colors ${
+                                isSelected ? "ring-2 ring-amber-400 ring-inset" : ""
+                              } ${isLastMove && !isSelected ? currentTheme.highlight : ""} ${
+                                isHintSquare ? "ring-2 ring-emerald-400 ring-inset" : ""
+                              } ${isChecked ? currentTheme.checkColor : ""}`}
+                            >
+                              {vc === 0 && (
+                                <span
+                                  className="absolute top-0.5 left-1 text-[8px] font-bold select-none pointer-events-none opacity-65 leading-none"
+                                  style={{ color: isDark ? currentTheme.light : currentTheme.dark }}
+                                >
+                                  {8 - rIdx}
+                                </span>
+                              )}
+                              {vr === 7 && (
+                                <span
+                                  className="absolute bottom-0.5 right-1 text-[8px] font-bold select-none pointer-events-none opacity-65 leading-none"
+                                  style={{ color: isDark ? currentTheme.light : currentTheme.dark }}
+                                >
+                                  {String.fromCharCode(97 + cIdx)}
+                                </span>
+                              )}
+
+                              {piece && (
+                                <img
+                                  src={`/chess/${piece.color}${piece.type.toUpperCase()}.svg`}
+                                  alt={`${piece.color} ${piece.type}`}
+                                  className={`w-[85%] h-[85%] object-contain select-none pointer-events-none transition-transform duration-150 ${
+                                    piece.color === "w"
+                                      ? "drop-shadow-[0_2px_3px_rgba(0,0,0,0.65)]"
+                                      : "drop-shadow-[0_0_1.5px_#ffffff] drop-shadow-[0_0_3px_rgba(255,255,255,0.85)] drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]"
+                                  }`}
+                                  draggable={false}
+                                />
+                              )}
+
+                              {isValid && !isCapture && (
+                                <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/90 shadow-sm ring-1 ring-emerald-600/50" />
+                              )}
+                              {isValid && isCapture && (
+                                <div className="absolute inset-0 border-2 border-red-500/90 bg-red-500/20" />
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {/* Pawn Promotion Picker Overlay */}
+                    {chessPendingPromo && (
+                      <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center gap-2 z-10">
+                        <span className="text-xs font-bold text-white">Promote Pawn</span>
+                        <div className="flex items-center gap-2">
+                          {(["q", "r", "b", "n"] as PromotionPieceType[]).map((pt) => (
+                            <button
+                              key={pt}
+                              onClick={() =>
+                                commitChessMove({
+                                  from: chessPendingPromo.from,
+                                  to: chessPendingPromo.to,
+                                  promotion: pt,
+                                })
+                              }
+                              className="w-11 h-11 rounded-lg bg-slate-800 hover:bg-cyan-500/25 border border-slate-600 hover:border-cyan-400 flex items-center justify-center cursor-pointer transition-all"
+                              title={pt.toUpperCase()}
+                            >
+                              <img
+                                src={`/chess/${chessState.turn}${pt.toUpperCase()}.svg`}
+                                alt={pt}
+                                className="w-8 h-8 object-contain"
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Chess Game Over Overlay */}
+                    {chessState.winner && (
+                      <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-[1px] flex flex-col items-center justify-center p-4 text-center gap-2 z-10">
+                        <Trophy size={24} className="text-amber-400" />
+                        <h4 className="text-sm font-extrabold text-white">
+                          {chessState.winner === "draw"
+                            ? "Draw"
+                            : chessState.winner === "w"
+                            ? "White Wins!"
+                            : "Black Wins!"}
+                        </h4>
+                        <p className="text-[11px] text-slate-300">{chessState.winReason ?? chessState.status}</p>
+                        <button
+                          onClick={() => startNewChessGame()}
+                          className="mt-1 px-4 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-lg text-[11px] font-bold cursor-pointer"
+                        >
+                          Play Again
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {renderPlayerBar(bottomColor)}
+                </>
+              );
+            })()}
+          </div>
+
+          {/* Right: Chess Controls, Move Log & Stats */}
+          <div className="flex flex-col gap-2">
+            {/* Mode & Side */}
+            <div className="grid grid-cols-2 gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[10px]">
+              <button
+                onClick={() => startNewChessGame("cpu", chessPlayerColor, chessTimeControl)}
+                className={`py-1 rounded font-bold cursor-pointer ${
+                  chessMode === "cpu" ? "bg-cyan-500 text-slate-950" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                vs CPU
+              </button>
+              <button
+                onClick={() => startNewChessGame("local", "w", chessTimeControl)}
+                className={`py-1 rounded font-bold cursor-pointer ${
+                  chessMode === "local" ? "bg-cyan-500 text-slate-950" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                2P Local
+              </button>
+            </div>
+
+            {chessMode === "cpu" && (
+              <>
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="text-slate-400 font-semibold">Side:</span>
+                  <div className="flex items-center gap-1">
+                    {(["w", "b"] as PieceColor[]).map((side) => (
+                      <button
+                        key={side}
+                        onClick={() => startNewChessGame("cpu", side, chessTimeControl)}
+                        className={`px-2 py-0.5 rounded font-bold cursor-pointer ${
+                          chessPlayerColor === side
+                            ? "bg-slate-700 text-white"
+                            : "bg-slate-950 text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        {side === "w" ? "White" : "Black"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="text-slate-400 font-semibold">AI:</span>
+                  <div className="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+                    {([1, 2, 3, 4, 5] as ChessDifficulty[]).map((lvl) => (
+                      <button
+                        key={lvl}
+                        onClick={() => setChessDifficulty(lvl)}
+                        className={`w-5 h-5 flex items-center justify-center rounded text-[10px] font-bold cursor-pointer ${
+                          chessDifficulty === lvl
+                            ? "bg-cyan-500 text-slate-950 font-black"
+                            : "text-slate-400 hover:text-white"
+                        }`}
+                        title={DIFFICULTY_LABELS[lvl]}
+                      >
+                        {lvl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Time Control & Board Theme + Sound */}
+            <div className="flex items-center justify-between text-[10px]">
+              <div className="flex items-center gap-1">
+                {CHESS_TIME_CONTROLS.map((tc) => (
                   <button
-                    key={lvl}
-                    onClick={() => setChessDifficulty(lvl)}
-                    className={`w-5 h-5 flex items-center justify-center rounded text-[10px] font-bold transition-all ${
-                      chessDifficulty === lvl
-                        ? "bg-cyan-500 text-slate-950 font-black shadow-sm"
-                        : "text-slate-400 hover:text-white hover:bg-slate-800"
+                    key={tc.value}
+                    onClick={() => startNewChessGame(chessMode, chessPlayerColor, tc.value)}
+                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold cursor-pointer ${
+                      chessTimeControl === tc.value
+                        ? "bg-slate-700 text-cyan-300"
+                        : "bg-slate-950 text-slate-400 hover:text-white"
                     }`}
-                    title={`Difficulty Level ${lvl} (${DIFFICULTY_LABELS[lvl]})`}
                   >
-                    {lvl}
+                    {tc.label}
                   </button>
                 ))}
               </div>
-              <span className="text-[9px] font-medium text-cyan-400">
-                {DIFFICULTY_LABELS[chessDifficulty]}
-              </span>
-            </div>
-
-            {/* Board Theme Swatches */}
-            <div className="flex items-center gap-1.5" title="Board Theme">
-              <span className="text-[9px] text-slate-500">Theme:</span>
-              {(["emerald", "sapphire", "walnut"] as BoardThemeKey[]).map((t) => (
+              <div className="flex items-center gap-1">
+                {(["emerald", "sapphire", "walnut"] as BoardThemeKey[]).map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setBoardTheme(t)}
+                    title={BOARD_THEMES[t].name}
+                    className={`w-3.5 h-3.5 rounded-full border cursor-pointer ${
+                      boardTheme === t ? "ring-2 ring-cyan-400 scale-110" : "opacity-75"
+                    }`}
+                    style={{
+                      backgroundColor: BOARD_THEMES[t].dark,
+                      borderColor: BOARD_THEMES[t].light,
+                    }}
+                  />
+                ))}
                 <button
-                  key={t}
-                  onClick={() => setBoardTheme(t)}
-                  title={`Theme: ${BOARD_THEMES[t].name}`}
-                  className={`w-3.5 h-3.5 rounded-full border transition-transform ${
-                    boardTheme === t ? "ring-2 ring-cyan-400 scale-110" : "opacity-75 hover:opacity-100"
-                  }`}
-                  style={{
-                    backgroundColor: BOARD_THEMES[t].dark,
-                    borderColor: BOARD_THEMES[t].light,
-                  }}
-                />
-              ))}
+                  onClick={() => setChessSoundEnabled((s) => !s)}
+                  className="p-1 rounded bg-slate-950 text-slate-300 hover:text-white cursor-pointer"
+                  title={chessSoundEnabled ? "Mute Chess Sound" : "Enable Chess Sound"}
+                  aria-label="Toggle Chess Sound"
+                >
+                  {chessSoundEnabled ? <Volume2 size={10} /> : <VolumeX size={10} />}
+                </button>
+              </div>
             </div>
-          </div>
 
-          {/* High-Contrast Chess Board */}
-          <div className="relative border border-slate-700/80 rounded-lg overflow-hidden bg-slate-950 p-1 shadow-inner">
-            <div className="grid grid-cols-8 gap-0 rounded overflow-hidden">
-              {chessBoard.map((row, rIdx) =>
-                row.map((piece, cIdx) => {
-                  const isDark = (rIdx + cIdx) % 2 === 1;
-                  const isSelected = chessSelected && chessSelected[0] === rIdx && chessSelected[1] === cIdx;
-                  const isValid = chessValidMoves.some(([vr, vc]) => vr === rIdx && vc === cIdx);
-                  const isCapture = isValid && chessBoard[rIdx][cIdx] !== null;
-                  const isChecked = isKingChecked(rIdx, cIdx);
-                  const isLastMove =
-                    chessLastMove &&
-                    ((chessLastMove.from[0] === rIdx && chessLastMove.from[1] === cIdx) ||
-                     (chessLastMove.to[0] === rIdx && chessLastMove.to[1] === cIdx));
-
-                  return (
-                    <div
-                      key={`${rIdx}-${cIdx}`}
-                      onClick={() => handleChessSquareClick(rIdx, cIdx)}
-                      style={{
-                        backgroundColor: isDark ? currentTheme.dark : currentTheme.light,
-                      }}
-                      className={`aspect-square flex items-center justify-center relative cursor-pointer select-none transition-colors ${
-                        isSelected ? "ring-2 ring-amber-400 ring-inset" : ""
-                      } ${
-                        isLastMove && !isSelected ? currentTheme.highlight : ""
-                      } ${
-                        isChecked ? currentTheme.checkColor : ""
-                      }`}
-                    >
-                      {/* Edge coordinate indicators (a-h and 1-8) */}
-                      {cIdx === 0 && (
-                        <span
-                          className="absolute top-0.5 left-1 text-[8px] font-bold select-none pointer-events-none opacity-60 leading-none"
-                          style={{ color: isDark ? currentTheme.light : currentTheme.dark }}
-                        >
-                          {8 - rIdx}
-                        </span>
-                      )}
-                      {rIdx === 7 && (
-                        <span
-                          className="absolute bottom-0.5 right-1 text-[8px] font-bold select-none pointer-events-none opacity-60 leading-none"
-                          style={{ color: isDark ? currentTheme.light : currentTheme.dark }}
-                        >
-                          {String.fromCharCode(97 + cIdx)}
-                        </span>
-                      )}
-
-                      {/* Chess Piece Vector Image (High Contrast) */}
-                      {piece && (
-                        <img
-                          src={`/chess/${piece.color}${piece.type.toUpperCase()}.svg`}
-                          alt={`${piece.color} ${piece.type}`}
-                          className={`w-[85%] h-[85%] object-contain select-none pointer-events-none transition-transform duration-150 ${
-                            piece.color === "w"
-                              ? "drop-shadow-[0_2px_3px_rgba(0,0,0,0.65)]"
-                              : "drop-shadow-[0_0_1.5px_#ffffff] drop-shadow-[0_0_3px_rgba(255,255,255,0.85)] drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]"
-                          }`}
-                          draggable={false}
-                        />
-                      )}
-
-                      {/* Move Validation Markers */}
-                      {isValid && !isCapture && (
-                        <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/90 shadow-sm ring-1 ring-emerald-600/50" />
-                      )}
-                      {isValid && isCapture && (
-                        <div className="absolute inset-0 border-2 border-red-500/90 bg-red-500/20" />
-                      )}
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-
-          {/* Status Bar & Reset */}
-          <div className="flex flex-col gap-1.5 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-            <div className="flex items-center justify-between text-[10px]">
-              <span className={`font-semibold tracking-wide flex items-center gap-1.5 ${
-                chessWinner
-                  ? "text-amber-400 font-bold"
-                  : chessTurn === "b"
-                  ? "text-amber-300"
-                  : "text-cyan-400"
-              }`}>
-                {chessWinner ? (
-                  <Award size={12} className="shrink-0 text-amber-400" />
-                ) : chessTurn === "w" ? (
-                  <ShieldAlert size={12} className="shrink-0 animate-pulse text-cyan-400" />
-                ) : (
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0" />
-                )}
-                <span className="truncate max-w-[195px]">
-                  {chessTurn === "b" && !chessWinner
-                    ? `CPU calculating (${DIFFICULTY_LABELS[chessDifficulty]})...`
-                    : chessStatus}
-                </span>
-              </span>
+            {/* Action Buttons: Undo, Flip, Hint, Resign */}
+            <div className="grid grid-cols-4 gap-1 text-[9px] font-bold">
               <button
-                onClick={resetChess}
-                className="flex items-center gap-1 text-[9px] font-bold uppercase text-slate-400 hover:text-white hover:bg-slate-800 px-2 py-1 rounded transition-all"
+                onClick={handleChessUndo}
+                disabled={chessUndoStack.length === 0 || chessCpuThinking || Boolean(chessPendingPromo)}
+                className="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center justify-center gap-1 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                title="Takeback / Undo"
               >
-                <RotateCcw size={10} />
-                Reset
+                <Undo2 size={10} />
+                Undo
+              </button>
+              <button
+                onClick={() => setChessFlipped((f) => !f)}
+                className="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center justify-center gap-1 cursor-pointer"
+                title="Flip Board"
+              >
+                <ArrowUpDown size={10} />
+                Flip
+              </button>
+              <button
+                onClick={handleChessHint}
+                disabled={
+                  Boolean(chessState.winner) ||
+                  chessCpuThinking ||
+                  (chessMode === "cpu" && chessState.turn !== chessPlayerColor)
+                }
+                className="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-amber-300 flex items-center justify-center gap-1 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                title="Suggest Best Move"
+              >
+                <Lightbulb size={10} />
+                Hint
+              </button>
+              <button
+                onClick={handleChessResign}
+                disabled={Boolean(chessState.winner)}
+                className="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-red-400 flex items-center justify-center gap-1 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                title="Resign"
+              >
+                <Flag size={10} />
+                Resign
               </button>
             </div>
+
+            {/* Move History Table */}
+            <div className="bg-slate-950/70 border border-slate-800 rounded-lg p-2 h-32 overflow-y-auto text-[10px]">
+              {chessState.historyMoves.length === 0 ? (
+                <div className="text-slate-500 text-center py-9">No moves yet.</div>
+              ) : (
+                <div className="grid grid-cols-[24px_1fr_1fr] gap-y-0.5 font-mono">
+                  {Array.from(
+                    { length: Math.ceil(chessState.historyMoves.length / 2) },
+                    (_, i) => {
+                      const wMove = chessState.historyMoves[i * 2];
+                      const bMove = chessState.historyMoves[i * 2 + 1];
+                      return (
+                        <React.Fragment key={i}>
+                          <span className="text-slate-500">{i + 1}.</span>
+                          <span className="text-slate-200 font-semibold">{wMove?.san ?? ""}</span>
+                          <span className="text-slate-400">{bMove?.san ?? ""}</span>
+                        </React.Fragment>
+                      );
+                    }
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Status + New Game + CPU W/D/L Stats */}
+            <div className="flex items-center justify-between text-[9px] text-slate-400 px-0.5">
+              <span>
+                W: <strong className="text-emerald-400">{chessStats.wins}</strong> • D:{" "}
+                <strong className="text-slate-200">{chessStats.draws}</strong> • L:{" "}
+                <strong className="text-red-400">{chessStats.losses}</strong>
+              </span>
+              <span className="truncate max-w-[105px] text-cyan-400 font-semibold">
+                {chessCpuThinking ? "Thinking..." : chessState.status}
+              </span>
+            </div>
+            <button
+              onClick={() => startNewChessGame()}
+              className="w-full py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors"
+            >
+              <RotateCcw size={11} />
+              New Game
+            </button>
           </div>
         </div>
       ) : (
@@ -1834,21 +1766,47 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
           style={{ backgroundColor: sudokuTheme.surfaceBg, color: sudokuTheme.givenText }}
           className="rounded-xl p-3 flex flex-col gap-2.5 shadow-inner border border-slate-300/60"
         >
-          {/* Top Bar: Difficulty Strip + Score & Streak + Utility Icons */}
+          {/* Top Bar: Classic/Killer + Difficulty Strip + Score & Streak + Utility Icons */}
           <div
             style={{ borderColor: sudokuTheme.divider }}
-            className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b"
+            className="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b"
           >
-            <div className="flex items-center gap-0.5 flex-wrap">
-              <span className="text-[11px] font-medium mr-1" style={{ color: "#94a3b7" }}>
-                Difficulty:
-              </span>
+            <div className="flex items-center gap-1 flex-wrap">
+              {/* Classic / Killer Toggle (Sudoku.com header style) */}
+              <div
+                style={{ backgroundColor: sudokuTheme.controlBg }}
+                className="flex items-center p-0.5 rounded-[5px] mr-1"
+              >
+                <button
+                  onClick={() => startNewSudokuGame(sudokuDifficulty, null, "classic")}
+                  style={
+                    sudokuMode !== "killer"
+                      ? { backgroundColor: sudokuTheme.surfaceBg, color: sudokuTheme.accentText }
+                      : { color: sudokuTheme.mutedText }
+                  }
+                  className="px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors"
+                >
+                  Classic
+                </button>
+                <button
+                  onClick={() => startNewSudokuGame(sudokuDifficulty, null, "killer")}
+                  style={
+                    sudokuMode === "killer"
+                      ? { backgroundColor: sudokuTheme.surfaceBg, color: sudokuTheme.accentText }
+                      : { color: sudokuTheme.mutedText }
+                  }
+                  className="px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors"
+                >
+                  Killer
+                </button>
+              </div>
+
               {sudokuMode === "daily" ? (
                 <span
                   style={{ backgroundColor: sudokuTheme.pillActiveBg, color: sudokuTheme.accentText }}
-                  className="px-2 py-0.5 rounded-[5px] text-[11px] font-medium flex items-center gap-1"
+                  className="px-2 py-0.5 rounded-[5px] text-[10px] font-bold flex items-center gap-1"
                 >
-                  <Calendar size={11} />
+                  <Calendar size={10} />
                   Daily ({sudokuDailyDate}) • {SUDOKU_DIFFICULTIES[sudokuDifficulty].label}
                 </span>
               ) : (
@@ -1861,7 +1819,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                         ? { color: sudokuTheme.accentText, backgroundColor: sudokuTheme.pillActiveBg }
                         : { color: sudokuTheme.mutedText }
                     }
-                    className="px-1.5 py-0.5 rounded-[5px] text-[11px] font-medium transition-colors cursor-pointer"
+                    className="px-1.5 py-0.5 rounded-[5px] text-[10px] font-medium transition-colors cursor-pointer"
                   >
                     {SUDOKU_DIFFICULTIES[diff].shortLabel}
                   </button>
@@ -1869,22 +1827,22 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
               )}
             </div>
 
-            <div className="flex items-center gap-1.5 ml-auto">
-              {/* Score & Streak (matching Sudoku.com header above controls) */}
+            <div className="flex items-center gap-1 ml-auto">
+              {/* Score & Streak */}
               <div
-                className="flex items-center gap-1 text-[12px] font-bold mr-1"
+                className="flex items-center gap-1 text-[11px] font-bold mr-0.5"
                 style={{ color: sudokuTheme.scoreText }}
                 title="Current Score"
               >
-                <Trophy size={12} style={{ color: sudokuTheme.accentText }} />
+                <Trophy size={11} style={{ color: sudokuTheme.accentText }} />
                 <span className="tabular-nums">{sudokuScore}</span>
               </div>
               <div
-                className="flex items-center gap-0.5 text-[11px] font-bold mr-1"
+                className="flex items-center gap-0.5 text-[11px] font-bold mr-0.5"
                 style={{ color: sudokuTheme.givenText }}
                 title="Win Streak"
               >
-                <Flame size={12} className="text-orange-500" />
+                <Flame size={11} className="text-orange-500" />
                 <span>{sudokuStats[sudokuDifficulty].currentStreak}</span>
               </div>
 
@@ -1904,6 +1862,18 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                 )}
               </button>
               <button
+                onClick={() => setSudokuSubView((v) => (v === "awards" ? "board" : "awards"))}
+                style={{
+                  backgroundColor: sudokuSubView === "awards" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                  color: sudokuSubView === "awards" ? "#ffffff" : sudokuTheme.givenText,
+                }}
+                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                title="Awards & Trophies"
+                aria-label="Awards"
+              >
+                <Award size={11} />
+              </button>
+              <button
                 onClick={() => setSudokuSubView((v) => (v === "stats" ? "board" : "stats"))}
                 style={{
                   backgroundColor: sudokuSubView === "stats" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
@@ -1914,6 +1884,41 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                 aria-label="Statistics"
               >
                 <BarChart3 size={11} />
+              </button>
+              <button
+                onClick={() => setSudokuSubView((v) => (v === "rules" ? "board" : "rules"))}
+                style={{
+                  backgroundColor: sudokuSubView === "rules" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                  color: sudokuSubView === "rules" ? "#ffffff" : sudokuTheme.givenText,
+                }}
+                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                title="Rules & Tips"
+                aria-label="Rules"
+              >
+                <HelpCircle size={11} />
+              </button>
+              <button
+                onClick={() => setSudokuSubView((v) => (v === "solver" ? "board" : "solver"))}
+                style={{
+                  backgroundColor: sudokuSubView === "solver" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                  color: sudokuSubView === "solver" ? "#ffffff" : sudokuTheme.givenText,
+                }}
+                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                title="Sudoku Solver"
+                aria-label="Sudoku Solver"
+              >
+                <Cpu size={11} />
+              </button>
+              <button
+                onClick={() =>
+                  printSudokuSheet(sudokuPuzzleState, sudokuDifficulty, sudokuMode, sudokuCages)
+                }
+                style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
+                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                title="Print Puzzle"
+                aria-label="Print Puzzle"
+              >
+                <Printer size={11} />
               </button>
               <button
                 onClick={() => updateSudokuSetting("soundEnabled", !sudokuSettings.soundEnabled)}
@@ -2058,6 +2063,346 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                 >
                   Back to Board
                 </button>
+              </div>
+            </div>
+          ) : sudokuSubView === "awards" ? (
+            /* SUB-VIEW: MONTHLY AWARDS & ACHIEVEMENT TROPHIES */
+            <div className="flex flex-col gap-2.5 py-1">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-extrabold flex items-center gap-1.5">
+                  <Award size={14} style={{ color: sudokuTheme.accentText }} />
+                  Awards & Monthly Trophies
+                </h4>
+                <button
+                  onClick={() => setSudokuSubView("board")}
+                  style={{ backgroundColor: sudokuTheme.controlBg }}
+                  className="px-2.5 py-1 rounded-[5px] text-[10px] font-bold cursor-pointer"
+                >
+                  Back to Board
+                </button>
+              </div>
+
+              <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+                {Array.from({ length: 12 }, (_, mIdx) => {
+                  const monthStr = String(mIdx + 1).padStart(2, "0");
+                  const year = new Date().getFullYear();
+                  const prefix = `${year}-${monthStr}-`;
+                  const count = sudokuDaily.completedDates.filter((d) => d.startsWith(prefix)).length;
+                  const daysInMonth = new Date(year, mIdx + 1, 0).getDate();
+                  const tier = count >= daysInMonth ? "Gold" : count >= 10 ? "Silver" : count >= 1 ? "Bronze" : null;
+                  const label = new Date(year, mIdx, 1).toLocaleString("en-US", { month: "short" });
+                  return (
+                    <div
+                      key={mIdx}
+                      style={{
+                        backgroundColor: tier ? sudokuTheme.pillActiveBg : sudokuTheme.controlBg,
+                        opacity: tier ? 1 : 0.55,
+                      }}
+                      className="rounded-lg p-1.5 flex flex-col items-center text-center gap-0.5"
+                    >
+                      <Trophy
+                        size={14}
+                        style={{
+                          color:
+                            tier === "Gold"
+                              ? "#eab308"
+                              : tier === "Silver"
+                              ? "#64748b"
+                              : tier === "Bronze"
+                              ? "#d97706"
+                              : sudokuTheme.mutedText,
+                        }}
+                      />
+                      <span className="text-[9px] font-bold">{label}</span>
+                      <span className="text-[8px]" style={{ color: sudokuTheme.mutedText }}>
+                        {count}/{daysInMonth}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {SUDOKU_ACHIEVEMENTS.map((ach) => {
+                  const unlocked = sudokuAwards.unlockedIds.includes(ach.id);
+                  return (
+                    <div
+                      key={ach.id}
+                      style={{
+                        backgroundColor: unlocked ? sudokuTheme.pillActiveBg : sudokuTheme.controlBg,
+                        opacity: unlocked ? 1 : 0.6,
+                      }}
+                      className="rounded-lg p-2 flex items-center gap-2"
+                    >
+                      <Award
+                        size={14}
+                        style={{ color: unlocked ? sudokuTheme.accentText : sudokuTheme.mutedText }}
+                        className="shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-bold truncate">{ach.title}</div>
+                        <div className="text-[9px] truncate" style={{ color: sudokuTheme.mutedText }}>
+                          {ach.description}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : sudokuSubView === "rules" ? (
+            /* SUB-VIEW: RULES, CONTROLS & STRATEGY GUIDE */
+            <div className="flex flex-col gap-2 py-1">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-extrabold flex items-center gap-1.5">
+                  <BookOpen size={14} style={{ color: sudokuTheme.accentText }} />
+                  Rules & Solving Guide
+                </h4>
+                <button
+                  onClick={() => setSudokuSubView("board")}
+                  style={{ backgroundColor: sudokuTheme.controlBg }}
+                  className="px-2.5 py-1 rounded-[5px] text-[10px] font-bold cursor-pointer"
+                >
+                  Back to Board
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10px]">
+                <div style={{ backgroundColor: sudokuTheme.controlBg }} className="p-2.5 rounded-lg space-y-1">
+                  <div className="font-bold" style={{ color: sudokuTheme.accentText }}>
+                    Classic Sudoku Rules
+                  </div>
+                  <p style={{ color: sudokuTheme.mutedText }}>
+                    Fill every 9×9 cell with digits 1–9 so each row, column, and 3×3 block contains every digit once.
+                  </p>
+                </div>
+                <div style={{ backgroundColor: sudokuTheme.controlBg }} className="p-2.5 rounded-lg space-y-1">
+                  <div className="font-bold" style={{ color: sudokuTheme.accentText }}>
+                    Killer Sudoku Rules
+                  </div>
+                  <p style={{ color: sudokuTheme.mutedText }}>
+                    Follow all Classic rules, plus digits inside each dashed cage must be unique and add up to the corner sum.
+                  </p>
+                </div>
+                <div style={{ backgroundColor: sudokuTheme.controlBg }} className="p-2.5 rounded-lg space-y-1">
+                  <div className="font-bold" style={{ color: sudokuTheme.accentText }}>
+                    Keyboard Shortcuts
+                  </div>
+                  <p style={{ color: sudokuTheme.mutedText }}>
+                    Arrows: Move • 1–9: Fill/Note • Backspace: Erase • N: Notes • Z: Undo • H: Smart Hint • P: Pause
+                  </p>
+                </div>
+                <div style={{ backgroundColor: sudokuTheme.controlBg }} className="p-2.5 rounded-lg space-y-1">
+                  <div className="font-bold" style={{ color: sudokuTheme.accentText }}>
+                    Pro Techniques
+                  </div>
+                  <p style={{ color: sudokuTheme.mutedText }}>
+                    Use Notes (or Auto Notes) + Fast Mode to spot Last Remaining Cells and Hidden Singles quickly.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : sudokuSubView === "solver" ? (
+            /* SUB-VIEW: INTERACTIVE SUDOKU SOLVER */
+            <div className="flex flex-col gap-2 py-1">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-extrabold flex items-center gap-1.5">
+                  <Cpu size={14} style={{ color: sudokuTheme.accentText }} />
+                  Sudoku Solver
+                </h4>
+                <button
+                  onClick={() => setSudokuSubView("board")}
+                  style={{ backgroundColor: sudokuTheme.controlBg }}
+                  className="px-2.5 py-1 rounded-[5px] text-[10px] font-bold cursor-pointer"
+                >
+                  Back to Board
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_198px] gap-3 items-start">
+                <div
+                  style={{ borderColor: sudokuTheme.borderOuter, backgroundColor: sudokuTheme.surfaceBg }}
+                  className="border-2 select-none"
+                >
+                  <div className="grid grid-cols-9 gap-0">
+                    {solverBoard.map((row, rIdx) =>
+                      row.map((val, cIdx) => {
+                        const isSel = Boolean(
+                          solverSelected && solverSelected[0] === rIdx && solverSelected[1] === cIdx
+                        );
+                        const isClue = solverClues[rIdx]?.[cIdx] !== 0;
+                        const conflicts = checkSudokuConflicts(solverBoard);
+                        const isErr = conflicts.has(`${rIdx}-${cIdx}`);
+                        return (
+                          <div
+                            key={`${rIdx}-${cIdx}`}
+                            onClick={() => setSolverSelected([rIdx, cIdx])}
+                            style={{
+                              backgroundColor: isSel
+                                ? sudokuTheme.selectedBg
+                                : isErr
+                                ? sudokuTheme.errorBg
+                                : sudokuTheme.cellBg,
+                              color: isErr
+                                ? sudokuTheme.errorText
+                                : isClue
+                                ? sudokuTheme.givenText
+                                : sudokuTheme.userText,
+                              borderRightWidth: cIdx === 8 ? 0 : cIdx % 3 === 2 ? 2 : 1,
+                              borderBottomWidth: rIdx === 8 ? 0 : rIdx % 3 === 2 ? 2 : 1,
+                              borderRightColor:
+                                cIdx % 3 === 2 ? sudokuTheme.borderOuter : sudokuTheme.borderInner,
+                              borderBottomColor:
+                                rIdx % 3 === 2 ? sudokuTheme.borderOuter : sudokuTheme.borderInner,
+                            }}
+                            className="aspect-square flex items-center justify-center text-base font-medium cursor-pointer"
+                          >
+                            {val !== 0 ? val : ""}
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <div className="grid grid-cols-9 sm:grid-cols-3 gap-1 sm:gap-1.5">
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
+                      <button
+                        key={num}
+                        onClick={() => {
+                          if (!solverSelected) return;
+                          const [sr, sc] = solverSelected;
+                          setSolverBoard((prev) => {
+                            const next = cloneSudokuBoard(prev);
+                            next[sr][sc] = num;
+                            return next;
+                          });
+                          setSolverClues((prev) => {
+                            const next = cloneSudokuBoard(prev);
+                            next[sr][sc] = num;
+                            return next;
+                          });
+                        }}
+                        style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.accentText }}
+                        className="h-9 sm:h-10 rounded-[5px] text-base font-medium cursor-pointer"
+                      >
+                        {num}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1.5 text-[10px] font-bold">
+                    <button
+                      onClick={() => {
+                        const res = solveCustomSudoku(solverBoard);
+                        if (res.status === "invalid") setSolverMessage("Conflict detected on board.");
+                        else if (res.status === "unsolvable") setSolverMessage("No valid solution exists.");
+                        else if (res.status === "multiple") setSolverMessage("Valid, but has multiple solutions.");
+                        else setSolverMessage("Valid puzzle with a unique solution!");
+                      }}
+                      style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
+                      className="py-1.5 rounded-[5px] cursor-pointer"
+                    >
+                      Validate
+                    </button>
+                    <button
+                      onClick={() => {
+                        const res = solveCustomSudoku(solverBoard);
+                        if (!res.solution) {
+                          setSolverMessage(
+                            res.status === "invalid" ? "Fix conflicts first." : "Puzzle is unsolvable."
+                          );
+                          return;
+                        }
+                        const hint = findSmartSudokuHint(solverBoard, solverClues, res.solution, solverSelected);
+                        if (!hint) {
+                          setSolverMessage("Board is already solved.");
+                          return;
+                        }
+                        setSolverBoard((prev) => {
+                          const next = cloneSudokuBoard(prev);
+                          next[hint.cell[0]][hint.cell[1]] = hint.value;
+                          return next;
+                        });
+                        setSolverSelected(hint.cell);
+                        setSolverMessage(`${hint.technique}: ${hint.explanation}`);
+                      }}
+                      style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.accentText }}
+                      className="py-1.5 rounded-[5px] cursor-pointer"
+                    >
+                      Step
+                    </button>
+                    <button
+                      onClick={() => {
+                        const res = solveCustomSudoku(solverBoard);
+                        if (!res.solution) {
+                          setSolverMessage(
+                            res.status === "invalid" ? "Conflict on board." : "Unsolvable puzzle."
+                          );
+                          return;
+                        }
+                        setSolverBoard(res.solution);
+                        setSolverMessage(
+                          res.status === "unique" ? "Solved (unique solution)!" : "Solved (one of multiple)."
+                        );
+                      }}
+                      style={{ backgroundColor: sudokuTheme.ctaBg, color: "#ffffff" }}
+                      className="py-1.5 rounded-[5px] cursor-pointer"
+                    >
+                      Solve All
+                    </button>
+                    <button
+                      onClick={() => {
+                        const empty = Array.from({ length: 9 }, () => Array(9).fill(0));
+                        setSolverBoard(empty);
+                        setSolverClues(cloneSudokuBoard(empty));
+                        setSolverMessage("Cleared. Enter custom clues.");
+                      }}
+                      style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.errorText }}
+                      className="py-1.5 rounded-[5px] cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  </div>
+
+                  <button
+                    onClick={() => {
+                      const res = solveCustomSudoku(solverClues);
+                      if (!res.solution) {
+                        setSolverMessage("Enter a solvable puzzle before loading.");
+                        return;
+                      }
+                      setSudokuMode("classic");
+                      setSudokuDailyDate(null);
+                      setSudokuCages([]);
+                      setSudokuPuzzleState(cloneSudokuBoard(solverClues));
+                      setSudokuSolutionState(res.solution);
+                      setSudokuBoard(cloneSudokuBoard(solverClues));
+                      setSudokuNotes(createEmptyNotesGrid());
+                      setSudokuHistory([]);
+                      setSudokuSelected([0, 0]);
+                      setSudokuConflicts(new Set());
+                      setSudokuWinner(false);
+                      setSudokuMistakes(0);
+                      setSudokuHintsLeft(3);
+                      setSudokuScore(0);
+                      setSudokuScoredCells(new Set());
+                      setSudokuElapsed(0);
+                      setSudokuPaused(false);
+                      setSudokuGameOver(false);
+                      setSudokuSubView("board");
+                      setSudokuStatus("Custom puzzle loaded!");
+                    }}
+                    style={{ backgroundColor: sudokuTheme.accentBg, color: "#ffffff" }}
+                    className="w-full py-1.5 rounded-[5px] text-[10px] font-bold cursor-pointer"
+                  >
+                    Play This Puzzle
+                  </button>
+
+                  <p className="text-[9px] text-center leading-tight" style={{ color: sudokuTheme.mutedText }}>
+                    {solverMessage}
+                  </p>
+                </div>
               </div>
             </div>
           ) : sudokuSubView === "stats" ? (
@@ -2284,6 +2629,22 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                       );
                       const isHintRegion = sudokuActiveHint?.highlightCells.includes(cellKey) ?? false;
                       const cellNotes = sudokuNotes[rIdx]?.[cIdx] ?? [];
+                      const cage = sudokuMode === "killer" ? sudokuCageLookup[rIdx]?.[cIdx] ?? null : null;
+                      const isCageTopLeft = Boolean(
+                        cage && cage.topLeft[0] === rIdx && cage.topLeft[1] === cIdx
+                      );
+                      const cageTop = Boolean(
+                        cage && (rIdx === 0 || sudokuCageLookup[rIdx - 1]?.[cIdx]?.id !== cage.id)
+                      );
+                      const cageBottom = Boolean(
+                        cage && (rIdx === 8 || sudokuCageLookup[rIdx + 1]?.[cIdx]?.id !== cage.id)
+                      );
+                      const cageLeft = Boolean(
+                        cage && (cIdx === 0 || sudokuCageLookup[rIdx]?.[cIdx - 1]?.id !== cage.id)
+                      );
+                      const cageRight = Boolean(
+                        cage && (cIdx === 8 || sudokuCageLookup[rIdx]?.[cIdx + 1]?.id !== cage.id)
+                      );
 
                       let bg = sudokuTheme.cellBg;
                       if (isHintSource) {
@@ -2335,6 +2696,25 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                             isFlashing ? "animate-pulse" : ""
                           } ${isHintTarget ? "ring-2 ring-inset ring-[#325aaf] font-bold" : ""}`}
                         >
+                          {cage && (
+                            <div
+                              style={{
+                                borderTop: cageTop ? `1px dashed ${sudokuTheme.mutedText}` : "none",
+                                borderBottom: cageBottom ? `1px dashed ${sudokuTheme.mutedText}` : "none",
+                                borderLeft: cageLeft ? `1px dashed ${sudokuTheme.mutedText}` : "none",
+                                borderRight: cageRight ? `1px dashed ${sudokuTheme.mutedText}` : "none",
+                              }}
+                              className="absolute inset-[2px] pointer-events-none opacity-75"
+                            />
+                          )}
+                          {isCageTopLeft && cage && (
+                            <span
+                              style={{ color: sudokuTheme.givenText }}
+                              className="absolute top-[2px] left-[3px] text-[7px] font-bold leading-none pointer-events-none"
+                            >
+                              {cage.sum}
+                            </span>
+                          )}
                           {displayVal !== 0 ? (
                             <span className={isHintTarget ? "font-bold" : "font-normal"}>{displayVal}</span>
                           ) : cellNotes.length > 0 ? (
@@ -2790,6 +3170,30 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                         <div className="text-[9px]" style={{ color: sudokuTheme.mutedText }}>
                           Current game progress will be lost
                         </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1 pb-1">
+                        <button
+                          onClick={() => startNewSudokuGame(sudokuDifficulty, null, "classic")}
+                          style={
+                            sudokuMode !== "killer"
+                              ? { backgroundColor: sudokuTheme.accentBg, color: "#ffffff" }
+                              : { backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }
+                          }
+                          className="py-1 rounded-[5px] text-[10px] font-bold cursor-pointer"
+                        >
+                          Classic
+                        </button>
+                        <button
+                          onClick={() => startNewSudokuGame(sudokuDifficulty, null, "killer")}
+                          style={
+                            sudokuMode === "killer"
+                              ? { backgroundColor: sudokuTheme.accentBg, color: "#ffffff" }
+                              : { backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }
+                          }
+                          className="py-1 rounded-[5px] text-[10px] font-bold cursor-pointer"
+                        >
+                          Killer
+                        </button>
                       </div>
                       {SUDOKU_DIFFICULTY_ORDER.map((diff) => (
                         <button

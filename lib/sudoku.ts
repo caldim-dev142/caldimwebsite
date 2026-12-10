@@ -8,7 +8,14 @@ export type SudokuDifficulty =
 
 export type SudokuThemeKey = "light" | "sepia" | "dark";
 
-export type SudokuGameMode = "classic" | "daily";
+export type SudokuGameMode = "classic" | "killer" | "daily";
+
+export interface KillerCage {
+  id: number;
+  sum: number;
+  cells: [number, number][];
+  topLeft: [number, number];
+}
 
 export interface SudokuDifficultyConfig {
   label: string;
@@ -202,6 +209,28 @@ export interface SudokuDailyData {
   bestStreak: number;
 }
 
+export interface SudokuAwardsData {
+  killerWins: number;
+  zeroMistakeWins: number;
+  fastestWinSeconds: number | null;
+  unlockedIds: string[];
+}
+
+export interface SudokuAchievementDef {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export const SUDOKU_ACHIEVEMENTS: SudokuAchievementDef[] = [
+  { id: "first_win", title: "First Victory", description: "Complete your first Sudoku puzzle." },
+  { id: "hard_master", title: "Hard Challenger", description: "Solve a Hard or higher puzzle." },
+  { id: "clean_sweep", title: "Flawless Logic", description: "Finish a puzzle with 0 mistakes." },
+  { id: "speed_solver", title: "Speed Solver", description: "Solve any puzzle in under 3 minutes." },
+  { id: "daily_streak_7", title: "Weekly Streak", description: "Reach a 3-day Daily Challenge streak." },
+  { id: "killer_solver", title: "Killer Instinct", description: "Solve a Killer Sudoku cage puzzle." },
+];
+
 export interface SudokuSavedGame {
   mode: SudokuGameMode;
   dailyDate: string | null;
@@ -209,6 +238,7 @@ export interface SudokuSavedGame {
   puzzle: number[][];
   solution: number[][];
   board: number[][];
+  cages?: KillerCage[];
   notes: number[][][];
   mistakes: number;
   hintsLeft: number;
@@ -234,7 +264,9 @@ const STORAGE_KEYS = {
   SETTINGS: "caldim_sudoku_settings_v2",
   STATS: "caldim_sudoku_stats_v2",
   DAILY: "caldim_sudoku_daily_v2",
+  AWARDS: "caldim_sudoku_awards_v2",
   ACTIVE: "caldim_sudoku_active_v2",
+  ARCADE_TAB: "caldim_arcade_tab_v1",
 };
 
 function createEmptyStat(): DifficultyStat {
@@ -346,6 +378,70 @@ function fillSudokuGrid(grid: number[][], rng: () => number): boolean {
 }
 
 /**
+ * Solves a custom 9x9 Sudoku puzzle using MRV backtracking and reports uniqueness.
+ */
+export function solveCustomSudoku(puzzle: number[][]): {
+  status: "unique" | "multiple" | "unsolvable" | "invalid";
+  solution: number[][] | null;
+} {
+  if (checkSudokuConflicts(puzzle).size > 0) {
+    return { status: "invalid", solution: null };
+  }
+
+  const grid = cloneSudokuBoard(puzzle);
+  let firstSolution: number[][] | null = null;
+  let solutions = 0;
+  let steps = 0;
+  const maxSteps = 50000;
+
+  const solve = (): boolean => {
+    if (++steps > maxSteps) return true;
+
+    let bestR = -1;
+    let bestC = -1;
+    let bestCandidates: number[] = [];
+
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (grid[r][c] !== 0) continue;
+        const candidates: number[] = [];
+        for (let val = 1; val <= 9; val++) {
+          if (isValidSudokuPlace(grid, r, c, val)) candidates.push(val);
+        }
+        if (candidates.length === 0) return false;
+        if (bestR === -1 || candidates.length < bestCandidates.length) {
+          bestR = r;
+          bestC = c;
+          bestCandidates = candidates;
+          if (bestCandidates.length === 1) break;
+        }
+      }
+      if (bestR !== -1 && bestCandidates.length === 1) break;
+    }
+
+    if (bestR === -1) {
+      solutions++;
+      if (!firstSolution) {
+        firstSolution = cloneSudokuBoard(grid);
+      }
+      return solutions >= 2;
+    }
+
+    for (const val of bestCandidates) {
+      grid[bestR][bestC] = val;
+      if (solve()) return true;
+      grid[bestR][bestC] = 0;
+    }
+    return false;
+  };
+
+  solve();
+  if (solutions === 0) return { status: "unsolvable", solution: null };
+  if (solutions === 1 && steps <= maxSteps) return { status: "unique", solution: firstSolution };
+  return { status: "multiple", solution: firstSolution };
+}
+
+/**
  * Checks whether a 9x9 Sudoku puzzle has exactly one valid solution using MRV backtracking.
  */
 export function hasUniqueSudokuSolution(puzzle: number[][]): boolean {
@@ -438,7 +534,143 @@ export function getDailyDifficultyForDate(dateKey: string): SudokuDifficulty {
   return cycle[dayNum % cycle.length];
 }
 
-export function checkSudokuConflicts(grid: number[][]): Set<string> {
+/**
+ * Generates a Killer Sudoku puzzle by partitioning a valid 9x9 solution into contiguous cages
+ * with unique digits per cage and target cage sums.
+ */
+export function generateKillerSudoku(
+  difficulty: SudokuDifficulty = "hard"
+): { puzzle: number[][]; solution: number[][]; cages: KillerCage[] } {
+  const solution = Array.from({ length: 9 }, () => Array(9).fill(0));
+  fillSudokuGrid(solution, Math.random);
+
+  const cageIdGrid = Array.from({ length: 9 }, () => Array(9).fill(-1));
+  const rawCages: { cells: [number, number][]; digits: Set<number> }[] = [];
+
+  const maxSizeByDiff: Record<SudokuDifficulty, number> = {
+    easy: 3,
+    medium: 3,
+    hard: 4,
+    expert: 4,
+    master: 5,
+    extreme: 5,
+  };
+  const maxCageSize = maxSizeByDiff[difficulty];
+  const dirs: [number, number][] = [
+    [0, 1],
+    [1, 0],
+    [0, -1],
+    [-1, 0],
+  ];
+
+  const allCells = shuffleWithRng(
+    Array.from({ length: 81 }, (_, idx) => [Math.floor(idx / 9), idx % 9] as [number, number]),
+    Math.random
+  );
+
+  for (const [sr, sc] of allCells) {
+    if (cageIdGrid[sr][sc] !== -1) continue;
+    const cageIdx = rawCages.length;
+    const cells: [number, number][] = [[sr, sc]];
+    const digits = new Set<number>([solution[sr][sc]]);
+    cageIdGrid[sr][sc] = cageIdx;
+
+    const targetLen = 2 + Math.floor(Math.random() * Math.max(1, maxCageSize - 1));
+    while (cells.length < targetLen) {
+      const frontier: [number, number][] = [];
+      for (const [cr, cc] of cells) {
+        for (const [dr, dc] of dirs) {
+          const nr = cr + dr;
+          const nc = cc + dc;
+          if (
+            nr >= 0 &&
+            nr < 9 &&
+            nc >= 0 &&
+            nc < 9 &&
+            cageIdGrid[nr][nc] === -1 &&
+            !digits.has(solution[nr][nc])
+          ) {
+            frontier.push([nr, nc]);
+          }
+        }
+      }
+      if (frontier.length === 0) break;
+      const [nr, nc] = frontier[Math.floor(Math.random() * frontier.length)];
+      cageIdGrid[nr][nc] = cageIdx;
+      cells.push([nr, nc]);
+      digits.add(solution[nr][nc]);
+    }
+
+    rawCages.push({ cells, digits });
+  }
+
+  // Merge any 1-cell orphan cages into an adjacent cage with no digit collision
+  for (let idx = 0; idx < rawCages.length; idx++) {
+    const cage = rawCages[idx];
+    if (cage.cells.length !== 1) continue;
+    const [r, c] = cage.cells[0];
+    const digit = solution[r][c];
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr;
+      const nc = c + dc;
+      if (nr < 0 || nr >= 9 || nc < 0 || nc >= 9) continue;
+      const neighborId = cageIdGrid[nr][nc];
+      if (neighborId !== idx && neighborId !== -1) {
+        const neighbor = rawCages[neighborId];
+        if (neighbor.cells.length < 5 && !neighbor.digits.has(digit)) {
+          neighbor.cells.push([r, c]);
+          neighbor.digits.add(digit);
+          cageIdGrid[r][c] = neighborId;
+          cage.cells = [];
+          break;
+        }
+      }
+    }
+  }
+
+  const cages: KillerCage[] = [];
+  for (const raw of rawCages) {
+    if (raw.cells.length === 0) continue;
+    const sorted = [...raw.cells].sort((a, b) => (a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]));
+    const sum = sorted.reduce((acc, [r, c]) => acc + solution[r][c], 0);
+    cages.push({
+      id: cages.length,
+      sum,
+      cells: sorted,
+      topLeft: sorted[0],
+    });
+  }
+
+  const givensCountByDiff: Record<SudokuDifficulty, number> = {
+    easy: 14,
+    medium: 6,
+    hard: 0,
+    expert: 0,
+    master: 0,
+    extreme: 0,
+  };
+  const puzzle = Array.from({ length: 9 }, () => Array(9).fill(0));
+  const givenCount = givensCountByDiff[difficulty];
+  if (givenCount > 0) {
+    for (const [r, c] of allCells.slice(0, givenCount)) {
+      puzzle[r][c] = solution[r][c];
+    }
+  }
+
+  return { puzzle, solution, cages };
+}
+
+export function buildKillerCageLookup(cages: KillerCage[]): (KillerCage | null)[][] {
+  const lookup: (KillerCage | null)[][] = Array.from({ length: 9 }, () => Array(9).fill(null));
+  for (const cage of cages) {
+    for (const [r, c] of cage.cells) {
+      lookup[r][c] = cage;
+    }
+  }
+  return lookup;
+}
+
+export function checkSudokuConflicts(grid: number[][], cages?: KillerCage[]): Set<string> {
   const conflictCells = new Set<string>();
 
   for (let r = 0; r < 9; r++) {
@@ -494,6 +726,34 @@ export function checkSudokuConflicts(grid: number[][]): Set<string> {
       }
     }
   }
+
+  if (cages && cages.length > 0) {
+    for (const cage of cages) {
+      const seen = new Map<number, [number, number][]>();
+      let sum = 0;
+      let filledCount = 0;
+      for (const [r, c] of cage.cells) {
+        const val = grid[r]?.[c] ?? 0;
+        if (val !== 0) {
+          filledCount++;
+          sum += val;
+          if (!seen.has(val)) seen.set(val, []);
+          seen.get(val)!.push([r, c]);
+        }
+      }
+      for (const coords of Array.from(seen.values())) {
+        if (coords.length > 1) {
+          coords.forEach(([ar, ac]) => conflictCells.add(`${ar}-${ac}`));
+        }
+      }
+      if (sum > cage.sum || (filledCount === cage.cells.length && sum !== cage.sum)) {
+        cage.cells.forEach(([ar, ac]) => {
+          if ((grid[ar]?.[ac] ?? 0) !== 0) conflictCells.add(`${ar}-${ac}`);
+        });
+      }
+    }
+  }
+
   return conflictCells;
 }
 
@@ -900,6 +1160,20 @@ export function saveSudokuDaily(daily: SudokuDailyData): void {
   safeWriteJson(STORAGE_KEYS.DAILY, daily);
 }
 
+export function loadSudokuAwards(): SudokuAwardsData {
+  return {
+    killerWins: 0,
+    zeroMistakeWins: 0,
+    fastestWinSeconds: null,
+    unlockedIds: [],
+    ...safeReadJson<Partial<SudokuAwardsData>>(STORAGE_KEYS.AWARDS, {}),
+  };
+}
+
+export function saveSudokuAwards(awards: SudokuAwardsData): void {
+  safeWriteJson(STORAGE_KEYS.AWARDS, awards);
+}
+
 export function loadSavedSudokuGame(): SudokuSavedGame | null {
   const saved = safeReadJson<SudokuSavedGame | null>(STORAGE_KEYS.ACTIVE, null);
   if (
@@ -918,4 +1192,81 @@ export function loadSavedSudokuGame(): SudokuSavedGame | null {
 
 export function saveActiveSudokuGame(game: SudokuSavedGame): void {
   safeWriteJson(STORAGE_KEYS.ACTIVE, game);
+}
+
+export function loadActiveArcadeTab(): "chess" | "sudoku" {
+  const tab = safeReadJson<string>(STORAGE_KEYS.ARCADE_TAB, "chess");
+  return tab === "sudoku" ? "sudoku" : "chess";
+}
+
+export function saveActiveArcadeTab(tab: "chess" | "sudoku"): void {
+  safeWriteJson(STORAGE_KEYS.ARCADE_TAB, tab);
+}
+
+/**
+ * Opens a clean print-ready Sudoku sheet in a popup window for printing or saving as PDF.
+ */
+export function printSudokuSheet(
+  board: number[][],
+  difficulty: SudokuDifficulty,
+  mode: SudokuGameMode,
+  cages?: KillerCage[]
+): void {
+  if (typeof window === "undefined") return;
+  const win = window.open("", "_blank", "width=720,height=840");
+  if (!win) return;
+
+  const cageLookup = cages && cages.length > 0 ? buildKillerCageLookup(cages) : null;
+  const titleLabel =
+    mode === "killer"
+      ? `Killer Sudoku — ${SUDOKU_DIFFICULTIES[difficulty].label}`
+      : mode === "daily"
+      ? `Daily Sudoku — ${SUDOKU_DIFFICULTIES[difficulty].label}`
+      : `Sudoku — ${SUDOKU_DIFFICULTIES[difficulty].label}`;
+
+  let rowsHtml = "";
+  for (let r = 0; r < 9; r++) {
+    let cellsHtml = "";
+    for (let c = 0; c < 9; c++) {
+      const val = board[r]?.[c] ?? 0;
+      const cage = cageLookup?.[r]?.[c] ?? null;
+      const isTopLeft = cage && cage.topLeft[0] === r && cage.topLeft[1] === c;
+      const borderR = c === 8 ? "2px solid #344861" : c % 3 === 2 ? "2px solid #344861" : "1px solid #bec6d4";
+      const borderB = r === 8 ? "2px solid #344861" : r % 3 === 2 ? "2px solid #344861" : "1px solid #bec6d4";
+      const cageTop = cage && (r === 0 || cageLookup?.[r - 1]?.[c]?.id !== cage.id);
+      const cageBottom = cage && (r === 8 || cageLookup?.[r + 1]?.[c]?.id !== cage.id);
+      const cageLeft = cage && (c === 0 || cageLookup?.[r]?.[c - 1]?.id !== cage.id);
+      const cageRight = cage && (c === 8 || cageLookup?.[r]?.[c + 1]?.id !== cage.id);
+
+      const cageOverlay = cage
+        ? `<div style="position:absolute;inset:2px;pointer-events:none;border-top:${cageTop ? "1px dashed #6e7c8c" : "none"};border-bottom:${cageBottom ? "1px dashed #6e7c8c" : "none"};border-left:${cageLeft ? "1px dashed #6e7c8c" : "none"};border-right:${cageRight ? "1px dashed #6e7c8c" : "none"};"></div>`
+        : "";
+      const sumBadge = isTopLeft
+        ? `<span style="position:absolute;top:2px;left:4px;font-size:9px;font-weight:700;color:#344861;line-height:1;">${cage.sum}</span>`
+        : "";
+
+      cellsHtml += `<td style="position:relative;width:54px;height:54px;text-align:center;vertical-align:middle;font-size:22px;font-weight:600;color:#344861;border-right:${borderR};border-bottom:${borderB};padding:0;">${cageOverlay}${sumBadge}${val !== 0 ? val : ""}</td>`;
+    }
+    rowsHtml += `<tr>${cellsHtml}</tr>`;
+  }
+
+  win.document.write(`<!doctype html>
+<html>
+<head>
+  <title>${titleLabel}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; color: #344861; display: flex; flex-direction: column; align-items: center; padding: 32px; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    p { font-size: 12px; color: #6e7c8c; margin: 0 0 20px; }
+    table { border-collapse: collapse; border-top: 2px solid #344861; border-left: 2px solid #344861; }
+  </style>
+</head>
+<body>
+  <h1>CALDIM Sudoku — ${titleLabel}</h1>
+  <p>Generated ${getTodayDateKey()} • Fill 1–9 in every row, column, and 3×3 box${mode === "killer" ? " matching cage sums" : ""}.</p>
+  <table>${rowsHtml}</table>
+  <script>window.onload = function() { window.print(); };</script>
+</body>
+</html>`);
+  win.document.close();
 }
