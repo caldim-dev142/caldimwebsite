@@ -1566,12 +1566,12 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
           </div>
 
           {/* Right: Chess Controls, Move Log & Stats */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             {/* Mode & Side */}
-            <div className="grid grid-cols-2 gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[10px]">
+            <div className="grid grid-cols-2 gap-1 bg-slate-950 p-0.5 rounded-md border border-slate-800 text-[9px]">
               <button
                 onClick={() => startNewChessGame("cpu", chessPlayerColor, chessTimeControl)}
-                className={`py-1 rounded font-bold cursor-pointer ${
+                className={`py-0.5 rounded font-bold cursor-pointer ${
                   chessMode === "cpu" ? "bg-cyan-500 text-slate-950" : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -1579,7 +1579,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
               </button>
               <button
                 onClick={() => startNewChessGame("local", "w", chessTimeControl)}
-                className={`py-1 rounded font-bold cursor-pointer ${
+                className={`py-0.5 rounded font-bold cursor-pointer ${
                   chessMode === "local" ? "bg-cyan-500 text-slate-950" : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -1589,14 +1589,14 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
 
             {chessMode === "cpu" && (
               <>
-                <div className="flex items-center justify-between text-[10px]">
+                <div className="flex items-center justify-between text-[9px]">
                   <span className="text-slate-400 font-semibold">Side:</span>
                   <div className="flex items-center gap-1">
                     {(["w", "b"] as PieceColor[]).map((side) => (
                       <button
                         key={side}
                         onClick={() => startNewChessGame("cpu", side, chessTimeControl)}
-                        className={`px-2 py-0.5 rounded font-bold cursor-pointer ${
+                        className={`px-1.5 py-0.5 rounded font-bold cursor-pointer ${
                           chessPlayerColor === side
                             ? "bg-slate-700 text-white"
                             : "bg-slate-950 text-slate-400 hover:text-white"
@@ -1608,14 +1608,14 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-[10px]">
+                <div className="flex items-center justify-between text-[9px]">
                   <span className="text-slate-400 font-semibold">AI:</span>
-                  <div className="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+                  <div className="flex items-center bg-slate-950 p-0.5 rounded-md border border-slate-800">
                     {([1, 2, 3, 4, 5] as ChessDifficulty[]).map((lvl) => (
                       <button
                         key={lvl}
                         onClick={() => setChessDifficulty(lvl)}
-                        className={`w-5 h-5 flex items-center justify-center rounded text-[10px] font-bold cursor-pointer ${
+                        className={`w-[18px] h-[18px] flex items-center justify-center rounded text-[9px] font-bold cursor-pointer ${
                           chessDifficulty === lvl
                             ? "bg-cyan-500 text-slate-950 font-black"
                             : "text-slate-400 hover:text-white"
@@ -1630,24 +1630,27 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
               </>
             )}
 
-            {/* Time Control & Board Theme + Sound */}
-            <div className="flex items-center justify-between text-[10px]">
-              <div className="flex items-center gap-1">
-                {CHESS_TIME_CONTROLS.map((tc) => (
-                  <button
-                    key={tc.value}
-                    onClick={() => startNewChessGame(chessMode, chessPlayerColor, tc.value)}
-                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold cursor-pointer ${
-                      chessTimeControl === tc.value
-                        ? "bg-slate-700 text-cyan-300"
-                        : "bg-slate-950 text-slate-400 hover:text-white"
-                    }`}
-                  >
-                    {tc.label}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-1">
+            {/* Time Control Row */}
+            <div className="grid grid-cols-4 gap-0.5">
+              {CHESS_TIME_CONTROLS.map((tc) => (
+                <button
+                  key={tc.value}
+                  onClick={() => startNewChessGame(chessMode, chessPlayerColor, tc.value)}
+                  className={`py-0.5 rounded text-[8.5px] font-bold cursor-pointer text-center ${
+                    chessTimeControl === tc.value
+                      ? "bg-slate-700 text-cyan-300"
+                      : "bg-slate-950 text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {tc.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Board Theme + Sound Row */}
+            <div className="flex items-center justify-between text-[9px]">
+              <span className="text-slate-400 font-semibold">Board:</span>
+              <div className="flex items-center gap-1.5">
                 {(["emerald", "sapphire", "walnut"] as BoardThemeKey[]).map((t) => (
                   <button
                     key={t}
@@ -1673,24 +1676,24 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
               </div>
             </div>
 
-            {/* Action Buttons: Undo, Flip, Hint, Resign */}
-            <div className="grid grid-cols-4 gap-1 text-[9px] font-bold">
+            {/* Action Buttons: Undo, Flip, Hint, Resign (compact icon-above-label) */}
+            <div className="grid grid-cols-4 gap-1 text-[8px] font-bold">
               <button
                 onClick={handleChessUndo}
                 disabled={chessUndoStack.length === 0 || chessCpuThinking || Boolean(chessPendingPromo)}
-                className="py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center justify-center gap-0.5 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                className="py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 flex flex-col items-center justify-center gap-0.5 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
                 title="Takeback / Undo"
               >
-                <Undo2 size={9} />
-                Undo
+                <Undo2 size={10} />
+                <span>Undo</span>
               </button>
               <button
                 onClick={() => setChessFlipped((f) => !f)}
-                className="py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center justify-center gap-0.5 cursor-pointer"
+                className="py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 flex flex-col items-center justify-center gap-0.5 cursor-pointer"
                 title="Flip Board"
               >
-                <ArrowUpDown size={9} />
-                Flip
+                <ArrowUpDown size={10} />
+                <span>Flip</span>
               </button>
               <button
                 onClick={handleChessHint}
@@ -1699,29 +1702,29 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   chessCpuThinking ||
                   (chessMode === "cpu" && chessState.turn !== chessPlayerColor)
                 }
-                className="py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-amber-300 flex items-center justify-center gap-0.5 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                className="py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-amber-300 flex flex-col items-center justify-center gap-0.5 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
                 title="Suggest Best Move"
               >
-                <Lightbulb size={9} />
-                Hint
+                <Lightbulb size={10} />
+                <span>Hint</span>
               </button>
               <button
                 onClick={handleChessResign}
                 disabled={Boolean(chessState.winner)}
-                className="py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-red-400 flex items-center justify-center gap-0.5 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                className="py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-red-400 flex flex-col items-center justify-center gap-0.5 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
                 title="Resign"
               >
-                <Flag size={9} />
-                Resign
+                <Flag size={10} />
+                <span>Resign</span>
               </button>
             </div>
 
             {/* Move History Table */}
-            <div className="bg-slate-950/70 border border-slate-800 rounded-md p-1.5 h-24 overflow-y-auto text-[9px]">
+            <div className="bg-slate-950/70 border border-slate-800 rounded-md p-1.5 h-[76px] overflow-y-auto text-[9px]">
               {chessState.historyMoves.length === 0 ? (
-                <div className="text-slate-500 text-center py-6">No moves yet.</div>
+                <div className="text-slate-500 text-center py-4">No moves yet.</div>
               ) : (
-                <div className="grid grid-cols-[24px_1fr_1fr] gap-y-0.5 font-mono">
+                <div className="grid grid-cols-[20px_1fr_1fr] gap-y-0.5 font-mono">
                   {Array.from(
                     { length: Math.ceil(chessState.historyMoves.length / 2) },
                     (_, i) => {
@@ -1741,13 +1744,13 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
             </div>
 
             {/* Status + New Game + CPU W/D/L Stats */}
-            <div className="flex items-center justify-between text-[9px] text-slate-400 px-0.5">
-              <span>
-                W: <strong className="text-emerald-400">{chessStats.wins}</strong> • D:{" "}
-                <strong className="text-slate-200">{chessStats.draws}</strong> • L:{" "}
+            <div className="flex items-center justify-between gap-1 text-[8.5px] text-slate-400 px-0.5">
+              <span className="shrink-0">
+                W:<strong className="text-emerald-400">{chessStats.wins}</strong> D:
+                <strong className="text-slate-200">{chessStats.draws}</strong> L:
                 <strong className="text-red-400">{chessStats.losses}</strong>
               </span>
-              <span className="truncate max-w-[105px] text-cyan-400 font-semibold">
+              <span className="truncate text-right text-cyan-400 font-semibold">
                 {chessCpuThinking ? "Thinking..." : chessState.status}
               </span>
             </div>
@@ -1766,181 +1769,194 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
           style={{ backgroundColor: sudokuTheme.surfaceBg, color: sudokuTheme.givenText }}
           className="rounded-lg p-2 flex flex-col gap-1.5 shadow-inner border border-slate-300/60"
         >
-          {/* Top Bar: Classic/Killer + Difficulty Strip + Score & Streak + Utility Icons */}
+          {/* Clean 2-Tier Top Bar: Row 1 (Mode + Score/Streak), Row 2 (Difficulty Pills + Utility Icons) */}
           <div
             style={{ borderColor: sudokuTheme.divider }}
-            className="flex flex-wrap items-center justify-between gap-1 pb-1 border-b"
+            className="flex flex-col gap-1 pb-1 border-b"
           >
-            <div className="flex items-center gap-0.5 flex-wrap">
-              {/* Classic / Killer Toggle (Sudoku.com header style) */}
-              <div
-                style={{ backgroundColor: sudokuTheme.controlBg }}
-                className="flex items-center p-0.5 rounded-[4px] mr-0.5"
-              >
-                <button
-                  onClick={() => startNewSudokuGame(sudokuDifficulty, null, "classic")}
-                  style={
-                    sudokuMode !== "killer"
-                      ? { backgroundColor: sudokuTheme.surfaceBg, color: sudokuTheme.accentText }
-                      : { color: sudokuTheme.mutedText }
-                  }
-                  className="px-1 py-0.5 rounded text-[9px] font-bold cursor-pointer transition-colors"
+            {/* Row 1: Classic/Killer + Score & Streak */}
+            <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center gap-1">
+                <div
+                  style={{ backgroundColor: sudokuTheme.controlBg }}
+                  className="flex items-center p-0.5 rounded-[4px]"
                 >
-                  Classic
-                </button>
-                <button
-                  onClick={() => startNewSudokuGame(sudokuDifficulty, null, "killer")}
-                  style={
-                    sudokuMode === "killer"
-                      ? { backgroundColor: sudokuTheme.surfaceBg, color: sudokuTheme.accentText }
-                      : { color: sudokuTheme.mutedText }
-                  }
-                  className="px-1 py-0.5 rounded text-[9px] font-bold cursor-pointer transition-colors"
-                >
-                  Killer
-                </button>
-              </div>
-
-              {sudokuMode === "daily" ? (
-                <span
-                  style={{ backgroundColor: sudokuTheme.pillActiveBg, color: sudokuTheme.accentText }}
-                  className="px-1.5 py-0.5 rounded-[4px] text-[9px] font-bold flex items-center gap-1"
-                >
-                  <Calendar size={9} />
-                  Daily ({sudokuDailyDate}) • {SUDOKU_DIFFICULTIES[sudokuDifficulty].label}
-                </span>
-              ) : (
-                SUDOKU_DIFFICULTY_ORDER.map((diff) => (
                   <button
-                    key={diff}
-                    onClick={() => handleSudokuDifficultyChange(diff)}
+                    onClick={() => startNewSudokuGame(sudokuDifficulty, null, "classic")}
                     style={
-                      sudokuDifficulty === diff
-                        ? { color: sudokuTheme.accentText, backgroundColor: sudokuTheme.pillActiveBg }
+                      sudokuMode !== "killer"
+                        ? { backgroundColor: sudokuTheme.surfaceBg, color: sudokuTheme.accentText }
                         : { color: sudokuTheme.mutedText }
                     }
-                    className="px-1 py-0.5 rounded-[4px] text-[9px] font-medium transition-colors cursor-pointer"
+                    className="px-1.5 py-0.5 rounded text-[9px] font-bold cursor-pointer transition-colors"
                   >
-                    {SUDOKU_DIFFICULTIES[diff].shortLabel}
+                    Classic
                   </button>
-                ))
-              )}
+                  <button
+                    onClick={() => startNewSudokuGame(sudokuDifficulty, null, "killer")}
+                    style={
+                      sudokuMode === "killer"
+                        ? { backgroundColor: sudokuTheme.surfaceBg, color: sudokuTheme.accentText }
+                        : { color: sudokuTheme.mutedText }
+                    }
+                    className="px-1.5 py-0.5 rounded text-[9px] font-bold cursor-pointer transition-colors"
+                  >
+                    Killer
+                  </button>
+                </div>
+                {sudokuMode === "daily" && (
+                  <span
+                    style={{ backgroundColor: sudokuTheme.pillActiveBg, color: sudokuTheme.accentText }}
+                    className="px-1.5 py-0.5 rounded-[4px] text-[9px] font-bold flex items-center gap-1"
+                  >
+                    <Calendar size={9} />
+                    Daily ({sudokuDailyDate}) • {SUDOKU_DIFFICULTIES[sudokuDifficulty].label}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <div
+                  className="flex items-center gap-0.5 text-[10px] font-bold"
+                  style={{ color: sudokuTheme.scoreText }}
+                  title="Current Score"
+                >
+                  <Trophy size={10} style={{ color: sudokuTheme.accentText }} />
+                  <span className="tabular-nums">{sudokuScore}</span>
+                </div>
+                <div
+                  className="flex items-center gap-0.5 text-[10px] font-bold"
+                  style={{ color: sudokuTheme.givenText }}
+                  title="Win Streak"
+                >
+                  <Flame size={10} className="text-orange-500" />
+                  <span>{sudokuStats[sudokuDifficulty].currentStreak}</span>
+                </div>
+              </div>
             </div>
 
-            <div className="flex items-center gap-0.5 ml-auto">
-              {/* Score & Streak */}
-              <div
-                className="flex items-center gap-0.5 text-[10px] font-bold mr-0.5"
-                style={{ color: sudokuTheme.scoreText }}
-                title="Current Score"
-              >
-                <Trophy size={10} style={{ color: sudokuTheme.accentText }} />
-                <span className="tabular-nums">{sudokuScore}</span>
-              </div>
-              <div
-                className="flex items-center gap-0.5 text-[10px] font-bold mr-0.5"
-                style={{ color: sudokuTheme.givenText }}
-                title="Win Streak"
-              >
-                <Flame size={10} className="text-orange-500" />
-                <span>{sudokuStats[sudokuDifficulty].currentStreak}</span>
+            {/* Row 2: 6 Difficulty Pills + 8 Utility Icons */}
+            <div className="flex flex-wrap items-center justify-between gap-1">
+              <div className="flex items-center gap-0.5">
+                {sudokuMode === "daily" ? (
+                  <span className="text-[9px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                    Daily Challenge
+                  </span>
+                ) : (
+                  SUDOKU_DIFFICULTY_ORDER.map((diff) => (
+                    <button
+                      key={diff}
+                      onClick={() => handleSudokuDifficultyChange(diff)}
+                      style={
+                        sudokuDifficulty === diff
+                          ? { color: sudokuTheme.accentText, backgroundColor: sudokuTheme.pillActiveBg }
+                          : { color: sudokuTheme.mutedText }
+                      }
+                      className="px-1 py-0.5 rounded-[4px] text-[9px] font-medium transition-colors cursor-pointer"
+                    >
+                      {SUDOKU_DIFFICULTIES[diff].shortLabel}
+                    </button>
+                  ))
+                )}
               </div>
 
-              <button
-                onClick={() => setSudokuSubView((v) => (v === "daily" ? "board" : "daily"))}
-                style={{
-                  backgroundColor: sudokuSubView === "daily" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
-                  color: sudokuSubView === "daily" ? "#ffffff" : sudokuTheme.givenText,
-                }}
-                className="p-1 rounded-[4px] relative cursor-pointer transition-colors"
-                title="Daily Challenges"
-                aria-label="Daily Challenges"
-              >
-                <Calendar size={10} />
-                {!sudokuDaily.completedDates.includes(getTodayDateKey()) && (
-                  <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                )}
-              </button>
-              <button
-                onClick={() => setSudokuSubView((v) => (v === "awards" ? "board" : "awards"))}
-                style={{
-                  backgroundColor: sudokuSubView === "awards" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
-                  color: sudokuSubView === "awards" ? "#ffffff" : sudokuTheme.givenText,
-                }}
-                className="p-1 rounded-[4px] cursor-pointer transition-colors"
-                title="Awards & Trophies"
-                aria-label="Awards"
-              >
-                <Award size={10} />
-              </button>
-              <button
-                onClick={() => setSudokuSubView((v) => (v === "stats" ? "board" : "stats"))}
-                style={{
-                  backgroundColor: sudokuSubView === "stats" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
-                  color: sudokuSubView === "stats" ? "#ffffff" : sudokuTheme.givenText,
-                }}
-                className="p-1 rounded-[4px] cursor-pointer transition-colors"
-                title="Statistics"
-                aria-label="Statistics"
-              >
-                <BarChart3 size={10} />
-              </button>
-              <button
-                onClick={() => setSudokuSubView((v) => (v === "rules" ? "board" : "rules"))}
-                style={{
-                  backgroundColor: sudokuSubView === "rules" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
-                  color: sudokuSubView === "rules" ? "#ffffff" : sudokuTheme.givenText,
-                }}
-                className="p-1 rounded-[4px] cursor-pointer transition-colors"
-                title="Rules & Tips"
-                aria-label="Rules"
-              >
-                <HelpCircle size={10} />
-              </button>
-              <button
-                onClick={() => setSudokuSubView((v) => (v === "solver" ? "board" : "solver"))}
-                style={{
-                  backgroundColor: sudokuSubView === "solver" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
-                  color: sudokuSubView === "solver" ? "#ffffff" : sudokuTheme.givenText,
-                }}
-                className="p-1 rounded-[4px] cursor-pointer transition-colors"
-                title="Sudoku Solver"
-                aria-label="Sudoku Solver"
-              >
-                <Cpu size={10} />
-              </button>
-              <button
-                onClick={() =>
-                  printSudokuSheet(sudokuPuzzleState, sudokuDifficulty, sudokuMode, sudokuCages)
-                }
-                style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
-                className="p-1 rounded-[4px] cursor-pointer transition-colors"
-                title="Print Puzzle"
-                aria-label="Print Puzzle"
-              >
-                <Printer size={10} />
-              </button>
-              <button
-                onClick={() => updateSudokuSetting("soundEnabled", !sudokuSettings.soundEnabled)}
-                style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
-                className="p-1 rounded-[4px] cursor-pointer transition-colors"
-                title={sudokuSettings.soundEnabled ? "Mute Sound" : "Enable Sound"}
-                aria-label="Toggle Sound"
-              >
-                {sudokuSettings.soundEnabled ? <Volume2 size={10} /> : <VolumeX size={10} />}
-              </button>
-              <button
-                onClick={() => setSudokuSubView((v) => (v === "settings" ? "board" : "settings"))}
-                style={{
-                  backgroundColor: sudokuSubView === "settings" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
-                  color: sudokuSubView === "settings" ? "#ffffff" : sudokuTheme.givenText,
-                }}
-                className="p-1 rounded-[4px] cursor-pointer transition-colors"
-                title="Settings & Themes"
-                aria-label="Sudoku Settings"
-              >
-                <Settings size={10} />
-              </button>
+              <div className="flex items-center gap-0.5 ml-auto">
+                <button
+                  onClick={() => setSudokuSubView((v) => (v === "daily" ? "board" : "daily"))}
+                  style={{
+                    backgroundColor: sudokuSubView === "daily" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                    color: sudokuSubView === "daily" ? "#ffffff" : sudokuTheme.givenText,
+                  }}
+                  className="p-1 rounded-[4px] relative cursor-pointer transition-colors"
+                  title="Daily Challenges"
+                  aria-label="Daily Challenges"
+                >
+                  <Calendar size={10} />
+                  {!sudokuDaily.completedDates.includes(getTodayDateKey()) && (
+                    <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  )}
+                </button>
+                <button
+                  onClick={() => setSudokuSubView((v) => (v === "awards" ? "board" : "awards"))}
+                  style={{
+                    backgroundColor: sudokuSubView === "awards" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                    color: sudokuSubView === "awards" ? "#ffffff" : sudokuTheme.givenText,
+                  }}
+                  className="p-1 rounded-[4px] cursor-pointer transition-colors"
+                  title="Awards & Trophies"
+                  aria-label="Awards"
+                >
+                  <Award size={10} />
+                </button>
+                <button
+                  onClick={() => setSudokuSubView((v) => (v === "stats" ? "board" : "stats"))}
+                  style={{
+                    backgroundColor: sudokuSubView === "stats" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                    color: sudokuSubView === "stats" ? "#ffffff" : sudokuTheme.givenText,
+                  }}
+                  className="p-1 rounded-[4px] cursor-pointer transition-colors"
+                  title="Statistics"
+                  aria-label="Statistics"
+                >
+                  <BarChart3 size={10} />
+                </button>
+                <button
+                  onClick={() => setSudokuSubView((v) => (v === "rules" ? "board" : "rules"))}
+                  style={{
+                    backgroundColor: sudokuSubView === "rules" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                    color: sudokuSubView === "rules" ? "#ffffff" : sudokuTheme.givenText,
+                  }}
+                  className="p-1 rounded-[4px] cursor-pointer transition-colors"
+                  title="Rules & Tips"
+                  aria-label="Rules"
+                >
+                  <HelpCircle size={10} />
+                </button>
+                <button
+                  onClick={() => setSudokuSubView((v) => (v === "solver" ? "board" : "solver"))}
+                  style={{
+                    backgroundColor: sudokuSubView === "solver" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                    color: sudokuSubView === "solver" ? "#ffffff" : sudokuTheme.givenText,
+                  }}
+                  className="p-1 rounded-[4px] cursor-pointer transition-colors"
+                  title="Sudoku Solver"
+                  aria-label="Sudoku Solver"
+                >
+                  <Cpu size={10} />
+                </button>
+                <button
+                  onClick={() =>
+                    printSudokuSheet(sudokuPuzzleState, sudokuDifficulty, sudokuMode, sudokuCages)
+                  }
+                  style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
+                  className="p-1 rounded-[4px] cursor-pointer transition-colors"
+                  title="Print Puzzle"
+                  aria-label="Print Puzzle"
+                >
+                  <Printer size={10} />
+                </button>
+                <button
+                  onClick={() => updateSudokuSetting("soundEnabled", !sudokuSettings.soundEnabled)}
+                  style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
+                  className="p-1 rounded-[4px] cursor-pointer transition-colors"
+                  title={sudokuSettings.soundEnabled ? "Mute Sound" : "Enable Sound"}
+                  aria-label="Toggle Sound"
+                >
+                  {sudokuSettings.soundEnabled ? <Volume2 size={10} /> : <VolumeX size={10} />}
+                </button>
+                <button
+                  onClick={() => setSudokuSubView((v) => (v === "settings" ? "board" : "settings"))}
+                  style={{
+                    backgroundColor: sudokuSubView === "settings" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                    color: sudokuSubView === "settings" ? "#ffffff" : sudokuTheme.givenText,
+                  }}
+                  className="p-1 rounded-[4px] cursor-pointer transition-colors"
+                  title="Settings & Themes"
+                  aria-label="Sudoku Settings"
+                >
+                  <Settings size={10} />
+                </button>
+              </div>
             </div>
           </div>
 
