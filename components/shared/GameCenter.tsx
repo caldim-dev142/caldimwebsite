@@ -1304,29 +1304,29 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
 
   return (
     <div
-      className="absolute bottom-[75px] right-0 w-[344px] sm:w-[548px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-100px)] overflow-y-auto bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-3.5 flex flex-col gap-2.5 font-sans text-slate-200 select-none animate-in fade-in slide-in-from-bottom-5 duration-200"
+      className="absolute bottom-[68px] right-0 w-[296px] sm:w-[416px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-92px)] overflow-y-auto bg-slate-900 border border-slate-700/80 rounded-xl shadow-2xl p-2 flex flex-col gap-1.5 font-sans text-slate-200 select-none animate-in fade-in slide-in-from-bottom-5 duration-200"
     >
       
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-        <div className="flex items-center gap-2">
-          <Gamepad2 size={16} className="text-cyan-400 shrink-0" />
-          <span className="text-xs font-bold tracking-tight text-white">CALDIM Arcade</span>
+      <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
+        <div className="flex items-center gap-1.5">
+          <Gamepad2 size={14} className="text-cyan-400 shrink-0" />
+          <span className="text-[11px] font-bold tracking-tight text-white">CALDIM Arcade</span>
         </div>
         <button
           onClick={onClose}
-          className="text-slate-400 hover:text-white p-1 hover:bg-slate-800/80 rounded transition-colors cursor-pointer"
+          className="text-slate-400 hover:text-white p-0.5 hover:bg-slate-800/80 rounded transition-colors cursor-pointer"
           aria-label="Close Arcade"
         >
-          <X size={15} />
+          <X size={14} />
         </button>
       </div>
 
       {/* Game Selector Tabs */}
-      <div className="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+      <div className="grid grid-cols-2 gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800">
         <button
           onClick={() => handleArcadeTabSwitch("chess")}
-          className={`py-1.5 text-[10px] font-bold rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
+          className={`py-1 text-[10px] font-bold rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer ${
             activeTab === "chess"
               ? "bg-slate-800 text-white shadow-sm"
               : "text-slate-400 hover:text-slate-200"
@@ -1339,7 +1339,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
         </button>
         <button
           onClick={() => handleArcadeTabSwitch("sudoku")}
-          className={`py-1.5 text-[10px] font-bold rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${
+          className={`py-1 text-[10px] font-bold rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer ${
             activeTab === "sudoku"
               ? "bg-slate-800 text-white shadow-sm"
               : "text-slate-400 hover:text-slate-200"
@@ -1354,7 +1354,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
 
       {/* CHESS VIEW (Full Two-Column Chess.com-style Suite) */}
       {activeTab === "chess" ? (
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_198px] gap-3 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_144px] gap-2 items-start">
           {/* Left: Top Opponent Strip + 8x8 Board + Bottom Player Strip */}
           <div className="flex flex-col gap-1.5">
             {(() => {
@@ -1379,7 +1379,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                     : `CPU (${DIFFICULTY_LABELS[chessDifficulty]})`;
 
                 return (
-                  <div className="flex items-center justify-between bg-slate-950/70 px-2 py-1 rounded-lg border border-slate-800 text-[10px]">
+                  <div className="flex items-center justify-between bg-slate-950/70 px-1.5 py-0.5 rounded-md border border-slate-800 text-[9px]">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span
                         className={`w-2.5 h-2.5 rounded-full border ${
@@ -1678,18 +1678,18 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
               <button
                 onClick={handleChessUndo}
                 disabled={chessUndoStack.length === 0 || chessCpuThinking || Boolean(chessPendingPromo)}
-                className="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center justify-center gap-1 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                className="py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center justify-center gap-0.5 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
                 title="Takeback / Undo"
               >
-                <Undo2 size={10} />
+                <Undo2 size={9} />
                 Undo
               </button>
               <button
                 onClick={() => setChessFlipped((f) => !f)}
-                className="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center justify-center gap-1 cursor-pointer"
+                className="py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center justify-center gap-0.5 cursor-pointer"
                 title="Flip Board"
               >
-                <ArrowUpDown size={10} />
+                <ArrowUpDown size={9} />
                 Flip
               </button>
               <button
@@ -1699,27 +1699,27 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   chessCpuThinking ||
                   (chessMode === "cpu" && chessState.turn !== chessPlayerColor)
                 }
-                className="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-amber-300 flex items-center justify-center gap-1 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                className="py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-amber-300 flex items-center justify-center gap-0.5 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
                 title="Suggest Best Move"
               >
-                <Lightbulb size={10} />
+                <Lightbulb size={9} />
                 Hint
               </button>
               <button
                 onClick={handleChessResign}
                 disabled={Boolean(chessState.winner)}
-                className="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-red-400 flex items-center justify-center gap-1 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                className="py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-red-400 flex items-center justify-center gap-0.5 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
                 title="Resign"
               >
-                <Flag size={10} />
+                <Flag size={9} />
                 Resign
               </button>
             </div>
 
             {/* Move History Table */}
-            <div className="bg-slate-950/70 border border-slate-800 rounded-lg p-2 h-32 overflow-y-auto text-[10px]">
+            <div className="bg-slate-950/70 border border-slate-800 rounded-md p-1.5 h-24 overflow-y-auto text-[9px]">
               {chessState.historyMoves.length === 0 ? (
-                <div className="text-slate-500 text-center py-9">No moves yet.</div>
+                <div className="text-slate-500 text-center py-6">No moves yet.</div>
               ) : (
                 <div className="grid grid-cols-[24px_1fr_1fr] gap-y-0.5 font-mono">
                   {Array.from(
@@ -1753,9 +1753,9 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
             </div>
             <button
               onClick={() => startNewChessGame()}
-              className="w-full py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors"
+              className="w-full py-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-md text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors"
             >
-              <RotateCcw size={11} />
+              <RotateCcw size={10} />
               New Game
             </button>
           </div>
@@ -1764,18 +1764,18 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
         /* SUDOKU.COM EXACT 100% REPLICA VIEW */
         <div
           style={{ backgroundColor: sudokuTheme.surfaceBg, color: sudokuTheme.givenText }}
-          className="rounded-xl p-3 flex flex-col gap-2.5 shadow-inner border border-slate-300/60"
+          className="rounded-lg p-2 flex flex-col gap-1.5 shadow-inner border border-slate-300/60"
         >
           {/* Top Bar: Classic/Killer + Difficulty Strip + Score & Streak + Utility Icons */}
           <div
             style={{ borderColor: sudokuTheme.divider }}
-            className="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b"
+            className="flex flex-wrap items-center justify-between gap-1 pb-1 border-b"
           >
-            <div className="flex items-center gap-1 flex-wrap">
+            <div className="flex items-center gap-0.5 flex-wrap">
               {/* Classic / Killer Toggle (Sudoku.com header style) */}
               <div
                 style={{ backgroundColor: sudokuTheme.controlBg }}
-                className="flex items-center p-0.5 rounded-[5px] mr-1"
+                className="flex items-center p-0.5 rounded-[4px] mr-0.5"
               >
                 <button
                   onClick={() => startNewSudokuGame(sudokuDifficulty, null, "classic")}
@@ -1784,7 +1784,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                       ? { backgroundColor: sudokuTheme.surfaceBg, color: sudokuTheme.accentText }
                       : { color: sudokuTheme.mutedText }
                   }
-                  className="px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors"
+                  className="px-1 py-0.5 rounded text-[9px] font-bold cursor-pointer transition-colors"
                 >
                   Classic
                 </button>
@@ -1795,7 +1795,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                       ? { backgroundColor: sudokuTheme.surfaceBg, color: sudokuTheme.accentText }
                       : { color: sudokuTheme.mutedText }
                   }
-                  className="px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors"
+                  className="px-1 py-0.5 rounded text-[9px] font-bold cursor-pointer transition-colors"
                 >
                   Killer
                 </button>
@@ -1804,9 +1804,9 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
               {sudokuMode === "daily" ? (
                 <span
                   style={{ backgroundColor: sudokuTheme.pillActiveBg, color: sudokuTheme.accentText }}
-                  className="px-2 py-0.5 rounded-[5px] text-[10px] font-bold flex items-center gap-1"
+                  className="px-1.5 py-0.5 rounded-[4px] text-[9px] font-bold flex items-center gap-1"
                 >
-                  <Calendar size={10} />
+                  <Calendar size={9} />
                   Daily ({sudokuDailyDate}) • {SUDOKU_DIFFICULTIES[sudokuDifficulty].label}
                 </span>
               ) : (
@@ -1819,7 +1819,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                         ? { color: sudokuTheme.accentText, backgroundColor: sudokuTheme.pillActiveBg }
                         : { color: sudokuTheme.mutedText }
                     }
-                    className="px-1.5 py-0.5 rounded-[5px] text-[10px] font-medium transition-colors cursor-pointer"
+                    className="px-1 py-0.5 rounded-[4px] text-[9px] font-medium transition-colors cursor-pointer"
                   >
                     {SUDOKU_DIFFICULTIES[diff].shortLabel}
                   </button>
@@ -1827,22 +1827,22 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
               )}
             </div>
 
-            <div className="flex items-center gap-1 ml-auto">
+            <div className="flex items-center gap-0.5 ml-auto">
               {/* Score & Streak */}
               <div
-                className="flex items-center gap-1 text-[11px] font-bold mr-0.5"
+                className="flex items-center gap-0.5 text-[10px] font-bold mr-0.5"
                 style={{ color: sudokuTheme.scoreText }}
                 title="Current Score"
               >
-                <Trophy size={11} style={{ color: sudokuTheme.accentText }} />
+                <Trophy size={10} style={{ color: sudokuTheme.accentText }} />
                 <span className="tabular-nums">{sudokuScore}</span>
               </div>
               <div
-                className="flex items-center gap-0.5 text-[11px] font-bold mr-0.5"
+                className="flex items-center gap-0.5 text-[10px] font-bold mr-0.5"
                 style={{ color: sudokuTheme.givenText }}
                 title="Win Streak"
               >
-                <Flame size={11} className="text-orange-500" />
+                <Flame size={10} className="text-orange-500" />
                 <span>{sudokuStats[sudokuDifficulty].currentStreak}</span>
               </div>
 
@@ -1852,13 +1852,13 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   backgroundColor: sudokuSubView === "daily" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
                   color: sudokuSubView === "daily" ? "#ffffff" : sudokuTheme.givenText,
                 }}
-                className="p-1.5 rounded-[5px] relative cursor-pointer transition-colors"
+                className="p-1 rounded-[4px] relative cursor-pointer transition-colors"
                 title="Daily Challenges"
                 aria-label="Daily Challenges"
               >
-                <Calendar size={11} />
+                <Calendar size={10} />
                 {!sudokuDaily.completedDates.includes(getTodayDateKey()) && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 )}
               </button>
               <button
@@ -1867,11 +1867,11 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   backgroundColor: sudokuSubView === "awards" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
                   color: sudokuSubView === "awards" ? "#ffffff" : sudokuTheme.givenText,
                 }}
-                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                className="p-1 rounded-[4px] cursor-pointer transition-colors"
                 title="Awards & Trophies"
                 aria-label="Awards"
               >
-                <Award size={11} />
+                <Award size={10} />
               </button>
               <button
                 onClick={() => setSudokuSubView((v) => (v === "stats" ? "board" : "stats"))}
@@ -1879,11 +1879,11 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   backgroundColor: sudokuSubView === "stats" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
                   color: sudokuSubView === "stats" ? "#ffffff" : sudokuTheme.givenText,
                 }}
-                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                className="p-1 rounded-[4px] cursor-pointer transition-colors"
                 title="Statistics"
                 aria-label="Statistics"
               >
-                <BarChart3 size={11} />
+                <BarChart3 size={10} />
               </button>
               <button
                 onClick={() => setSudokuSubView((v) => (v === "rules" ? "board" : "rules"))}
@@ -1891,11 +1891,11 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   backgroundColor: sudokuSubView === "rules" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
                   color: sudokuSubView === "rules" ? "#ffffff" : sudokuTheme.givenText,
                 }}
-                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                className="p-1 rounded-[4px] cursor-pointer transition-colors"
                 title="Rules & Tips"
                 aria-label="Rules"
               >
-                <HelpCircle size={11} />
+                <HelpCircle size={10} />
               </button>
               <button
                 onClick={() => setSudokuSubView((v) => (v === "solver" ? "board" : "solver"))}
@@ -1903,31 +1903,31 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   backgroundColor: sudokuSubView === "solver" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
                   color: sudokuSubView === "solver" ? "#ffffff" : sudokuTheme.givenText,
                 }}
-                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                className="p-1 rounded-[4px] cursor-pointer transition-colors"
                 title="Sudoku Solver"
                 aria-label="Sudoku Solver"
               >
-                <Cpu size={11} />
+                <Cpu size={10} />
               </button>
               <button
                 onClick={() =>
                   printSudokuSheet(sudokuPuzzleState, sudokuDifficulty, sudokuMode, sudokuCages)
                 }
                 style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
-                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                className="p-1 rounded-[4px] cursor-pointer transition-colors"
                 title="Print Puzzle"
                 aria-label="Print Puzzle"
               >
-                <Printer size={11} />
+                <Printer size={10} />
               </button>
               <button
                 onClick={() => updateSudokuSetting("soundEnabled", !sudokuSettings.soundEnabled)}
                 style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
-                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                className="p-1 rounded-[4px] cursor-pointer transition-colors"
                 title={sudokuSettings.soundEnabled ? "Mute Sound" : "Enable Sound"}
                 aria-label="Toggle Sound"
               >
-                {sudokuSettings.soundEnabled ? <Volume2 size={11} /> : <VolumeX size={11} />}
+                {sudokuSettings.soundEnabled ? <Volume2 size={10} /> : <VolumeX size={10} />}
               </button>
               <button
                 onClick={() => setSudokuSubView((v) => (v === "settings" ? "board" : "settings"))}
@@ -1935,11 +1935,11 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   backgroundColor: sudokuSubView === "settings" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
                   color: sudokuSubView === "settings" ? "#ffffff" : sudokuTheme.givenText,
                 }}
-                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                className="p-1 rounded-[4px] cursor-pointer transition-colors"
                 title="Settings & Themes"
                 aria-label="Sudoku Settings"
               >
-                <Settings size={11} />
+                <Settings size={10} />
               </button>
             </div>
           </div>
@@ -2218,7 +2218,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-[1fr_198px] gap-3 items-start">
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_144px] gap-2 items-start">
                 <div
                   style={{ borderColor: sudokuTheme.borderOuter, backgroundColor: sudokuTheme.surfaceBg }}
                   className="border-2 select-none"
@@ -2254,7 +2254,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                               borderBottomColor:
                                 rIdx % 3 === 2 ? sudokuTheme.borderOuter : sudokuTheme.borderInner,
                             }}
-                            className="aspect-square flex items-center justify-center text-base font-medium cursor-pointer"
+                            className="aspect-square flex items-center justify-center text-[13px] sm:text-sm font-medium cursor-pointer"
                           >
                             {val !== 0 ? val : ""}
                           </div>
@@ -2264,8 +2264,8 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <div className="grid grid-cols-9 sm:grid-cols-3 gap-1 sm:gap-1.5">
+                <div className="flex flex-col gap-1.5">
+                  <div className="grid grid-cols-9 sm:grid-cols-3 gap-1">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
                       <button
                         key={num}
@@ -2284,7 +2284,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                           });
                         }}
                         style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.accentText }}
-                        className="h-9 sm:h-10 rounded-[5px] text-base font-medium cursor-pointer"
+                        className="h-7 sm:h-8 rounded-[4px] text-sm font-medium cursor-pointer"
                       >
                         {num}
                       </button>
@@ -2561,7 +2561,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
             </div>
           ) : (
             /* MAIN BOARD + CONTROLS TWO-COLUMN SUDOKU.COM LAYOUT */
-            <div className="grid grid-cols-1 sm:grid-cols-[1fr_198px] gap-3 items-start">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_144px] gap-2 items-start">
               {/* Left: Crisp 9x9 Grid */}
               <div
                 style={{
@@ -2692,7 +2692,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                             borderBottomColor:
                               rIdx % 3 === 2 ? sudokuTheme.borderOuter : sudokuTheme.borderInner,
                           }}
-                          className={`aspect-square flex items-center justify-center relative text-base sm:text-lg leading-none cursor-pointer transition-colors ${
+                          className={`aspect-square flex items-center justify-center relative text-[13px] sm:text-[15px] leading-none cursor-pointer transition-colors ${
                             isFlashing ? "animate-pulse" : ""
                           } ${isHintTarget ? "ring-2 ring-inset ring-[#325aaf] font-bold" : ""}`}
                         >
@@ -2733,7 +2733,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                                         ? sudokuTheme.noteText
                                         : "transparent",
                                     }}
-                                    className={`flex items-center justify-center text-[7px] ${
+                                    className={`flex items-center justify-center text-[6px] ${
                                       highlightNote ? "font-extrabold" : "font-medium"
                                     }`}
                                   >
@@ -2860,15 +2860,15 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
               </div>
 
               {/* Right: Sudoku.com Controls Column */}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 {/* Sudoku.com .game_statistics Row: Mistakes on left, Time + Pause on right */}
                 <div className="flex items-center justify-between px-0.5">
                   <div className="flex flex-col leading-tight">
-                    <span className="text-[10px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                    <span className="text-[9px] font-medium" style={{ color: sudokuTheme.mutedText }}>
                       Mistakes
                     </span>
                     <span
-                      className="text-[12px] font-medium tabular-nums"
+                      className="text-[11px] font-medium tabular-nums"
                       style={{
                         color: sudokuMistakes > 0 ? sudokuTheme.errorText : sudokuTheme.mutedText,
                       }}
@@ -2876,12 +2876,12 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                       {sudokuSettings.mistakeLimitEnabled ? `${sudokuMistakes}/3` : `${sudokuMistakes}/∞`}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <div className="flex flex-col items-end leading-tight">
-                      <span className="text-[10px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                      <span className="text-[9px] font-medium" style={{ color: sudokuTheme.mutedText }}>
                         Time
                       </span>
-                      <span className="text-[12px] font-medium tabular-nums" style={{ color: sudokuTheme.mutedText }}>
+                      <span className="text-[11px] font-medium tabular-nums" style={{ color: sudokuTheme.mutedText }}>
                         {formatSudokuTime(sudokuElapsed)}
                       </span>
                     </div>
@@ -2889,17 +2889,17 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                       onClick={() => setSudokuPaused((p) => !p)}
                       disabled={sudokuWinner || sudokuGameOver}
                       style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
-                      className="w-7 h-7 rounded-full flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                      className="w-6 h-6 rounded-full flex items-center justify-center disabled:opacity-40 cursor-pointer"
                       title={sudokuPaused ? "Resume (P)" : "Pause (P)"}
                       aria-label={sudokuPaused ? "Resume Sudoku" : "Pause Sudoku"}
                     >
-                      {sudokuPaused ? <Play size={11} fill="currentColor" /> : <Pause size={11} fill="currentColor" />}
+                      {sudokuPaused ? <Play size={10} fill="currentColor" /> : <Pause size={10} fill="currentColor" />}
                     </button>
                   </div>
                 </div>
 
                 {/* 4 Circular Action Buttons */}
-                <div className="grid grid-cols-4 gap-1.5">
+                <div className="grid grid-cols-4 gap-1">
                   <button
                     onClick={handleSudokuUndo}
                     disabled={sudokuHistory.length === 0 || sudokuWinner || sudokuGameOver || sudokuPaused}
@@ -2908,11 +2908,11 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   >
                     <span
                       style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
-                      className="w-10 h-10 rounded-full flex items-center justify-center transition-colors"
+                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors"
                     >
-                      <Undo2 size={16} />
+                      <Undo2 size={13} />
                     </span>
-                    <span className="text-[9px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                    <span className="text-[8px] font-medium" style={{ color: sudokuTheme.mutedText }}>
                       Undo
                     </span>
                   </button>
@@ -2931,11 +2931,11 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   >
                     <span
                       style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
-                      className="w-10 h-10 rounded-full flex items-center justify-center transition-colors"
+                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors"
                     >
-                      <Eraser size={16} />
+                      <Eraser size={13} />
                     </span>
-                    <span className="text-[9px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                    <span className="text-[8px] font-medium" style={{ color: sudokuTheme.mutedText }}>
                       Erase
                     </span>
                   </button>
@@ -2951,19 +2951,19 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                         backgroundColor: sudokuNotesMode ? sudokuTheme.accentBg : sudokuTheme.controlBg,
                         color: sudokuNotesMode ? "#ffffff" : sudokuTheme.givenText,
                       }}
-                      className="w-10 h-10 rounded-full flex items-center justify-center transition-colors relative"
+                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors relative"
                     >
-                      <Pencil size={16} />
+                      <Pencil size={13} />
                       <span
                         style={{
                           backgroundColor: sudokuNotesMode ? sudokuTheme.accentBg : "#94a3b7",
                         }}
-                        className="absolute -top-1 -right-1.5 px-1.5 py-[1px] rounded-full text-[7px] font-bold leading-none text-white border border-white"
+                        className="absolute -top-1 -right-1 px-1 py-[1px] rounded-full text-[6px] font-bold leading-none text-white border border-white"
                       >
                         {sudokuNotesMode ? "ON" : "OFF"}
                       </span>
                     </span>
-                    <span className="text-[9px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                    <span className="text-[8px] font-medium" style={{ color: sudokuTheme.mutedText }}>
                       Notes
                     </span>
                   </button>
@@ -2976,17 +2976,17 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   >
                     <span
                       style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
-                      className="w-10 h-10 rounded-full flex items-center justify-center transition-colors relative"
+                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors relative"
                     >
-                      <Lightbulb size={16} />
+                      <Lightbulb size={13} />
                       <span
                         style={{ backgroundColor: sudokuTheme.accentBg }}
-                        className="absolute -top-1 -right-1 w-4 h-4 rounded-full text-white text-[8px] font-bold flex items-center justify-center border border-white"
+                        className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full text-white text-[7px] font-bold flex items-center justify-center border border-white"
                       >
                         {sudokuHintsLeft}
                       </span>
                     </span>
-                    <span className="text-[9px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                    <span className="text-[8px] font-medium" style={{ color: sudokuTheme.mutedText }}>
                       Hint
                     </span>
                   </button>
@@ -2999,10 +2999,10 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                       backgroundColor: sudokuTheme.surfaceBg,
                       borderColor: sudokuTheme.borderInner,
                     }}
-                    className="border rounded-[5px] p-2.5 flex flex-col gap-2 shadow-sm"
+                    className="border rounded-[4px] p-2 flex flex-col gap-1.5 shadow-sm"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] font-bold" style={{ color: sudokuTheme.givenText }}>
+                      <span className="text-[11px] font-bold" style={{ color: sudokuTheme.givenText }}>
                         {sudokuActiveHint.technique}
                       </span>
                       <button
@@ -3014,13 +3014,13 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                         className="p-0.5 cursor-pointer"
                         aria-label="Close Hint"
                       >
-                        <X size={12} />
+                        <X size={11} />
                       </button>
                     </div>
-                    <p className="text-[10px] leading-snug min-h-[42px]" style={{ color: sudokuTheme.mutedText }}>
+                    <p className="text-[9px] leading-snug min-h-[34px]" style={{ color: sudokuTheme.mutedText }}>
                       {sudokuActiveHint.steps[sudokuHintStep]}
                     </p>
-                    <div className="flex items-center justify-between pt-1">
+                    <div className="flex items-center justify-between pt-0.5">
                       <div className="flex items-center gap-1">
                         {sudokuActiveHint.steps.map((_, idx) => (
                           <span
@@ -3033,15 +3033,15 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                           />
                         ))}
                       </div>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1">
                         <button
                           onClick={() => setSudokuHintStep((s) => Math.max(0, s - 1))}
                           disabled={sudokuHintStep === 0}
                           style={{ backgroundColor: "#f3f6fa", color: sudokuTheme.givenText }}
-                          className="w-7 h-7 rounded-full flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                          className="w-6 h-6 rounded-full flex items-center justify-center disabled:opacity-40 cursor-pointer"
                           aria-label="Previous Hint Step"
                         >
-                          <ChevronLeft size={13} />
+                          <ChevronLeft size={12} />
                         </button>
                         {sudokuHintStep < sudokuActiveHint.steps.length - 1 ? (
                           <button
@@ -3051,20 +3051,20 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                               )
                             }
                             style={{ backgroundColor: "#f3f6fa", color: sudokuTheme.givenText }}
-                            className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer"
+                            className="w-6 h-6 rounded-full flex items-center justify-center cursor-pointer"
                             aria-label="Next Hint Step"
                           >
-                            <ChevronRight size={13} />
+                            <ChevronRight size={12} />
                           </button>
                         ) : (
                           <button
                             onClick={applyActiveSudokuHint}
                             style={{ backgroundColor: sudokuTheme.accentBg }}
-                            className="w-7 h-7 rounded-full text-white flex items-center justify-center cursor-pointer"
+                            className="w-6 h-6 rounded-full text-white flex items-center justify-center cursor-pointer"
                             aria-label="Apply Hint"
                             title="Apply Hint"
                           >
-                            <Check size={13} />
+                            <Check size={12} />
                           </button>
                         )}
                       </div>
@@ -3072,7 +3072,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   </div>
                 ) : (
                   /* Number Pad: 1x9 row on mobile (<640px), 3x3 grid on desktop (>=640px) */
-                  <div className="grid grid-cols-9 sm:grid-cols-3 gap-1 sm:gap-1.5">
+                  <div className="grid grid-cols-9 sm:grid-cols-3 gap-1">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
                       const remaining = sudokuDigitRemaining[num] ?? 9;
                       const isCompleted = remaining === 0;
@@ -3101,14 +3101,14 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                             backgroundColor: isFastSelected ? sudokuTheme.accentBg : sudokuTheme.controlBg,
                             color: isFastSelected ? "#ffffff" : sudokuTheme.accentText,
                           }}
-                          className={`h-9 sm:h-12 rounded-[5px] flex items-center justify-center leading-none transition-all cursor-pointer disabled:cursor-not-allowed relative ${
+                          className={`h-7 sm:h-8 rounded-[4px] flex items-center justify-center leading-none transition-all cursor-pointer disabled:cursor-not-allowed relative ${
                             isCompleted ? "opacity-40" : "disabled:opacity-55"
                           }`}
                         >
                           {isCompleted ? (
-                            <Check size={16} style={{ color: "#94a3b7" }} />
+                            <Check size={13} style={{ color: "#94a3b7" }} />
                           ) : (
-                            <span className="text-lg sm:text-2xl font-normal">{num}</span>
+                            <span className="text-sm sm:text-base font-normal">{num}</span>
                           )}
                         </button>
                       );
@@ -3117,7 +3117,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                 )}
 
                 {/* Fast Mode & Auto-Notes Helpers */}
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-1">
                   <button
                     onClick={() => {
                       setSudokuFastMode((m) => !m);
@@ -3128,20 +3128,20 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                       backgroundColor: sudokuFastMode ? sudokuTheme.accentBg : sudokuTheme.controlBg,
                       color: sudokuFastMode ? "#ffffff" : sudokuTheme.givenText,
                     }}
-                    className="py-1 px-2 rounded-[5px] text-[9px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:opacity-40"
+                    className="py-0.5 px-1.5 rounded-[4px] text-[8px] font-semibold flex items-center justify-center gap-0.5 transition-colors cursor-pointer disabled:opacity-40"
                     title="Fast Mode: Pick a number first, then tap cells"
                   >
-                    <Zap size={10} />
+                    <Zap size={9} />
                     Fast {sudokuFastMode ? "ON" : "OFF"}
                   </button>
                   <button
                     onClick={handleSudokuAutoNotes}
                     disabled={sudokuWinner || sudokuGameOver || sudokuPaused}
                     style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
-                    className="py-1 px-2 rounded-[5px] text-[9px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:opacity-40"
+                    className="py-0.5 px-1.5 rounded-[4px] text-[8px] font-semibold flex items-center justify-center gap-0.5 transition-colors cursor-pointer disabled:opacity-40"
                     title="Auto-fill valid pencil candidates"
                   >
-                    <Sparkles size={10} />
+                    <Sparkles size={9} />
                     Auto Notes
                   </button>
                 </div>
@@ -3151,7 +3151,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   <button
                     onClick={() => setSudokuShowNewMenu((v) => !v)}
                     style={{ backgroundColor: sudokuTheme.ctaBg }}
-                    className="w-full py-2.5 text-white rounded-[5px] text-[13px] font-medium shadow-sm transition-opacity hover:opacity-95 cursor-pointer"
+                    className="w-full py-1.5 text-white rounded-[4px] text-[11px] font-medium shadow-sm transition-opacity hover:opacity-95 cursor-pointer"
                   >
                     New Game
                   </button>
