@@ -24,6 +24,9 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Copy,
   Flame,
   BookOpen,
   Printer,
@@ -97,6 +100,10 @@ import {
   applyChessMove,
   getCapturedAndAdvantage,
   findBestChessMove,
+  evaluateChessBoard,
+  detectChessOpening,
+  replayChessMoves,
+  buildChessPGN,
   playChessSound,
   loadSavedChessSession,
   saveActiveChessSession,
@@ -160,6 +167,26 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
   } | null>(null);
   const [chessHintMove, setChessHintMove] = useState<ChessMove | null>(null);
   const [chessCpuThinking, setChessCpuThinking] = useState(false);
+  const [chessPremove, setChessPremove] = useState<{
+    from: [number, number];
+    to: [number, number];
+  } | null>(null);
+  const [chessMarkedSquares, setChessMarkedSquares] = useState<Set<string>>(() => new Set());
+  const [chessReviewPly, setChessReviewPly] = useState<number | null>(null);
+  const [chessShowEval, setChessShowEval] = useState(false);
+  const [chessPgnCopied, setChessPgnCopied] = useState(false);
+  const [chessDrag, setChessDrag] = useState<{
+    from: [number, number];
+    piece: { type: "p" | "r" | "n" | "b" | "q" | "k"; color: PieceColor };
+    startX: number;
+    startY: number;
+    curX: number;
+    curY: number;
+    active: boolean;
+    hoverSq: [number, number] | null;
+  } | null>(null);
+  const chessBoardRef = React.useRef<HTMLDivElement>(null);
+  const suppressNextChessClickRef = React.useRef(false);
 
   useEffect(() => {
     saveActiveChessSession({
@@ -218,8 +245,11 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       setChessLegalMoves([]);
       setChessPendingPromo(null);
       setChessHintMove(null);
+      setChessReviewPly(null);
+      setChessMarkedSquares(new Set());
 
       if (nextState.winner) {
+        setChessPremove(null);
         playChessSound("gameOver", chessSoundEnabled);
         recordChessOutcome(nextState.winner, chessMode, chessPlayerColor);
       } else if (isKingInCheck(nextState.turn, nextState.board)) {
@@ -243,9 +273,86 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     ]
   );
 
+  // Fire queued premove as soon as CPU completes its turn
+  useEffect(() => {
+    if (
+      activeTab !== "chess" ||
+      chessMode !== "cpu" ||
+      chessState.winner ||
+      chessCpuThinking ||
+      chessPendingPromo ||
+      !chessPremove ||
+      chessState.turn !== chessPlayerColor
+    ) {
+      return;
+    }
+    const { from, to } = chessPremove;
+    const fireTimer = setTimeout(() => {
+      setChessPremove(null);
+      const piece = chessState.board[from[0]]?.[from[1]];
+      if (!piece || piece.color !== chessPlayerColor) return;
+      const legal = getLegalChessMovesForSquare(
+        from[0],
+        from[1],
+        chessState.board,
+        chessState.enPassantTarget
+      ).filter((m) => m.to[0] === to[0] && m.to[1] === to[1]);
+      if (legal.length === 0) return;
+      const chosen = legal.find((m) => m.promotion === "q") ?? legal[0];
+      commitChessMove(chosen);
+    }, 30);
+    return () => clearTimeout(fireTimer);
+  }, [
+    activeTab,
+    chessMode,
+    chessState,
+    chessCpuThinking,
+    chessPendingPromo,
+    chessPremove,
+    chessPlayerColor,
+    commitChessMove,
+  ]);
+
   const handleChessSquareClick = (r: number, c: number) => {
-    if (chessState.winner || chessCpuThinking || chessPendingPromo) return;
-    if (chessMode === "cpu" && chessState.turn !== chessPlayerColor) return;
+    if (suppressNextChessClickRef.current) {
+      suppressNextChessClickRef.current = false;
+      return;
+    }
+    setChessMarkedSquares((prev) => (prev.size > 0 ? new Set() : prev));
+    if (chessReviewPly !== null) return;
+    if (chessState.winner || chessPendingPromo) return;
+
+    const isHumanWaitingForCpu =
+      chessMode === "cpu" && (chessState.turn !== chessPlayerColor || chessCpuThinking);
+
+    if (isHumanWaitingForCpu) {
+      // Right now CPU is thinking: allow click-based premove queuing
+      if (chessSelected) {
+        if (chessSelected[0] === r && chessSelected[1] === c) {
+          setChessSelected(null);
+          return;
+        }
+        const sqPiece = chessState.board[r]?.[c];
+        if (sqPiece && sqPiece.color === chessPlayerColor) {
+          setChessSelected([r, c]);
+          return;
+        }
+        setChessPremove({ from: chessSelected, to: [r, c] });
+        setChessSelected(null);
+        setChessLegalMoves([]);
+        playChessSound("premove", chessSoundEnabled);
+        return;
+      }
+      const piece = chessState.board[r][c];
+      if (piece && piece.color === chessPlayerColor) {
+        setChessSelected([r, c]);
+        setChessLegalMoves([]);
+      } else {
+        setChessPremove(null);
+        setChessSelected(null);
+      }
+      return;
+    }
 
     const matchingMoves = chessLegalMoves.filter((m) => m.to[0] === r && m.to[1] === c);
     if (chessSelected && matchingMoves.length > 0) {
@@ -268,6 +375,152 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       setChessLegalMoves([]);
     }
   };
+
+  // Unified pointer Drag & Drop for Chess pieces
+  const getBoardSquareFromPoint = useCallback(
+    (clientX: number, clientY: number): [number, number] | null => {
+      const el = chessBoardRef.current;
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      if (
+        clientX < rect.left ||
+        clientX > rect.right ||
+        clientY < rect.top ||
+        clientY > rect.bottom
+      ) {
+        return null;
+      }
+      const vc = Math.min(7, Math.max(0, Math.floor(((clientX - rect.left) / rect.width) * 8)));
+      const vr = Math.min(7, Math.max(0, Math.floor(((clientY - rect.top) / rect.height) * 8)));
+      const rIdx = chessFlipped ? 7 - vr : vr;
+      const cIdx = chessFlipped ? 7 - vc : vc;
+      return [rIdx, cIdx];
+    },
+    [chessFlipped]
+  );
+
+  useEffect(() => {
+    if (!chessDrag) return;
+    const handlePointerMove = (e: PointerEvent) => {
+      const dist = Math.hypot(e.clientX - chessDrag.startX, e.clientY - chessDrag.startY);
+      const hoverSq = getBoardSquareFromPoint(e.clientX, e.clientY);
+      if (!chessDrag.active && dist > 5) {
+        if (chessState.turn === chessDrag.piece.color && !(chessMode === "cpu" && chessState.turn !== chessPlayerColor)) {
+          setChessSelected(chessDrag.from);
+          setChessLegalMoves(
+            getLegalChessMovesForSquare(
+              chessDrag.from[0],
+              chessDrag.from[1],
+              chessState.board,
+              chessState.enPassantTarget
+            )
+          );
+        }
+      }
+      setChessDrag((prev) =>
+        prev
+          ? {
+              ...prev,
+              curX: e.clientX,
+              curY: e.clientY,
+              active: prev.active || dist > 5,
+              hoverSq,
+            }
+          : null
+      );
+    };
+
+    const handlePointerUp = (e: PointerEvent) => {
+      const dist = Math.hypot(e.clientX - chessDrag.startX, e.clientY - chessDrag.startY);
+      const isActualDrag = chessDrag.active || dist > 5;
+      const dropSq = getBoardSquareFromPoint(e.clientX, e.clientY);
+      const from = chessDrag.from;
+      setChessDrag(null);
+
+      if (!isActualDrag) return;
+      suppressNextChessClickRef.current = true;
+      requestAnimationFrame(() => {
+        suppressNextChessClickRef.current = false;
+      });
+
+      if (!dropSq || (dropSq[0] === from[0] && dropSq[1] === from[1])) {
+        return;
+      }
+
+      const isHumanWaitingForCpu =
+        chessMode === "cpu" && (chessState.turn !== chessPlayerColor || chessCpuThinking);
+
+      if (isHumanWaitingForCpu) {
+        if (chessDrag.piece.color === chessPlayerColor) {
+          setChessPremove({ from, to: dropSq });
+          setChessSelected(null);
+          setChessLegalMoves([]);
+          playChessSound("premove", chessSoundEnabled);
+        }
+        return;
+      }
+
+      const legalForFrom = getLegalChessMovesForSquare(
+        from[0],
+        from[1],
+        chessState.board,
+        chessState.enPassantTarget
+      ).filter((m) => m.to[0] === dropSq[0] && m.to[1] === dropSq[1]);
+
+      if (legalForFrom.length > 0) {
+        if (legalForFrom.some((m) => Boolean(m.promotion))) {
+          setChessPendingPromo({ from, to: dropSq });
+          return;
+        }
+        commitChessMove(legalForFrom[0]);
+      }
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [
+    chessDrag,
+    chessState.board,
+    chessState.enPassantTarget,
+    chessState.turn,
+    chessMode,
+    chessPlayerColor,
+    chessCpuThinking,
+    chessSoundEnabled,
+    commitChessMove,
+    getBoardSquareFromPoint,
+  ]);
+
+  // Arrow-key history stepping when Chess tab is active
+  useEffect(() => {
+    if (activeTab !== "chess" || chessState.historyMoves.length === 0) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setChessReviewPly((prev) => {
+          const cur = prev === null ? chessState.historyMoves.length : prev;
+          return Math.max(0, cur - 1);
+        });
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setChessReviewPly((prev) => {
+          if (prev === null) return null;
+          const next = prev + 1;
+          return next >= chessState.historyMoves.length ? null : next;
+        });
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeTab, chessState.historyMoves.length]);
 
   useEffect(() => {
     if (
@@ -374,6 +627,9 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     setChessPendingPromo(null);
     setChessHintMove(null);
     setChessCpuThinking(false);
+    setChessPremove(null);
+    setChessReviewPly(null);
+    setChessMarkedSquares(new Set());
     setChessFlipped(nextMode === "cpu" && nextPlayerColor === "b");
   };
 
@@ -398,6 +654,8 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     setChessSelected(null);
     setChessLegalMoves([]);
     setChessHintMove(null);
+    setChessPremove(null);
+    setChessReviewPly(null);
   };
 
   const handleChessHint = () => {
@@ -436,6 +694,41 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     () => getCapturedAndAdvantage(chessState.historyMoves),
     [chessState.historyMoves]
   );
+
+  const chessOpeningName = useMemo(
+    () => detectChessOpening(chessState.historyMoves),
+    [chessState.historyMoves]
+  );
+
+  const chessReviewedView = useMemo(() => {
+    if (chessReviewPly === null) return null;
+    return replayChessMoves(chessState.historyMoves, chessReviewPly);
+  }, [chessReviewPly, chessState.historyMoves]);
+
+  const chessDisplayBoard = chessReviewedView?.board ?? chessState.board;
+  const chessDisplayTurn = chessReviewedView?.turn ?? chessState.turn;
+  const chessDisplayLastMove = chessReviewedView ? chessReviewedView.lastMove : chessState.lastMove;
+  const chessEvalCp = useMemo(() => {
+    if (chessReviewedView) return chessReviewedView.evalCp;
+    if (chessState.winner === "w") return 5000;
+    if (chessState.winner === "b") return -5000;
+    if (chessState.winner === "draw") return 0;
+    return evaluateChessBoard(chessState.board);
+  }, [chessReviewedView, chessState.winner, chessState.board]);
+
+  const chessWhiteEvalPct = useMemo(() => {
+    const pct = 50 + Math.tanh(chessEvalCp / 450) * 45;
+    return Math.max(5, Math.min(95, pct));
+  }, [chessEvalCp]);
+
+  const handleCopyChessPGN = () => {
+    const pgn = buildChessPGN(chessState, chessMode, chessPlayerColor, chessDifficulty);
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(pgn).catch(() => {});
+    }
+    setChessPgnCopied(true);
+    setTimeout(() => setChessPgnCopied(false), 1500);
+  };
 
   // --- SUDOKU STATE & LOGIC (Sudoku.com Full Architecture) ---
   const [sudokuSettings, setSudokuSettings] = useState<SudokuSettings>(() => loadSudokuSettings());
@@ -1293,9 +1586,9 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
   }, [sudokuBoard, sudokuSolutionState]);
 
   const isKingChecked = (r: number, c: number): boolean => {
-    const piece = chessState.board[r][c];
+    const piece = chessDisplayBoard[r]?.[c];
     if (piece && piece.type === "k") {
-      return isKingInCheck(piece.color, chessState.board);
+      return isKingInCheck(piece.color, chessDisplayBoard);
     }
     return false;
   };
@@ -1355,13 +1648,21 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       {/* CHESS VIEW (Full Two-Column Chess.com-style Suite) */}
       {activeTab === "chess" ? (
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_144px] gap-2 items-start">
-          {/* Left: Top Opponent Strip + 8x8 Board + Bottom Player Strip */}
-          <div className="flex flex-col gap-1.5">
+          {/* Left: Top Opponent Strip + (Eval Bar + 8x8 Board) + Bottom Player Strip + Opening */}
+          <div className="flex flex-col gap-1">
             {(() => {
               const topColor: PieceColor = chessFlipped ? "w" : "b";
               const bottomColor: PieceColor = chessFlipped ? "b" : "w";
+              const evalBarVisible = chessShowEval || Boolean(chessState.winner);
+              const evalPawnText =
+                Math.abs(chessEvalCp) >= 4000
+                  ? chessEvalCp > 0
+                    ? "+M"
+                    : "-M"
+                  : `${chessEvalCp >= 0 ? "+" : ""}${(chessEvalCp / 100).toFixed(1)}`;
+
               const renderPlayerBar = (side: PieceColor) => {
-                const isActive = !chessState.winner && chessState.turn === side;
+                const isActive = !chessState.winner && chessDisplayTurn === side && chessReviewPly === null;
                 const captured =
                   side === "w" ? chessCapturedInfo.capturedByWhite : chessCapturedInfo.capturedByBlack;
                 const adv =
@@ -1369,6 +1670,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                     ? chessCapturedInfo.whiteAdvantage
                     : -chessCapturedInfo.whiteAdvantage;
                 const timeLeft = side === "w" ? chessWhiteTime : chessBlackTime;
+                const isLowClock = isActive && chessTimeControl > 0 && timeLeft < 20;
                 const label =
                   chessMode === "local"
                     ? side === "w"
@@ -1382,7 +1684,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   <div className="flex items-center justify-between bg-slate-950/70 px-1.5 py-0.5 rounded-md border border-slate-800 text-[9px]">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span
-                        className={`w-2.5 h-2.5 rounded-full border ${
+                        className={`w-2.5 h-2.5 rounded-full border shrink-0 ${
                           side === "w" ? "bg-white border-slate-300" : "bg-slate-800 border-slate-500"
                         }`}
                       />
@@ -1403,8 +1705,10 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                     </div>
                     {chessTimeControl > 0 && (
                       <span
-                        className={`px-1.5 py-0.5 rounded font-mono font-bold text-[10px] tabular-nums ${
-                          isActive
+                        className={`px-1.5 py-0.5 rounded font-mono font-bold text-[10px] tabular-nums transition-colors ${
+                          isLowClock
+                            ? "bg-red-600 text-white animate-pulse"
+                            : isActive
                             ? "bg-cyan-500 text-slate-950"
                             : "bg-slate-800 text-slate-400"
                         }`}
@@ -1420,146 +1724,275 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                 <>
                   {renderPlayerBar(topColor)}
 
-                  <div className="relative border border-slate-700/80 rounded-lg overflow-hidden bg-slate-950 p-1 shadow-inner">
-                    <div className="grid grid-cols-8 gap-0 rounded overflow-hidden">
-                      {Array.from({ length: 8 }, (_, vr) =>
-                        Array.from({ length: 8 }, (_, vc) => {
-                          const rIdx = chessFlipped ? 7 - vr : vr;
-                          const cIdx = chessFlipped ? 7 - vc : vc;
-                          const piece = chessState.board[rIdx][cIdx];
-                          const isDark = (rIdx + cIdx) % 2 === 1;
-                          const isSelected =
-                            chessSelected !== null &&
-                            chessSelected[0] === rIdx &&
-                            chessSelected[1] === cIdx;
-                          const isValid = chessLegalMoves.some(
-                            (m) => m.to[0] === rIdx && m.to[1] === cIdx
-                          );
-                          const isCapture =
-                            isValid &&
-                            (chessState.board[rIdx][cIdx] !== null ||
-                              chessLegalMoves.some(
-                                (m) => m.to[0] === rIdx && m.to[1] === cIdx && m.isEnPassant
-                              ));
-                          const isChecked = isKingChecked(rIdx, cIdx);
-                          const isLastMove =
-                            chessState.lastMove &&
-                            ((chessState.lastMove.from[0] === rIdx &&
-                              chessState.lastMove.from[1] === cIdx) ||
-                              (chessState.lastMove.to[0] === rIdx &&
-                                chessState.lastMove.to[1] === cIdx));
-                          const isHintSquare =
-                            chessHintMove &&
-                            ((chessHintMove.from[0] === rIdx && chessHintMove.from[1] === cIdx) ||
-                              (chessHintMove.to[0] === rIdx && chessHintMove.to[1] === cIdx));
-
-                          return (
+                  <div className="flex items-stretch gap-1">
+                    {evalBarVisible && (
+                      <div
+                        className="w-2.5 rounded overflow-hidden bg-slate-800 border border-slate-700/80 flex flex-col shrink-0 relative"
+                        title={`Position Eval: ${evalPawnText}`}
+                      >
+                        {chessFlipped ? (
+                          <>
                             <div
-                              key={`${rIdx}-${cIdx}`}
-                              onClick={() => handleChessSquareClick(rIdx, cIdx)}
-                              style={{
-                                backgroundColor: isDark ? currentTheme.dark : currentTheme.light,
-                              }}
-                              className={`aspect-square flex items-center justify-center relative cursor-pointer select-none transition-colors ${
-                                isSelected ? "ring-2 ring-amber-400 ring-inset" : ""
-                              } ${isLastMove && !isSelected ? currentTheme.highlight : ""} ${
-                                isHintSquare ? "ring-2 ring-emerald-400 ring-inset" : ""
-                              } ${isChecked ? currentTheme.checkColor : ""}`}
-                            >
-                              {vc === 0 && (
-                                <span
-                                  className="absolute top-0.5 left-1 text-[8px] font-bold select-none pointer-events-none opacity-65 leading-none"
-                                  style={{ color: isDark ? currentTheme.light : currentTheme.dark }}
-                                >
-                                  {8 - rIdx}
-                                </span>
-                              )}
-                              {vr === 7 && (
-                                <span
-                                  className="absolute bottom-0.5 right-1 text-[8px] font-bold select-none pointer-events-none opacity-65 leading-none"
-                                  style={{ color: isDark ? currentTheme.light : currentTheme.dark }}
-                                >
-                                  {String.fromCharCode(97 + cIdx)}
-                                </span>
-                              )}
+                              style={{ height: `${chessWhiteEvalPct}%` }}
+                              className="w-full bg-slate-100 transition-all duration-300"
+                            />
+                            <div className="flex-1 w-full bg-slate-900" />
+                          </>
+                        ) : (
+                          <>
+                            <div
+                              style={{ height: `${100 - chessWhiteEvalPct}%` }}
+                              className="w-full bg-slate-900 transition-all duration-300"
+                            />
+                            <div className="flex-1 w-full bg-slate-100" />
+                          </>
+                        )}
+                      </div>
+                    )}
 
-                              {piece && (
+                    <div className="relative flex-1 border border-slate-700/80 rounded-lg overflow-hidden bg-slate-950 p-1 shadow-inner">
+                      <div
+                        ref={chessBoardRef}
+                        className="grid grid-cols-8 gap-0 rounded overflow-hidden touch-none"
+                      >
+                        {Array.from({ length: 8 }, (_, vr) =>
+                          Array.from({ length: 8 }, (_, vc) => {
+                            const rIdx = chessFlipped ? 7 - vr : vr;
+                            const cIdx = chessFlipped ? 7 - vc : vc;
+                            const sqKey = `${rIdx}-${cIdx}`;
+                            const piece = chessDisplayBoard[rIdx]?.[cIdx] ?? null;
+                            const isDark = (rIdx + cIdx) % 2 === 1;
+                            const isReviewing = chessReviewPly !== null;
+                            const isSelected =
+                              !isReviewing &&
+                              chessSelected !== null &&
+                              chessSelected[0] === rIdx &&
+                              chessSelected[1] === cIdx;
+                            const isValid =
+                              !isReviewing &&
+                              chessLegalMoves.some((m) => m.to[0] === rIdx && m.to[1] === cIdx);
+                            const isCapture =
+                              isValid &&
+                              (chessState.board[rIdx][cIdx] !== null ||
+                                chessLegalMoves.some(
+                                  (m) => m.to[0] === rIdx && m.to[1] === cIdx && m.isEnPassant
+                                ));
+                            const isChecked = isKingChecked(rIdx, cIdx);
+                            const isLastMove =
+                              chessDisplayLastMove &&
+                              ((chessDisplayLastMove.from[0] === rIdx &&
+                                chessDisplayLastMove.from[1] === cIdx) ||
+                                (chessDisplayLastMove.to[0] === rIdx &&
+                                  chessDisplayLastMove.to[1] === cIdx));
+                            const isHintSquare =
+                              !isReviewing &&
+                              chessHintMove &&
+                              ((chessHintMove.from[0] === rIdx && chessHintMove.from[1] === cIdx) ||
+                                (chessHintMove.to[0] === rIdx && chessHintMove.to[1] === cIdx));
+                            const isPremoveSq =
+                              !isReviewing &&
+                              chessPremove &&
+                              ((chessPremove.from[0] === rIdx && chessPremove.from[1] === cIdx) ||
+                                (chessPremove.to[0] === rIdx && chessPremove.to[1] === cIdx));
+                            const isRightMarked = chessMarkedSquares.has(sqKey);
+                            const isDragOrigin =
+                              chessDrag?.active &&
+                              chessDrag.from[0] === rIdx &&
+                              chessDrag.from[1] === cIdx;
+                            const isDragHover =
+                              chessDrag?.active &&
+                              chessDrag.hoverSq?.[0] === rIdx &&
+                              chessDrag.hoverSq?.[1] === cIdx;
+
+                            const canGrabPiece =
+                              !isReviewing &&
+                              !chessState.winner &&
+                              !chessPendingPromo &&
+                              piece !== null &&
+                              (chessMode === "local"
+                                ? piece.color === chessState.turn
+                                : piece.color === chessPlayerColor);
+
+                            return (
+                              <div
+                                key={sqKey}
+                                onPointerDown={(e) => {
+                                  if (e.button !== 0 || !canGrabPiece || !piece) return;
+                                  setChessMarkedSquares((prev) => (prev.size > 0 ? new Set() : prev));
+                                  setChessDrag({
+                                    from: [rIdx, cIdx],
+                                    piece: { type: piece.type, color: piece.color },
+                                    startX: e.clientX,
+                                    startY: e.clientY,
+                                    curX: e.clientX,
+                                    curY: e.clientY,
+                                    active: false,
+                                    hoverSq: [rIdx, cIdx],
+                                  });
+                                }}
+                                onContextMenu={(e) => {
+                                  e.preventDefault();
+                                  if (chessPremove) {
+                                    setChessPremove(null);
+                                  }
+                                  setChessMarkedSquares((prev) => {
+                                    const next = new Set(prev);
+                                    if (next.has(sqKey)) next.delete(sqKey);
+                                    else next.add(sqKey);
+                                    return next;
+                                  });
+                                }}
+                                onClick={() => handleChessSquareClick(rIdx, cIdx)}
+                                style={{
+                                  backgroundColor: isDark ? currentTheme.dark : currentTheme.light,
+                                }}
+                                className={`aspect-square flex items-center justify-center relative select-none transition-colors ${
+                                  canGrabPiece ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
+                                } ${isSelected ? "bg-[#f6f669]/80" : ""} ${
+                                  isLastMove && !isSelected ? currentTheme.highlight : ""
+                                } ${isPremoveSq ? "bg-rose-500/45" : ""} ${
+                                  isRightMarked ? "bg-rose-500/55 ring-2 ring-rose-300/70 ring-inset" : ""
+                                } ${isHintSquare ? "ring-2 ring-emerald-400 ring-inset" : ""} ${
+                                  isDragHover ? "ring-2 ring-white/85 ring-inset" : ""
+                                } ${isChecked ? currentTheme.checkColor : ""}`}
+                              >
+                                {vc === 0 && (
+                                  <span
+                                    className="absolute top-0.5 left-1 text-[8px] font-bold select-none pointer-events-none opacity-65 leading-none"
+                                    style={{ color: isDark ? currentTheme.light : currentTheme.dark }}
+                                  >
+                                    {8 - rIdx}
+                                  </span>
+                                )}
+                                {vr === 7 && (
+                                  <span
+                                    className="absolute bottom-0.5 right-1 text-[8px] font-bold select-none pointer-events-none opacity-65 leading-none"
+                                    style={{ color: isDark ? currentTheme.light : currentTheme.dark }}
+                                  >
+                                    {String.fromCharCode(97 + cIdx)}
+                                  </span>
+                                )}
+
+                                {piece && !isDragOrigin && (
+                                  <img
+                                    src={`/chess/${piece.color}${piece.type.toUpperCase()}.svg`}
+                                    alt={`${piece.color} ${piece.type}`}
+                                    className={`w-[85%] h-[85%] object-contain select-none pointer-events-none transition-transform duration-150 ${
+                                      piece.color === "w"
+                                        ? "drop-shadow-[0_2px_3px_rgba(0,0,0,0.65)]"
+                                        : "drop-shadow-[0_0_1.5px_#ffffff] drop-shadow-[0_0_3px_rgba(255,255,255,0.85)] drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]"
+                                    }`}
+                                    draggable={false}
+                                  />
+                                )}
+
+                                {isValid && !isCapture && (
+                                  <div className="w-[30%] h-[30%] rounded-full bg-black/20 pointer-events-none" />
+                                )}
+                                {isValid && isCapture && (
+                                  <div className="absolute inset-[6%] rounded-full border-[3px] border-black/20 pointer-events-none" />
+                                )}
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+
+                      {/* Review Banner */}
+                      {chessReviewPly !== null && (
+                        <button
+                          onClick={() => setChessReviewPly(null)}
+                          className="absolute top-1.5 left-1/2 -translate-x-1/2 z-10 px-2 py-0.5 rounded-full bg-slate-900/90 border border-cyan-500/60 text-[8.5px] font-bold text-cyan-300 shadow cursor-pointer hover:bg-slate-800 whitespace-nowrap"
+                        >
+                          Ply {chessReviewPly}/{chessState.historyMoves.length} • Return to Live
+                        </button>
+                      )}
+
+                      {/* Pawn Promotion Picker Overlay */}
+                      {chessPendingPromo && (
+                        <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center gap-2 z-10">
+                          <span className="text-xs font-bold text-white">Promote Pawn</span>
+                          <div className="flex items-center gap-2">
+                            {(["q", "r", "b", "n"] as PromotionPieceType[]).map((pt) => (
+                              <button
+                                key={pt}
+                                onClick={() =>
+                                  commitChessMove({
+                                    from: chessPendingPromo.from,
+                                    to: chessPendingPromo.to,
+                                    promotion: pt,
+                                  })
+                                }
+                                className="w-10 h-10 rounded-lg bg-slate-800 hover:bg-cyan-500/25 border border-slate-600 hover:border-cyan-400 flex items-center justify-center cursor-pointer transition-all"
+                                title={pt.toUpperCase()}
+                              >
                                 <img
-                                  src={`/chess/${piece.color}${piece.type.toUpperCase()}.svg`}
-                                  alt={`${piece.color} ${piece.type}`}
-                                  className={`w-[85%] h-[85%] object-contain select-none pointer-events-none transition-transform duration-150 ${
-                                    piece.color === "w"
-                                      ? "drop-shadow-[0_2px_3px_rgba(0,0,0,0.65)]"
-                                      : "drop-shadow-[0_0_1.5px_#ffffff] drop-shadow-[0_0_3px_rgba(255,255,255,0.85)] drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]"
-                                  }`}
-                                  draggable={false}
+                                  src={`/chess/${chessState.turn}${pt.toUpperCase()}.svg`}
+                                  alt={pt}
+                                  className="w-7 h-7 object-contain"
                                 />
-                              )}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
-                              {isValid && !isCapture && (
-                                <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/90 shadow-sm ring-1 ring-emerald-600/50" />
-                              )}
-                              {isValid && isCapture && (
-                                <div className="absolute inset-0 border-2 border-red-500/90 bg-red-500/20" />
-                              )}
-                            </div>
-                          );
-                        })
+                      {/* Chess Game Over Overlay (suppressed while stepping moves) */}
+                      {chessState.winner && chessReviewPly === null && (
+                        <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-[1px] flex flex-col items-center justify-center p-3 text-center gap-1.5 z-10">
+                          <Trophy size={22} className="text-amber-400" />
+                          <h4 className="text-sm font-extrabold text-white">
+                            {chessState.winner === "draw"
+                              ? "Draw"
+                              : chessState.winner === "w"
+                              ? "White Wins!"
+                              : "Black Wins!"}
+                          </h4>
+                          <p className="text-[10px] text-slate-300">{chessState.winReason ?? chessState.status}</p>
+                          <div className="flex items-center gap-1.5 mt-1">
+                            <button
+                              onClick={() => startNewChessGame()}
+                              className="px-3 py-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-md text-[10px] font-bold cursor-pointer"
+                            >
+                              Play Again
+                            </button>
+                            <button
+                              onClick={handleCopyChessPGN}
+                              className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 rounded-md text-[10px] font-semibold cursor-pointer flex items-center gap-1"
+                            >
+                              {chessPgnCopied ? <Check size={10} className="text-emerald-400" /> : <Copy size={10} />}
+                              {chessPgnCopied ? "Copied" : "PGN"}
+                            </button>
+                          </div>
+                        </div>
                       )}
                     </div>
-
-                    {/* Pawn Promotion Picker Overlay */}
-                    {chessPendingPromo && (
-                      <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center gap-2 z-10">
-                        <span className="text-xs font-bold text-white">Promote Pawn</span>
-                        <div className="flex items-center gap-2">
-                          {(["q", "r", "b", "n"] as PromotionPieceType[]).map((pt) => (
-                            <button
-                              key={pt}
-                              onClick={() =>
-                                commitChessMove({
-                                  from: chessPendingPromo.from,
-                                  to: chessPendingPromo.to,
-                                  promotion: pt,
-                                })
-                              }
-                              className="w-11 h-11 rounded-lg bg-slate-800 hover:bg-cyan-500/25 border border-slate-600 hover:border-cyan-400 flex items-center justify-center cursor-pointer transition-all"
-                              title={pt.toUpperCase()}
-                            >
-                              <img
-                                src={`/chess/${chessState.turn}${pt.toUpperCase()}.svg`}
-                                alt={pt}
-                                className="w-8 h-8 object-contain"
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Chess Game Over Overlay */}
-                    {chessState.winner && (
-                      <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-[1px] flex flex-col items-center justify-center p-4 text-center gap-2 z-10">
-                        <Trophy size={24} className="text-amber-400" />
-                        <h4 className="text-sm font-extrabold text-white">
-                          {chessState.winner === "draw"
-                            ? "Draw"
-                            : chessState.winner === "w"
-                            ? "White Wins!"
-                            : "Black Wins!"}
-                        </h4>
-                        <p className="text-[11px] text-slate-300">{chessState.winReason ?? chessState.status}</p>
-                        <button
-                          onClick={() => startNewChessGame()}
-                          className="mt-1 px-4 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-lg text-[11px] font-bold cursor-pointer"
-                        >
-                          Play Again
-                        </button>
-                      </div>
-                    )}
                   </div>
 
+                  {/* Floating Dragged Piece */}
+                  {chessDrag?.active && (
+                    <img
+                      src={`/chess/${chessDrag.piece.color}${chessDrag.piece.type.toUpperCase()}.svg`}
+                      alt="dragging piece"
+                      style={{ left: chessDrag.curX, top: chessDrag.curY }}
+                      className="fixed w-8 h-8 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[120] drop-shadow-[0_6px_10px_rgba(0,0,0,0.65)]"
+                      draggable={false}
+                    />
+                  )}
+
                   {renderPlayerBar(bottomColor)}
+
+                  {/* Opening Name & Live Eval Strip */}
+                  <div className="flex items-center justify-between text-[8.5px] text-slate-400 px-0.5">
+                    <span className="truncate font-medium" title={chessOpeningName}>
+                      {chessOpeningName}
+                    </span>
+                    {evalBarVisible && (
+                      <span className="font-mono font-bold text-slate-300 shrink-0 ml-1">
+                        {evalPawnText}
+                      </span>
+                    )}
+                  </div>
                 </>
               );
             })()}
@@ -1676,7 +2109,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
               </div>
             </div>
 
-            {/* Action Buttons: Undo, Flip, Hint, Resign (compact icon-above-label) */}
+            {/* Action Buttons: Undo, Flip, Hint, Resign */}
             <div className="grid grid-cols-4 gap-1 text-[8px] font-bold">
               <button
                 onClick={handleChessUndo}
@@ -1698,6 +2131,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
               <button
                 onClick={handleChessHint}
                 disabled={
+                  chessReviewPly !== null ||
                   Boolean(chessState.winner) ||
                   chessCpuThinking ||
                   (chessMode === "cpu" && chessState.turn !== chessPlayerColor)
@@ -1719,22 +2153,135 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
               </button>
             </div>
 
-            {/* Move History Table */}
-            <div className="bg-slate-950/70 border border-slate-800 rounded-md p-1.5 h-[76px] overflow-y-auto text-[9px]">
+            {/* Compact History Toolbar: < > >| Steppers + Eval Toggle + PGN Copy */}
+            <div className="flex items-center justify-between gap-0.5 bg-slate-950/90 border border-slate-800 rounded-md px-1 py-0.5">
+              <div className="flex items-center gap-0.5">
+                <button
+                  onClick={() => setChessReviewPly(0)}
+                  disabled={chessState.historyMoves.length === 0 || chessReviewPly === 0}
+                  className="p-0.5 rounded hover:bg-slate-800 text-slate-400 hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                  title="Start of Game"
+                  aria-label="Start Position"
+                >
+                  <ChevronsLeft size={11} />
+                </button>
+                <button
+                  onClick={() =>
+                    setChessReviewPly((prev) => {
+                      const cur = prev === null ? chessState.historyMoves.length : prev;
+                      return Math.max(0, cur - 1);
+                    })
+                  }
+                  disabled={chessState.historyMoves.length === 0 || chessReviewPly === 0}
+                  className="p-0.5 rounded hover:bg-slate-800 text-slate-400 hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                  title="Previous Move (Left Arrow)"
+                  aria-label="Previous Move"
+                >
+                  <ChevronLeft size={11} />
+                </button>
+                <button
+                  onClick={() =>
+                    setChessReviewPly((prev) => {
+                      if (prev === null) return null;
+                      const next = prev + 1;
+                      return next >= chessState.historyMoves.length ? null : next;
+                    })
+                  }
+                  disabled={chessReviewPly === null}
+                  className="p-0.5 rounded hover:bg-slate-800 text-slate-400 hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                  title="Next Move (Right Arrow)"
+                  aria-label="Next Move"
+                >
+                  <ChevronRight size={11} />
+                </button>
+                <button
+                  onClick={() => setChessReviewPly(null)}
+                  disabled={chessReviewPly === null}
+                  className="p-0.5 rounded hover:bg-slate-800 text-slate-400 hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                  title="Jump to Live Position"
+                  aria-label="Live Position"
+                >
+                  <ChevronsRight size={11} />
+                </button>
+              </div>
+              <div className="flex items-center gap-0.5">
+                <button
+                  onClick={() => setChessShowEval((v) => !v)}
+                  className={`px-1 py-0.5 rounded text-[8px] font-bold flex items-center gap-0.5 cursor-pointer ${
+                    chessShowEval || Boolean(chessState.winner)
+                      ? "bg-cyan-500/20 text-cyan-300"
+                      : "text-slate-400 hover:text-white hover:bg-slate-800"
+                  }`}
+                  title="Toggle Evaluation Bar"
+                >
+                  <BarChart3 size={9} />
+                  Eval
+                </button>
+                <button
+                  onClick={handleCopyChessPGN}
+                  className="px-1 py-0.5 rounded text-[8px] font-bold text-slate-400 hover:text-white hover:bg-slate-800 flex items-center gap-0.5 cursor-pointer"
+                  title="Copy PGN"
+                >
+                  {chessPgnCopied ? <Check size={9} className="text-emerald-400" /> : <Copy size={9} />}
+                  {chessPgnCopied ? "OK" : "PGN"}
+                </button>
+              </div>
+            </div>
+
+            {/* Clickable Move History Table */}
+            <div className="bg-slate-950/70 border border-slate-800 rounded-md p-1.5 h-[62px] overflow-y-auto text-[9px]">
               {chessState.historyMoves.length === 0 ? (
-                <div className="text-slate-500 text-center py-4">No moves yet.</div>
+                <div className="text-slate-500 text-center py-3">No moves yet.</div>
               ) : (
                 <div className="grid grid-cols-[20px_1fr_1fr] gap-y-0.5 font-mono">
                   {Array.from(
                     { length: Math.ceil(chessState.historyMoves.length / 2) },
                     (_, i) => {
-                      const wMove = chessState.historyMoves[i * 2];
-                      const bMove = chessState.historyMoves[i * 2 + 1];
+                      const wIdx = i * 2;
+                      const bIdx = i * 2 + 1;
+                      const wMove = chessState.historyMoves[wIdx];
+                      const bMove = chessState.historyMoves[bIdx];
+                      const wActive =
+                        chessReviewPly === wIdx + 1 ||
+                        (chessReviewPly === null && wIdx === chessState.historyMoves.length - 1);
+                      const bActive =
+                        chessReviewPly === bIdx + 1 ||
+                        (chessReviewPly === null && bIdx === chessState.historyMoves.length - 1);
                       return (
                         <React.Fragment key={i}>
                           <span className="text-slate-500">{i + 1}.</span>
-                          <span className="text-slate-200 font-semibold">{wMove?.san ?? ""}</span>
-                          <span className="text-slate-400">{bMove?.san ?? ""}</span>
+                          <button
+                            onClick={() =>
+                              setChessReviewPly(
+                                wIdx + 1 >= chessState.historyMoves.length ? null : wIdx + 1
+                              )
+                            }
+                            className={`text-left px-0.5 rounded truncate cursor-pointer ${
+                              wActive
+                                ? "bg-cyan-500/25 text-cyan-300 font-bold"
+                                : "text-slate-200 font-semibold hover:bg-slate-800/80"
+                            }`}
+                          >
+                            {wMove?.san ?? ""}
+                          </button>
+                          {bMove ? (
+                            <button
+                              onClick={() =>
+                                setChessReviewPly(
+                                  bIdx + 1 >= chessState.historyMoves.length ? null : bIdx + 1
+                                )
+                              }
+                              className={`text-left px-0.5 rounded truncate cursor-pointer ${
+                                bActive
+                                  ? "bg-cyan-500/25 text-cyan-300 font-bold"
+                                  : "text-slate-400 hover:bg-slate-800/80"
+                              }`}
+                            >
+                              {bMove.san}
+                            </button>
+                          ) : (
+                            <span />
+                          )}
                         </React.Fragment>
                       );
                     }
@@ -1751,7 +2298,11 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                 <strong className="text-red-400">{chessStats.losses}</strong>
               </span>
               <span className="truncate text-right text-cyan-400 font-semibold">
-                {chessCpuThinking ? "Thinking..." : chessState.status}
+                {chessPremove
+                  ? "Premove queued..."
+                  : chessCpuThinking
+                  ? "Thinking..."
+                  : chessState.status}
               </span>
             </div>
             <button

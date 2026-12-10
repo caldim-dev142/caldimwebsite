@@ -28,6 +28,9 @@ export interface ChessMoveRecord {
   from: [number, number];
   to: [number, number];
   captured?: PieceType;
+  promotion?: PromotionPieceType;
+  isEnPassant?: boolean;
+  isCastle?: "k" | "q";
 }
 
 export interface ChessGameState {
@@ -88,24 +91,24 @@ export interface BoardThemeConfig {
 export const BOARD_THEMES: Record<BoardThemeKey, BoardThemeConfig> = {
   emerald: {
     name: "Tournament",
-    light: "#eaebd0",
-    dark: "#739552",
-    highlight: "bg-amber-400/40 ring-2 ring-amber-400 ring-inset",
-    checkColor: "bg-red-500/60 ring-2 ring-red-500 ring-inset animate-pulse",
+    light: "#eeeed2",
+    dark: "#769656",
+    highlight: "bg-[#f6f669]/65",
+    checkColor: "bg-red-500/65 ring-2 ring-red-500 ring-inset animate-pulse",
   },
   sapphire: {
     name: "Sapphire",
     light: "#dbeafe",
-    dark: "#334e68",
-    highlight: "bg-cyan-400/40 ring-2 ring-cyan-400 ring-inset",
-    checkColor: "bg-red-500/60 ring-2 ring-red-500 ring-inset animate-pulse",
+    dark: "#3b5998",
+    highlight: "bg-cyan-300/50",
+    checkColor: "bg-red-500/65 ring-2 ring-red-500 ring-inset animate-pulse",
   },
   walnut: {
     name: "Walnut",
     light: "#f0d9b5",
     dark: "#b58863",
-    highlight: "bg-amber-400/40 ring-2 ring-amber-400 ring-inset",
-    checkColor: "bg-red-500/60 ring-2 ring-red-500 ring-inset animate-pulse",
+    highlight: "bg-[#f6f669]/55",
+    checkColor: "bg-red-500/65 ring-2 ring-red-500 ring-inset animate-pulse",
   },
 };
 
@@ -642,7 +645,7 @@ export function applyChessMove(state: ChessGameState, move: ChessMove): ChessGam
   const nextHalfMove = piece.type === "p" || capturedType ? 0 : state.halfMoveClock + 1;
   const nextTurn: PieceColor = state.turn === "w" ? "b" : "w";
 
-  // Build SAN notation
+  // Build SAN notation with proper disambiguation
   let san = "";
   if (move.isCastle === "k") {
     san = "O-O";
@@ -655,7 +658,32 @@ export function applyChessMove(state: ChessGameState, move: ChessMove): ChessGam
       if (move.promotion) san += `=${move.promotion.toUpperCase()}`;
     } else {
       const pieceLetter = piece.type.toUpperCase();
-      san = `${pieceLetter}${capturedType ? "x" : ""}${dest}`;
+      let disambig = "";
+      const peers: [number, number][] = [];
+      for (let rr = 0; rr < 8; rr++) {
+        for (let cc = 0; cc < 8; cc++) {
+          if (rr === fr && cc === fc) continue;
+          const other = state.board[rr][cc];
+          if (other && other.color === piece.color && other.type === piece.type) {
+            const otherMoves = getLegalChessMovesForSquare(rr, cc, state.board, state.enPassantTarget);
+            if (otherMoves.some((om) => om.to[0] === tr && om.to[1] === tc)) {
+              peers.push([rr, cc]);
+            }
+          }
+        }
+      }
+      if (peers.length > 0) {
+        const sameFile = peers.some(([, pc]) => pc === fc);
+        const sameRank = peers.some(([pr]) => pr === fr);
+        if (!sameFile) {
+          disambig = String.fromCharCode(97 + fc);
+        } else if (!sameRank) {
+          disambig = String(8 - fr);
+        } else {
+          disambig = `${String.fromCharCode(97 + fc)}${8 - fr}`;
+        }
+      }
+      san = `${pieceLetter}${disambig}${capturedType ? "x" : ""}${dest}`;
     }
   }
 
@@ -720,6 +748,9 @@ export function applyChessMove(state: ChessGameState, move: ChessMove): ChessGam
         from: [fr, fc],
         to: [tr, tc],
         captured: capturedType,
+        promotion: move.promotion,
+        isEnPassant: move.isEnPassant,
+        isCastle: move.isCastle,
       },
     ],
     lastMove: { from: [fr, fc], to: [tr, tc] },
@@ -815,12 +846,210 @@ function scoreMoveOrder(board: ChessBoard, move: ChessMove): number {
   return s;
 }
 
+const CHESS_OPENINGS: { name: string; moves: string[] }[] = [
+  { name: "Starting Position", moves: [] },
+  { name: "King's Pawn", moves: ["e4"] },
+  { name: "Open Game", moves: ["e4", "e5"] },
+  { name: "King's Gambit", moves: ["e4", "e5", "f4"] },
+  { name: "Vienna Game", moves: ["e4", "e5", "Nc3"] },
+  { name: "Petrov's Defense", moves: ["e4", "e5", "Nf3", "Nf6"] },
+  { name: "Philidor Defense", moves: ["e4", "e5", "Nf3", "d6"] },
+  { name: "Scotch Game", moves: ["e4", "e5", "Nf3", "Nc6", "d4"] },
+  { name: "Four Knights Game", moves: ["e4", "e5", "Nf3", "Nc6", "Nc3", "Nf6"] },
+  { name: "Italian Game", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4"] },
+  { name: "Giuoco Piano", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5"] },
+  { name: "Italian: Two Knights", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6"] },
+  { name: "Ruy Lopez", moves: ["e4", "e5", "Nf3", "Nc6", "Bb5"] },
+  { name: "Ruy Lopez: Morphy", moves: ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6"] },
+  { name: "Ruy Lopez: Berlin", moves: ["e4", "e5", "Nf3", "Nc6", "Bb5", "Nf6"] },
+  { name: "Sicilian Defense", moves: ["e4", "c5"] },
+  { name: "Sicilian: Alapin", moves: ["e4", "c5", "c3"] },
+  { name: "Sicilian: Closed", moves: ["e4", "c5", "Nc3"] },
+  { name: "Sicilian: Open", moves: ["e4", "c5", "Nf3", "d6", "d4"] },
+  { name: "Sicilian: Najdorf", moves: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6"] },
+  { name: "Sicilian: Dragon", moves: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "g6"] },
+  { name: "French Defense", moves: ["e4", "e6"] },
+  { name: "French: Classical", moves: ["e4", "e6", "d4", "d5", "Nc3"] },
+  { name: "French: Tarrasch", moves: ["e4", "e6", "d4", "d5", "Nd2"] },
+  { name: "French: Advance", moves: ["e4", "e6", "d4", "d5", "e5"] },
+  { name: "Caro-Kann Defense", moves: ["e4", "c6"] },
+  { name: "Caro-Kann: Classical", moves: ["e4", "c6", "d4", "d5", "Nc3"] },
+  { name: "Scandinavian Defense", moves: ["e4", "d5"] },
+  { name: "Pirc Defense", moves: ["e4", "d6", "d4", "Nf6"] },
+  { name: "Queen's Pawn", moves: ["d4"] },
+  { name: "Closed Game", moves: ["d4", "d5"] },
+  { name: "Queen's Gambit", moves: ["d4", "d5", "c4"] },
+  { name: "Queen's Gambit Declined", moves: ["d4", "d5", "c4", "e6"] },
+  { name: "Slav Defense", moves: ["d4", "d5", "c4", "c6"] },
+  { name: "London System", moves: ["d4", "d5", "Nf3", "Nf6", "Bf4"] },
+  { name: "London System", moves: ["d4", "Nf6", "Nf3", "e6", "Bf4"] },
+  { name: "Indian Defense", moves: ["d4", "Nf6"] },
+  { name: "Nimzo-Indian Defense", moves: ["d4", "Nf6", "c4", "e6", "Nc3", "Bb4"] },
+  { name: "Queen's Indian Defense", moves: ["d4", "Nf6", "c4", "e6", "Nf3", "b6"] },
+  { name: "King's Indian Defense", moves: ["d4", "Nf6", "c4", "g6", "Nc3", "Bg7"] },
+  { name: "Grunfeld Defense", moves: ["d4", "Nf6", "c4", "g6", "Nc3", "d5"] },
+  { name: "English Opening", moves: ["c4"] },
+  { name: "English: Symmetrical", moves: ["c4", "c5"] },
+  { name: "English: Reversed Sicilian", moves: ["c4", "e5"] },
+  { name: "Reti Opening", moves: ["Nf3"] },
+  { name: "Reti: King's Indian Attack", moves: ["Nf3", "d5", "g3"] },
+];
+
+export function detectChessOpening(historyMoves: ChessMoveRecord[]): string {
+  const played = historyMoves.map((m) => m.san.replace(/[+#]$/, ""));
+  let bestMatch = "Starting Position";
+  let bestLen = -1;
+  for (const op of CHESS_OPENINGS) {
+    if (op.moves.length > played.length) continue;
+    let matches = true;
+    for (let i = 0; i < op.moves.length; i++) {
+      if (op.moves[i] !== played[i]) {
+        matches = false;
+        break;
+      }
+    }
+    if (matches && op.moves.length > bestLen) {
+      bestLen = op.moves.length;
+      bestMatch = op.name;
+    }
+  }
+  return bestMatch;
+}
+
+export function replayChessMoves(
+  historyMoves: ChessMoveRecord[],
+  upToPly: number
+): {
+  board: ChessBoard;
+  turn: PieceColor;
+  lastMove: { from: [number, number]; to: [number, number] } | null;
+  inCheck: boolean;
+  evalCp: number;
+} {
+  let simState = createInitialChessState("");
+  const clampedPly = Math.max(0, Math.min(upToPly, historyMoves.length));
+  for (let i = 0; i < clampedPly; i++) {
+    const rec = historyMoves[i];
+    const promoMatch = rec.san.match(/=([QRBN])/);
+    const inferredPromo =
+      rec.promotion ??
+      (promoMatch ? (promoMatch[1].toLowerCase() as PromotionPieceType) : undefined);
+    const inferredCastle: "k" | "q" | undefined =
+      rec.isCastle ??
+      (rec.san.startsWith("O-O-O") ? "q" : rec.san.startsWith("O-O") ? "k" : undefined);
+    const legalForSquare = getLegalChessMovesForSquare(
+      rec.from[0],
+      rec.from[1],
+      simState.board,
+      simState.enPassantTarget
+    );
+    const matched =
+      legalForSquare.find(
+        (m) =>
+          m.to[0] === rec.to[0] &&
+          m.to[1] === rec.to[1] &&
+          (inferredPromo ? m.promotion === inferredPromo : true) &&
+          (inferredCastle ? m.isCastle === inferredCastle : true)
+      ) ?? {
+        from: rec.from,
+        to: rec.to,
+        promotion: inferredPromo,
+        isEnPassant: rec.isEnPassant,
+        isCastle: inferredCastle,
+      };
+    simState = applyChessMove(simState, matched);
+  }
+  return {
+    board: simState.board,
+    turn: simState.turn,
+    lastMove: simState.lastMove,
+    inCheck: isKingInCheck(simState.turn, simState.board),
+    evalCp: evaluateChessBoard(simState.board),
+  };
+}
+
+export function buildChessPGN(
+  state: ChessGameState,
+  mode: ChessMode,
+  playerColor: PieceColor,
+  difficulty: ChessDifficulty
+): string {
+  const whiteName =
+    mode === "local" ? "Player White" : playerColor === "w" ? "CALDIM User" : `CALDIM CPU (${DIFFICULTY_LABELS[difficulty]})`;
+  const blackName =
+    mode === "local" ? "Player Black" : playerColor === "b" ? "CALDIM User" : `CALDIM CPU (${DIFFICULTY_LABELS[difficulty]})`;
+  const result =
+    state.winner === "w"
+      ? "1-0"
+      : state.winner === "b"
+      ? "0-1"
+      : state.winner === "draw"
+      ? "1/2-1/2"
+      : "*";
+  const opening = detectChessOpening(state.historyMoves);
+  const movetextParts: string[] = [];
+  for (let i = 0; i < state.historyMoves.length; i += 2) {
+    const moveNo = Math.floor(i / 2) + 1;
+    const wSan = state.historyMoves[i]?.san ?? "";
+    const bSan = state.historyMoves[i + 1]?.san;
+    movetextParts.push(bSan ? `${moveNo}. ${wSan} ${bSan}` : `${moveNo}. ${wSan}`);
+  }
+  const body = movetextParts.length > 0 ? `${movetextParts.join(" ")} ${result}` : result;
+  return [
+    `[Event "CALDIM Arcade Chess"]`,
+    `[Site "CALDIM"]`,
+    `[White "${whiteName}"]`,
+    `[Black "${blackName}"]`,
+    `[Opening "${opening}"]`,
+    `[Result "${result}"]`,
+    "",
+    body,
+  ].join("\n");
+}
+
+function pickOpeningBookMove(state: ChessGameState, legalMoves: ChessMove[]): ChessMove | null {
+  const played = state.historyMoves.map((m) => m.san.replace(/[+#]$/, ""));
+  if (played.length >= 8) return null;
+
+  const candidateNextSans = new Set<string>();
+  for (const op of CHESS_OPENINGS) {
+    if (op.moves.length <= played.length) continue;
+    let matches = true;
+    for (let i = 0; i < played.length; i++) {
+      if (op.moves[i] !== played[i]) {
+        matches = false;
+        break;
+      }
+    }
+    if (matches) {
+      candidateNextSans.add(op.moves[played.length]);
+    }
+  }
+  if (candidateNextSans.size === 0) return null;
+
+  const matchingMoves: ChessMove[] = [];
+  for (const move of legalMoves) {
+    const nextState = applyChessMove(state, move);
+    const sanPlayed = nextState.historyMoves[nextState.historyMoves.length - 1]?.san.replace(/[+#]$/, "");
+    if (sanPlayed && candidateNextSans.has(sanPlayed)) {
+      matchingMoves.push(move);
+    }
+  }
+  if (matchingMoves.length === 0) return null;
+  return matchingMoves[Math.floor(Math.random() * matchingMoves.length)];
+}
+
 /**
- * Alpha-Beta minimax search returning the best legal move for the active color in `state`.
+ * Alpha-Beta minimax search with Quiescence captures + Iterative Deepening time budget.
  */
 export function findBestChessMove(state: ChessGameState, difficulty: ChessDifficulty): ChessMove | null {
   const moves = getAllLegalMoves(state.turn, state.board, state.enPassantTarget);
   if (moves.length === 0) return null;
+
+  if (difficulty >= 3) {
+    const bookMove = pickOpeningBookMove(state, moves);
+    if (bookMove) return bookMove;
+  }
 
   const isMaximizing = state.turn === "w";
 
@@ -837,17 +1066,86 @@ export function findBestChessMove(state: ChessGameState, difficulty: ChessDiffic
   }
 
   if (difficulty === 2) {
-    if (Math.random() < 0.25) {
+    if (Math.random() < 0.22) {
       return moves[Math.floor(Math.random() * moves.length)];
     }
   }
 
-  const depth = difficulty === 2 ? 1 : difficulty === 3 ? 2 : difficulty === 4 ? 3 : 3;
+  const targetDepth = difficulty === 2 ? 1 : difficulty === 3 ? 2 : difficulty === 4 ? 3 : 4;
+  const maxNodes = difficulty === 5 ? 30000 : difficulty === 4 ? 14000 : 7000;
+  const timeBudgetMs = difficulty === 5 ? 240 : difficulty === 4 ? 140 : 80;
+  const startMs = typeof performance !== "undefined" ? performance.now() : Date.now();
   let nodes = 0;
-  const maxNodes = difficulty === 5 ? 18000 : 8000;
+  let aborted = false;
+
+  const checkTimeOrNodes = () => {
+    nodes++;
+    if (nodes >= maxNodes) {
+      aborted = true;
+      return true;
+    }
+    if ((nodes & 255) === 0) {
+      const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+      if (nowMs - startMs > timeBudgetMs) {
+        aborted = true;
+        return true;
+      }
+    }
+    return false;
+  };
 
   const orderMoves = (board: ChessBoard, list: ChessMove[]): ChessMove[] =>
     [...list].sort((a, b) => scoreMoveOrder(board, b) - scoreMoveOrder(board, a));
+
+  const quiescence = (
+    board: ChessBoard,
+    turn: PieceColor,
+    ep: [number, number] | null,
+    alpha: number,
+    beta: number,
+    maximizing: boolean,
+    qDepth: number
+  ): number => {
+    if (checkTimeOrNodes()) return evaluateChessBoard(board);
+    const standPat = evaluateChessBoard(board);
+    if (qDepth <= 0) return standPat;
+
+    if (maximizing) {
+      if (standPat >= beta) return beta;
+      if (standPat > alpha) alpha = standPat;
+      const tactical = orderMoves(
+        board,
+        getAllLegalMoves(turn, board, ep).filter(
+          (m) => Boolean(board[m.to[0]][m.to[1]] || m.isEnPassant || m.promotion)
+        )
+      );
+      for (const m of tactical) {
+        if (aborted) break;
+        const nextBoard = applyMoveOnBoard(board, m);
+        const val = quiescence(nextBoard, "b", null, alpha, beta, false, qDepth - 1);
+        if (val >= beta) return beta;
+        if (val > alpha) alpha = val;
+      }
+      return alpha;
+    } else {
+      if (standPat <= alpha) return alpha;
+      if (standPat < beta) beta = standPat;
+      const tactical = orderMoves(
+        board,
+        getAllLegalMoves(turn, board, ep).filter(
+          (m) => Boolean(board[m.to[0]][m.to[1]] || m.isEnPassant || m.promotion)
+        )
+      );
+      for (const m of tactical) {
+        if (aborted) break;
+        const nextBoard = applyMoveOnBoard(board, m);
+        const val = quiescence(nextBoard, "w", null, alpha, beta, true, qDepth - 1);
+        if (val <= alpha) return alpha;
+        if (val < beta) beta = val;
+      }
+      return beta;
+    }
+  };
 
   const alphaBeta = (
     board: ChessBoard,
@@ -858,8 +1156,13 @@ export function findBestChessMove(state: ChessGameState, difficulty: ChessDiffic
     beta: number,
     maximizing: boolean
   ): number => {
-    nodes++;
-    if (d <= 0 || nodes >= maxNodes) {
+    if (checkTimeOrNodes()) {
+      return evaluateChessBoard(board);
+    }
+    if (d <= 0) {
+      if (difficulty >= 3) {
+        return quiescence(board, turn, ep, alpha, beta, maximizing, difficulty >= 5 ? 4 : 2);
+      }
       return evaluateChessBoard(board);
     }
 
@@ -876,6 +1179,7 @@ export function findBestChessMove(state: ChessGameState, difficulty: ChessDiffic
     if (maximizing) {
       let maxEval = -Infinity;
       for (const m of legal) {
+        if (aborted) break;
         const piece = board[m.from[0]][m.from[1]];
         const nextEp: [number, number] | null =
           piece?.type === "p" && Math.abs(m.to[0] - m.from[0]) === 2
@@ -891,6 +1195,7 @@ export function findBestChessMove(state: ChessGameState, difficulty: ChessDiffic
     } else {
       let minEval = Infinity;
       for (const m of legal) {
+        if (aborted) break;
         const piece = board[m.from[0]][m.from[1]];
         const nextEp: [number, number] | null =
           piece?.type === "p" && Math.abs(m.to[0] - m.from[0]) === 2
@@ -906,40 +1211,53 @@ export function findBestChessMove(state: ChessGameState, difficulty: ChessDiffic
     }
   };
 
-  const ordered = orderMoves(state.board, moves);
+  let ordered = orderMoves(state.board, moves);
   let bestMove = ordered[0];
-  let bestScore = isMaximizing ? -Infinity : Infinity;
-  let alpha = -Infinity;
-  let beta = Infinity;
 
-  for (const m of ordered) {
-    const piece = state.board[m.from[0]][m.from[1]];
-    const nextEp: [number, number] | null =
-      piece?.type === "p" && Math.abs(m.to[0] - m.from[0]) === 2
-        ? [(m.from[0] + m.to[0]) / 2, m.from[1]]
-        : null;
-    const nextBoard = applyMoveOnBoard(state.board, m);
-    const nextTurn: PieceColor = isMaximizing ? "b" : "w";
-    let val = alphaBeta(nextBoard, nextTurn, nextEp, depth - 1, alpha, beta, !isMaximizing);
+  for (let depth = 1; depth <= targetDepth; depth++) {
+    let iterBest = ordered[0];
+    let iterBestScore = isMaximizing ? -Infinity : Infinity;
+    let alpha = -Infinity;
+    let beta = Infinity;
+    aborted = false;
 
-    if (difficulty === 2) {
-      val += Math.random() * 24 - 12;
-    } else if (difficulty === 3) {
-      val += Math.random() * 6 - 3;
+    for (const m of ordered) {
+      if (aborted && depth > 1) break;
+      const piece = state.board[m.from[0]][m.from[1]];
+      const nextEp: [number, number] | null =
+        piece?.type === "p" && Math.abs(m.to[0] - m.from[0]) === 2
+          ? [(m.from[0] + m.to[0]) / 2, m.from[1]]
+          : null;
+      const nextBoard = applyMoveOnBoard(state.board, m);
+      const nextTurn: PieceColor = isMaximizing ? "b" : "w";
+      let val = alphaBeta(nextBoard, nextTurn, nextEp, depth - 1, alpha, beta, !isMaximizing);
+
+      if (depth === targetDepth) {
+        if (difficulty === 2) val += Math.random() * 24 - 12;
+        else if (difficulty === 3) val += Math.random() * 6 - 3;
+      }
+
+      if (isMaximizing) {
+        if (val > iterBestScore) {
+          iterBestScore = val;
+          iterBest = m;
+        }
+        if (val > alpha) alpha = val;
+      } else {
+        if (val < iterBestScore) {
+          iterBestScore = val;
+          iterBest = m;
+        }
+        if (val < beta) beta = val;
+      }
     }
 
-    if (isMaximizing) {
-      if (val > bestScore) {
-        bestScore = val;
-        bestMove = m;
-      }
-      if (val > alpha) alpha = val;
+    if (!aborted || depth === 1) {
+      bestMove = iterBest;
+      // Move bestMove to front for next iterative deepening pass
+      ordered = [iterBest, ...ordered.filter((m) => m !== iterBest)];
     } else {
-      if (val < bestScore) {
-        bestScore = val;
-        bestMove = m;
-      }
-      if (val < beta) beta = val;
+      break;
     }
   }
 
@@ -950,7 +1268,7 @@ export function findBestChessMove(state: ChessGameState, difficulty: ChessDiffic
 let chessAudioCtx: AudioContext | null = null;
 
 export function playChessSound(
-  kind: "move" | "capture" | "check" | "castle" | "gameOver",
+  kind: "move" | "capture" | "check" | "castle" | "gameOver" | "premove",
   enabled: boolean
 ): void {
   if (!enabled || typeof window === "undefined") return;
@@ -983,6 +1301,8 @@ export function playChessSound(
 
     if (kind === "move") {
       tone(320, 0.06, 0, "triangle", 0.05);
+    } else if (kind === "premove") {
+      tone(520, 0.035, 0, "sine", 0.025);
     } else if (kind === "capture") {
       tone(220, 0.08, 0, "sawtooth", 0.045);
       tone(140, 0.09, 0.03, "triangle", 0.04);
