@@ -1,7 +1,66 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { X, RotateCcw, Award, ShieldAlert, Gamepad2, XCircle, AlertCircle, Undo2, Eraser, Pencil, Lightbulb, Pause, Play, Trophy } from "lucide-react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import {
+  X,
+  RotateCcw,
+  Award,
+  ShieldAlert,
+  Gamepad2,
+  XCircle,
+  Undo2,
+  Eraser,
+  Pencil,
+  Lightbulb,
+  Pause,
+  Play,
+  Trophy,
+  Zap,
+  Sparkles,
+  Calendar,
+  BarChart3,
+  Settings,
+  Volume2,
+  VolumeX,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Flame,
+} from "lucide-react";
+import {
+  SudokuDifficulty,
+  SudokuThemeKey,
+  SudokuGameMode,
+  SudokuSettings,
+  SudokuStatsMap,
+  SudokuDailyData,
+  SmartHintResult,
+  SUDOKU_DIFFICULTY_ORDER,
+  SUDOKU_DIFFICULTIES,
+  SUDOKU_THEMES,
+  createDefaultSudokuStats,
+  createEmptyNotesGrid,
+  cloneSudokuBoard,
+  cloneSudokuNotes,
+  formatSudokuTime,
+  getTodayDateKey,
+  getDailyDifficultyForDate,
+  isValidSudokuPlace,
+  generateSudoku,
+  checkSudokuConflicts,
+  clearPeerNotes,
+  getCompletedUnitsAtCell,
+  findSmartSudokuHint,
+  playSudokuSound,
+  loadSudokuSettings,
+  saveSudokuSettings,
+  loadSudokuStats,
+  saveSudokuStats,
+  loadSudokuDaily,
+  saveSudokuDaily,
+  loadSavedSudokuGame,
+  saveActiveSudokuGame,
+} from "@/lib/sudoku";
 
 // --- Types & Constants for CHESS ---
 type PieceType = "p" | "r" | "n" | "b" | "q" | "k";
@@ -163,167 +222,7 @@ const KING_TABLE = [
   [ 20, 30, 10,  0,  0, 10, 30, 20]
 ];
 
-// --- Programmatic Sudoku Generator Functions ---
-type SudokuDifficulty = "easy" | "medium" | "hard" | "expert";
-
-const SUDOKU_DIFFICULTIES: Record<
-  SudokuDifficulty,
-  { label: string; shortLabel: string; cellsToRemove: number }
-> = {
-  easy: { label: "Easy", shortLabel: "Easy", cellsToRemove: 36 },
-  medium: { label: "Medium", shortLabel: "Med", cellsToRemove: 46 },
-  hard: { label: "Hard", shortLabel: "Hard", cellsToRemove: 56 },
-  expert: { label: "Expert", shortLabel: "Exp", cellsToRemove: 60 },
-};
-
-const SUDOKU_BEST_TIME_KEY = "caldim_sudoku_best_times_v1";
-
-function createEmptyNotesGrid(): number[][][] {
-  return Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => []));
-}
-
-function cloneSudokuBoard(grid: number[][]): number[][] {
-  return grid.map((row) => [...row]);
-}
-
-function cloneSudokuNotes(notes: number[][][]): number[][][] {
-  return notes.map((row) => row.map((cell) => [...cell]));
-}
-
-function formatSudokuTime(totalSeconds: number): string {
-  const mins = Math.floor(totalSeconds / 60);
-  const secs = totalSeconds % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-}
-
-function readSudokuBestTimes(): Partial<Record<SudokuDifficulty, number>> {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = window.localStorage.getItem(SUDOKU_BEST_TIME_KEY);
-    return raw ? (JSON.parse(raw) as Partial<Record<SudokuDifficulty, number>>) : {};
-  } catch {
-    return {};
-  }
-}
-
-function writeSudokuBestTimes(bestTimes: Partial<Record<SudokuDifficulty, number>>): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(SUDOKU_BEST_TIME_KEY, JSON.stringify(bestTimes));
-  } catch {
-    // Ignore storage quota/privacy mode errors
-  }
-}
-
-function isValidSudokuPlace(grid: number[][], r: number, c: number, val: number): boolean {
-  for (let i = 0; i < 9; i++) {
-    if (grid[r][i] === val) return false;
-    if (grid[i][c] === val) return false;
-    const boxR = Math.floor(r / 3) * 3 + Math.floor(i / 3);
-    const boxC = Math.floor(c / 3) * 3 + (i % 3);
-    if (grid[boxR][boxC] === val) return false;
-  }
-  return true;
-}
-
-function fillSudokuGrid(grid: number[][]): boolean {
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
-      if (grid[r][c] === 0) {
-        const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
-        for (const val of nums) {
-          if (isValidSudokuPlace(grid, r, c, val)) {
-            grid[r][c] = val;
-            if (fillSudokuGrid(grid)) return true;
-            grid[r][c] = 0;
-          }
-        }
-        return false;
-      }
-    }
-  }
-  return true;
-}
-
-function hasUniqueSudokuSolution(puzzle: number[][]): boolean {
-  const grid = puzzle.map(row => [...row]);
-  let solutions = 0;
-  let steps = 0;
-  const maxSteps = 5000;
-
-  const solve = (): boolean => {
-    if (++steps > maxSteps) return true;
-
-    let bestR = -1;
-    let bestC = -1;
-    let bestCandidates: number[] = [];
-
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 9; c++) {
-        if (grid[r][c] !== 0) continue;
-        const candidates: number[] = [];
-        for (let val = 1; val <= 9; val++) {
-          if (isValidSudokuPlace(grid, r, c, val)) candidates.push(val);
-        }
-        if (candidates.length === 0) return false;
-        if (bestR === -1 || candidates.length < bestCandidates.length) {
-          bestR = r;
-          bestC = c;
-          bestCandidates = candidates;
-          if (bestCandidates.length === 1) break;
-        }
-      }
-      if (bestR !== -1 && bestCandidates.length === 1) break;
-    }
-
-    if (bestR === -1) {
-      solutions++;
-      return solutions >= 2;
-    }
-
-    for (const val of bestCandidates) {
-      grid[bestR][bestC] = val;
-      if (solve()) return true;
-      grid[bestR][bestC] = 0;
-    }
-    return false;
-  };
-
-  solve();
-  return steps <= maxSteps && solutions === 1;
-}
-
-function generateSudoku(difficulty: SudokuDifficulty = "hard"): { puzzle: number[][]; solution: number[][] } {
-  const solution = Array(9).fill(null).map(() => Array(9).fill(0));
-  fillSudokuGrid(solution);
-
-  const puzzle = solution.map(row => [...row]);
-  const positions: [number, number][] = [];
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
-      positions.push([r, c]);
-    }
-  }
-  for (let i = positions.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [positions[i], positions[j]] = [positions[j], positions[i]];
-  }
-
-  let removed = 0;
-  const targetRemovals = SUDOKU_DIFFICULTIES[difficulty].cellsToRemove;
-  for (const [r, c] of positions) {
-    if (removed >= targetRemovals) break;
-    const backup = puzzle[r][c];
-    puzzle[r][c] = 0;
-    if (hasUniqueSudokuSolution(puzzle)) {
-      removed++;
-    } else {
-      puzzle[r][c] = backup;
-    }
-  }
-
-  return { puzzle, solution };
-}
+// Sudoku engine, types, themes, daily challenge, and storage helpers live in @/lib/sudoku.
 
 interface GameCenterProps {
   onClose: () => void;
@@ -965,173 +864,321 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     setChessLastMove(null);
   };
 
-  // --- SUDOKU STATE & LOGIC ---
-  const [sudokuDifficulty, setSudokuDifficulty] = useState<SudokuDifficulty>("hard");
-  const [initialSudoku] = useState(() => generateSudoku("hard"));
-  const [sudokuPuzzleState, setSudokuPuzzleState] = useState<number[][]>(() => initialSudoku.puzzle);
-  const [sudokuSolutionState, setSudokuSolutionState] = useState<number[][]>(() => initialSudoku.solution);
-  const [sudokuBoard, setSudokuBoard] = useState<number[][]>(() => cloneSudokuBoard(initialSudoku.puzzle));
-  const [sudokuNotes, setSudokuNotes] = useState<number[][][]>(() => createEmptyNotesGrid());
+  // --- SUDOKU STATE & LOGIC (Sudoku.com Full Architecture) ---
+  const [sudokuSettings, setSudokuSettings] = useState<SudokuSettings>(() => loadSudokuSettings());
+  const [sudokuStats, setSudokuStats] = useState<SudokuStatsMap>(() => loadSudokuStats());
+  const [sudokuDaily, setSudokuDaily] = useState<SudokuDailyData>(() => loadSudokuDaily());
+  const [sudokuSubView, setSudokuSubView] = useState<"board" | "daily" | "stats" | "settings">("board");
+  const [sudokuStatsTab, setSudokuStatsTab] = useState<SudokuDifficulty>("hard");
+  const [sudokuDailyMonth, setSudokuDailyMonth] = useState<{ year: number; month: number }>(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() };
+  });
+
+  const [initialSudokuSession] = useState(() => {
+    const saved = loadSavedSudokuGame();
+    if (saved) return saved;
+    const generated = generateSudoku("hard");
+    return {
+      mode: "classic" as SudokuGameMode,
+      dailyDate: null as string | null,
+      difficulty: "hard" as SudokuDifficulty,
+      puzzle: generated.puzzle,
+      solution: generated.solution,
+      board: cloneSudokuBoard(generated.puzzle),
+      notes: createEmptyNotesGrid(),
+      mistakes: 0,
+      hintsLeft: 3,
+      score: 0,
+      scoredCells: [] as string[],
+      elapsed: 0,
+      lastCorrectElapsed: 0,
+      winner: false,
+      gameOver: false,
+    };
+  });
+
+  const [sudokuMode, setSudokuMode] = useState<SudokuGameMode>(() => initialSudokuSession.mode);
+  const [sudokuDailyDate, setSudokuDailyDate] = useState<string | null>(() => initialSudokuSession.dailyDate);
+  const [sudokuDifficulty, setSudokuDifficulty] = useState<SudokuDifficulty>(() => initialSudokuSession.difficulty);
+  const [sudokuPuzzleState, setSudokuPuzzleState] = useState<number[][]>(() => initialSudokuSession.puzzle);
+  const [sudokuSolutionState, setSudokuSolutionState] = useState<number[][]>(() => initialSudokuSession.solution);
+  const [sudokuBoard, setSudokuBoard] = useState<number[][]>(() => initialSudokuSession.board);
+  const [sudokuNotes, setSudokuNotes] = useState<number[][][]>(() => initialSudokuSession.notes);
   const [sudokuHistory, setSudokuHistory] = useState<{ board: number[][]; notes: number[][][] }[]>([]);
   const [sudokuNotesMode, setSudokuNotesMode] = useState(false);
-  const [sudokuSelected, setSudokuSelected] = useState<[number, number] | null>(null);
-  const [sudokuConflicts, setSudokuConflicts] = useState<Set<string>>(new Set());
-  const [sudokuStatus, setSudokuStatus] = useState<string>("Select a cell to start.");
-  const [sudokuWinner, setSudokuWinner] = useState(false);
-  const [sudokuMistakes, setSudokuMistakes] = useState(0);
-  const [sudokuHintsLeft, setSudokuHintsLeft] = useState(3);
-  const [sudokuElapsed, setSudokuElapsed] = useState(0);
-  const [sudokuPaused, setSudokuPaused] = useState(false);
-  const [sudokuGameOver, setSudokuGameOver] = useState(false);
-  const [sudokuBestTimes, setSudokuBestTimes] = useState<Partial<Record<SudokuDifficulty, number>>>(() =>
-    readSudokuBestTimes()
+  const [sudokuFastMode, setSudokuFastMode] = useState(false);
+  const [sudokuFastDigit, setSudokuFastDigit] = useState<number | null>(null);
+  const [sudokuShowNewMenu, setSudokuShowNewMenu] = useState(false);
+  const [sudokuSelected, setSudokuSelected] = useState<[number, number] | null>([0, 0]);
+  const [sudokuConflicts, setSudokuConflicts] = useState<Set<string>>(() =>
+    checkSudokuConflicts(initialSudokuSession.board)
   );
+  const [sudokuStatus, setSudokuStatus] = useState<string>(
+    initialSudokuSession.elapsed > 0 ? "Resumed saved game." : "Select a cell to begin."
+  );
+  const [sudokuStartToast, setSudokuStartToast] = useState<string | null>(null);
+  const [sudokuWinner, setSudokuWinner] = useState(() => initialSudokuSession.winner);
+  const [sudokuMistakes, setSudokuMistakes] = useState(() => initialSudokuSession.mistakes);
+  const [sudokuLastMistakeCell, setSudokuLastMistakeCell] = useState<[number, number] | null>(null);
+  const [sudokuHintsLeft, setSudokuHintsLeft] = useState(() => initialSudokuSession.hintsLeft);
+  const [sudokuScore, setSudokuScore] = useState(() => initialSudokuSession.score);
+  const [sudokuScoredCells, setSudokuScoredCells] = useState<Set<string>>(
+    () => new Set(initialSudokuSession.scoredCells)
+  );
+  const [sudokuLastCorrectElapsed, setSudokuLastCorrectElapsed] = useState(
+    () => initialSudokuSession.lastCorrectElapsed
+  );
+  const [sudokuElapsed, setSudokuElapsed] = useState(() => initialSudokuSession.elapsed);
+  const [sudokuPaused, setSudokuPaused] = useState(false);
+  const [sudokuGameOver, setSudokuGameOver] = useState(() => initialSudokuSession.gameOver);
   const [sudokuNewBest, setSudokuNewBest] = useState(false);
+  const [sudokuStartedRecorded, setSudokuStartedRecorded] = useState(() => initialSudokuSession.elapsed > 0);
+  const [sudokuFlashCells, setSudokuFlashCells] = useState<Set<string>>(() => new Set());
+  const [sudokuActiveHint, setSudokuActiveHint] = useState<SmartHintResult | null>(null);
+  const [sudokuHintStep, setSudokuHintStep] = useState(0);
+
+  const sudokuTheme = SUDOKU_THEMES[sudokuSettings.theme];
+
+  const updateSudokuSetting = <K extends keyof SudokuSettings>(key: K, value: SudokuSettings[K]) => {
+    setSudokuSettings((prev) => {
+      const next = { ...prev, [key]: value };
+      saveSudokuSettings(next);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    saveActiveSudokuGame({
+      mode: sudokuMode,
+      dailyDate: sudokuDailyDate,
+      difficulty: sudokuDifficulty,
+      puzzle: sudokuPuzzleState,
+      solution: sudokuSolutionState,
+      board: sudokuBoard,
+      notes: sudokuNotes,
+      mistakes: sudokuMistakes,
+      hintsLeft: sudokuHintsLeft,
+      score: sudokuScore,
+      scoredCells: Array.from(sudokuScoredCells),
+      elapsed: sudokuElapsed,
+      lastCorrectElapsed: sudokuLastCorrectElapsed,
+      winner: sudokuWinner,
+      gameOver: sudokuGameOver,
+    });
+  }, [
+    sudokuMode,
+    sudokuDailyDate,
+    sudokuDifficulty,
+    sudokuPuzzleState,
+    sudokuSolutionState,
+    sudokuBoard,
+    sudokuNotes,
+    sudokuMistakes,
+    sudokuHintsLeft,
+    sudokuScore,
+    sudokuScoredCells,
+    sudokuElapsed,
+    sudokuLastCorrectElapsed,
+    sudokuWinner,
+    sudokuGameOver,
+  ]);
+
+  const markDifficultyStarted = useCallback(
+    (diff: SudokuDifficulty) => {
+      if (sudokuStartedRecorded) return;
+      setSudokuStartedRecorded(true);
+      setSudokuStats((prev) => {
+        const cur = prev[diff];
+        const next: SudokuStatsMap = {
+          ...prev,
+          [diff]: { ...cur, started: cur.started + 1 },
+        };
+        saveSudokuStats(next);
+        return next;
+      });
+    },
+    [sudokuStartedRecorded]
+  );
 
   const startNewSudokuGame = useCallback(
-    (difficulty: SudokuDifficulty = sudokuDifficulty) => {
-      const { puzzle, solution } = generateSudoku(difficulty);
+    (difficulty: SudokuDifficulty = sudokuDifficulty, dailyDateKey: string | null = null) => {
+      const mode: SudokuGameMode = dailyDateKey ? "daily" : "classic";
+      const { puzzle, solution } = generateSudoku(difficulty, dailyDateKey ?? undefined);
+      setSudokuMode(mode);
+      setSudokuDailyDate(dailyDateKey);
+      setSudokuDifficulty(difficulty);
       setSudokuPuzzleState(puzzle);
       setSudokuSolutionState(solution);
       setSudokuBoard(cloneSudokuBoard(puzzle));
       setSudokuNotes(createEmptyNotesGrid());
       setSudokuHistory([]);
-      setSudokuSelected(null);
+      setSudokuSelected([0, 0]);
+      setSudokuFastDigit(null);
+      setSudokuShowNewMenu(false);
+      setSudokuSubView("board");
       setSudokuConflicts(new Set());
-      setSudokuStatus("Select a cell to start.");
+      setSudokuStatus(dailyDateKey ? `Daily Challenge (${dailyDateKey})` : "Select a cell to begin.");
+      setSudokuStartToast(SUDOKU_DIFFICULTIES[difficulty].solveRate);
       setSudokuWinner(false);
       setSudokuMistakes(0);
+      setSudokuLastMistakeCell(null);
       setSudokuHintsLeft(3);
+      setSudokuScore(0);
+      setSudokuScoredCells(new Set());
+      setSudokuLastCorrectElapsed(0);
       setSudokuElapsed(0);
       setSudokuPaused(false);
       setSudokuGameOver(false);
       setSudokuNewBest(false);
+      setSudokuStartedRecorded(false);
+      setSudokuFlashCells(new Set());
+      setSudokuActiveHint(null);
+      setSudokuHintStep(0);
     },
     [sudokuDifficulty]
   );
+
+  const startDailyChallenge = (dateKey: string) => {
+    const diff = getDailyDifficultyForDate(dateKey);
+    startNewSudokuGame(diff, dateKey);
+  };
 
   const restartSameSudokuBoard = useCallback(() => {
     setSudokuBoard(cloneSudokuBoard(sudokuPuzzleState));
     setSudokuNotes(createEmptyNotesGrid());
     setSudokuHistory([]);
-    setSudokuSelected(null);
+    setSudokuSelected([0, 0]);
+    setSudokuFastDigit(null);
+    setSudokuShowNewMenu(false);
+    setSudokuSubView("board");
     setSudokuConflicts(new Set());
-    setSudokuStatus("Board reset. Good luck!");
+    setSudokuStatus("Board restarted.");
+    setSudokuStartToast(null);
     setSudokuWinner(false);
     setSudokuMistakes(0);
+    setSudokuLastMistakeCell(null);
     setSudokuHintsLeft(3);
+    setSudokuScore(0);
+    setSudokuScoredCells(new Set());
+    setSudokuLastCorrectElapsed(0);
     setSudokuElapsed(0);
     setSudokuPaused(false);
     setSudokuGameOver(false);
     setSudokuNewBest(false);
+    setSudokuFlashCells(new Set());
+    setSudokuActiveHint(null);
+    setSudokuHintStep(0);
   }, [sudokuPuzzleState]);
+
+  useEffect(() => {
+    if (!sudokuStartToast) return;
+    const t = setTimeout(() => setSudokuStartToast(null), 3500);
+    return () => clearTimeout(t);
+  }, [sudokuStartToast]);
 
   const handleSudokuDifficultyChange = (diff: SudokuDifficulty) => {
     setSudokuDifficulty(diff);
-    startNewSudokuGame(diff);
+    startNewSudokuGame(diff, null);
   };
 
   useEffect(() => {
-    if (activeTab !== "sudoku" || sudokuPaused || sudokuWinner || sudokuGameOver) return;
+    if (
+      activeTab !== "sudoku" ||
+      sudokuSubView !== "board" ||
+      sudokuPaused ||
+      sudokuWinner ||
+      sudokuGameOver
+    ) {
+      return;
+    }
     const interval = setInterval(() => {
       setSudokuElapsed((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(interval);
-  }, [activeTab, sudokuPaused, sudokuWinner, sudokuGameOver]);
+  }, [activeTab, sudokuSubView, sudokuPaused, sudokuWinner, sudokuGameOver]);
 
-  const checkSudokuConflicts = (grid: number[][]) => {
-    const conflictCells = new Set<string>();
-    
-    for (let r = 0; r < 9; r++) {
-      const seen = new Map<number, number[]>();
-      for (let c = 0; c < 9; c++) {
-        const val = grid[r][c];
-        if (val !== 0) {
-          if (!seen.has(val)) seen.set(val, []);
-          seen.get(val)!.push(c);
-        }
+  const triggerCompletionFlash = useCallback((cells: string[]) => {
+    if (cells.length === 0) return;
+    setSudokuFlashCells(new Set(cells));
+    setTimeout(() => {
+      setSudokuFlashCells(new Set());
+    }, 700);
+  }, []);
+
+  const recordSudokuWin = useCallback(
+    (scoreBeforeWin: number, mistakesCount: number, hintsRemaining: number) => {
+      const completionBonus = 300;
+      const timeBonus = Math.max(0, 500 - sudokuElapsed);
+      const noMistakeBonus = mistakesCount === 0 ? 150 : 0;
+      const noHintBonus = hintsRemaining === 3 ? 100 : 0;
+      const finalScore = scoreBeforeWin + completionBonus + timeBonus + noMistakeBonus + noHintBonus;
+
+      setSudokuScore(finalScore);
+      setSudokuWinner(true);
+      setSudokuStatus("Congratulations! Puzzle solved.");
+      playSudokuSound("win", sudokuSettings.soundEnabled);
+
+      const currentBestTime = sudokuStats[sudokuDifficulty].bestTime;
+      if (currentBestTime === null || sudokuElapsed < currentBestTime) {
+        setSudokuNewBest(true);
       }
-      for (const cols of Array.from(seen.values())) {
-        if (cols.length > 1) {
-          cols.forEach((c: number) => conflictCells.add(`${r}-${c}`));
-        }
+
+      setSudokuStats((prev) => {
+        const cur = prev[sudokuDifficulty];
+        const nextStarted = sudokuStartedRecorded ? cur.started : cur.started + 1;
+        const nextStreak = cur.currentStreak + 1;
+        const next: SudokuStatsMap = {
+          ...prev,
+          [sudokuDifficulty]: {
+            started: nextStarted,
+            won: cur.won + 1,
+            bestTime: cur.bestTime === null ? sudokuElapsed : Math.min(cur.bestTime, sudokuElapsed),
+            totalWinTime: cur.totalWinTime + sudokuElapsed,
+            bestScore: Math.max(cur.bestScore, finalScore),
+            currentStreak: nextStreak,
+            bestStreak: Math.max(cur.bestStreak, nextStreak),
+          },
+        };
+        saveSudokuStats(next);
+        return next;
+      });
+      setSudokuStartedRecorded(true);
+
+      if (sudokuMode === "daily" && sudokuDailyDate) {
+        setSudokuDaily((prev) => {
+          if (prev.completedDates.includes(sudokuDailyDate)) return prev;
+          const completedDates = [...prev.completedDates, sudokuDailyDate].sort();
+          const nextStreak = prev.currentStreak + 1;
+          const next: SudokuDailyData = {
+            completedDates,
+            currentStreak: nextStreak,
+            bestStreak: Math.max(prev.bestStreak, nextStreak),
+          };
+          saveSudokuDaily(next);
+          return next;
+        });
       }
-    }
-
-    for (let c = 0; c < 9; c++) {
-      const seen = new Map<number, number[]>();
-      for (let r = 0; r < 9; r++) {
-        const val = grid[r][c];
-        if (val !== 0) {
-          if (!seen.has(val)) seen.set(val, []);
-          seen.get(val)!.push(r);
-        }
-      }
-      for (const rows of Array.from(seen.values())) {
-        if (rows.length > 1) {
-          rows.forEach((r: number) => conflictCells.add(`${r}-${c}`));
-        }
-      }
-    }
-
-    for (let blockR = 0; blockR < 3; blockR++) {
-      for (let blockC = 0; blockC < 3; blockC++) {
-        const seen = new Map<number, [number, number][]>();
-        for (let r = 0; r < 3; r++) {
-          for (let c = 0; c < 3; c++) {
-            const currR = blockR * 3 + r;
-            const currC = blockC * 3 + c;
-            const val = grid[currR][currC];
-            if (val !== 0) {
-              if (!seen.has(val)) seen.set(val, []);
-              seen.get(val)!.push([currR, currC]);
-            }
-          }
-        }
-        for (const coords of Array.from(seen.values())) {
-          if (coords.length > 1) {
-            coords.forEach(([ar, ac]: [number, number]) => conflictCells.add(`${ar}-${ac}`));
-          }
-        }
-      }
-    }
-    return conflictCells;
-  };
-
-  const clearPeerNotes = (notes: number[][][], r: number, c: number, val: number) => {
-    const boxStartR = Math.floor(r / 3) * 3;
-    const boxStartC = Math.floor(c / 3) * 3;
-    for (let i = 0; i < 9; i++) {
-      notes[r][i] = notes[r][i].filter((n) => n !== val);
-      notes[i][c] = notes[i][c].filter((n) => n !== val);
-      const br = boxStartR + Math.floor(i / 3);
-      const bc = boxStartC + (i % 3);
-      notes[br][bc] = notes[br][bc].filter((n) => n !== val);
-    }
-  };
-
-  const recordSudokuWin = useCallback(() => {
-    setSudokuWinner(true);
-    setSudokuStatus("Puzzle solved!");
-    const currentBest = sudokuBestTimes[sudokuDifficulty];
-    if (currentBest === undefined || sudokuElapsed < currentBest) {
-      const updated = { ...sudokuBestTimes, [sudokuDifficulty]: sudokuElapsed };
-      setSudokuBestTimes(updated);
-      writeSudokuBestTimes(updated);
-      setSudokuNewBest(true);
-    }
-  }, [sudokuBestTimes, sudokuDifficulty, sudokuElapsed]);
-
-  const handleSudokuCellClick = (r: number, c: number) => {
-    if (sudokuWinner || sudokuGameOver || sudokuPaused) return;
-    setSudokuSelected([r, c]);
-  };
+    },
+    [
+      sudokuElapsed,
+      sudokuSettings.soundEnabled,
+      sudokuStats,
+      sudokuDifficulty,
+      sudokuStartedRecorded,
+      sudokuMode,
+      sudokuDailyDate,
+    ]
+  );
 
   const setSudokuVal = useCallback(
     (r: number, c: number, val: number) => {
       if ((sudokuPuzzleState[r] && sudokuPuzzleState[r][c] !== 0) || sudokuWinner || sudokuGameOver || sudokuPaused) {
         return;
       }
+
+      markDifficultyStarted(sudokuDifficulty);
+      setSudokuActiveHint(null);
 
       if (sudokuNotesMode && val !== 0) {
         if (sudokuBoard[r]?.[c] !== 0) return;
@@ -1146,6 +1193,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
           : [...existing, val].sort((a, b) => a - b);
         setSudokuNotes(newNotes);
         setSudokuStatus(`Note ${val} ${existing.includes(val) ? "removed" : "added"}.`);
+        playSudokuSound("note", sudokuSettings.soundEnabled);
         return;
       }
 
@@ -1163,16 +1211,44 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       newGrid[r][c] = val;
       newNotes[r][c] = [];
 
+      const basePoints = SUDOKU_DIFFICULTIES[sudokuDifficulty].basePoints;
       const isCorrectEntry =
         val !== 0 && sudokuSolutionState[r] && val === sudokuSolutionState[r][c];
+      const isWrongEntry =
+        val !== 0 &&
+        val !== prevVal &&
+        sudokuSolutionState[r] &&
+        val !== sudokuSolutionState[r][c];
+
+      let nextScore = sudokuScore;
+      const cellKey = `${r}-${c}`;
       if (isCorrectEntry) {
-        clearPeerNotes(newNotes, r, c, val);
+        if (sudokuSettings.autoRemoveNotes) {
+          clearPeerNotes(newNotes, r, c, val);
+        }
+        if (!sudokuScoredCells.has(cellKey)) {
+          const delta = Math.max(0, sudokuElapsed - sudokuLastCorrectElapsed);
+          const speedRatio = Math.max(0, 1 - delta / 15);
+          const earned = Math.round(basePoints * (1 + speedRatio));
+          nextScore += earned;
+          setSudokuScore(nextScore);
+          setSudokuLastCorrectElapsed(sudokuElapsed);
+          setSudokuScoredCells((prev) => {
+            const next = new Set(prev);
+            next.add(cellKey);
+            return next;
+          });
+        }
+      } else if (isWrongEntry && sudokuSettings.autoCheckMistakes) {
+        nextScore = Math.max(0, sudokuScore - Math.round(basePoints * 0.6));
+        setSudokuScore(nextScore);
+        setSudokuLastMistakeCell([r, c]);
       }
 
       const newConflicts = checkSudokuConflicts(newGrid);
 
       let currentMistakes = sudokuMistakes;
-      if (val !== 0 && val !== prevVal && sudokuSolutionState[r] && val !== sudokuSolutionState[r][c]) {
+      if (isWrongEntry && sudokuSettings.autoCheckMistakes) {
         currentMistakes = sudokuMistakes + 1;
         setSudokuMistakes(currentMistakes);
       }
@@ -1188,23 +1264,49 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
         }
       }
 
+      const completedFlash = isCorrectEntry
+        ? getCompletedUnitsAtCell(sudokuBoard, newGrid, sudokuSolutionState, r, c)
+        : [];
+
       setSudokuBoard(newGrid);
       setSudokuNotes(newNotes);
       setSudokuConflicts(newConflicts);
 
-      if (currentMistakes >= 3) {
+      if (sudokuSettings.mistakeLimitEnabled && currentMistakes >= 3) {
         setSudokuGameOver(true);
         setSudokuStatus("Game Over! 3 mistakes made.");
+        playSudokuSound("error", sudokuSettings.soundEnabled);
+        setSudokuStats((prev) => {
+          const cur = prev[sudokuDifficulty];
+          const next: SudokuStatsMap = {
+            ...prev,
+            [sudokuDifficulty]: { ...cur, currentStreak: 0 },
+          };
+          saveSudokuStats(next);
+          return next;
+        });
       } else if (full && matches && newConflicts.size === 0) {
-        recordSudokuWin();
-      } else if (val !== 0 && val !== prevVal && sudokuSolutionState[r] && val !== sudokuSolutionState[r][c]) {
-        setSudokuStatus(`Wrong entry! Mistakes: ${currentMistakes}/3`);
+        triggerCompletionFlash(completedFlash);
+        recordSudokuWin(nextScore, currentMistakes, sudokuHintsLeft);
+      } else if (isWrongEntry && sudokuSettings.autoCheckMistakes) {
+        playSudokuSound("error", sudokuSettings.soundEnabled);
+        setSudokuStatus(
+          sudokuSettings.mistakeLimitEnabled ? `Mistake (${currentMistakes}/3)` : `Mistake #${currentMistakes}`
+        );
       } else if (newConflicts.size > 0) {
-        setSudokuStatus("Conflict detected!");
+        playSudokuSound("error", sudokuSettings.soundEnabled);
+        setSudokuStatus("Duplicate conflict in row, column, or box.");
       } else if (val === 0) {
-        setSudokuStatus("Cell cleared.");
+        setSudokuStatus("Cell erased.");
       } else {
-        setSudokuStatus("Good move! Keep going.");
+        if (completedFlash.length > 0) {
+          triggerCompletionFlash(completedFlash);
+          playSudokuSound("unitComplete", sudokuSettings.soundEnabled);
+          setSudokuStatus("Section completed!");
+        } else {
+          playSudokuSound("place", sudokuSettings.soundEnabled);
+          setSudokuStatus("Nice move!");
+        }
       }
     },
     [
@@ -1217,9 +1319,76 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
       sudokuGameOver,
       sudokuPaused,
       sudokuMistakes,
+      sudokuSettings,
+      sudokuDifficulty,
+      sudokuScore,
+      sudokuScoredCells,
+      sudokuElapsed,
+      sudokuLastCorrectElapsed,
+      sudokuHintsLeft,
+      markDifficultyStarted,
+      triggerCompletionFlash,
       recordSudokuWin,
     ]
   );
+
+  const handleSudokuCellClick = (r: number, c: number) => {
+    if (sudokuWinner || sudokuGameOver || sudokuPaused) return;
+    setSudokuSelected([r, c]);
+    if (sudokuFastMode && sudokuFastDigit !== null && sudokuPuzzleState[r]?.[c] === 0) {
+      setSudokuVal(r, c, sudokuFastDigit);
+    }
+  };
+
+  const handleSudokuSecondChance = () => {
+    if (!sudokuGameOver) return;
+    if (sudokuLastMistakeCell) {
+      const [mr, mc] = sudokuLastMistakeCell;
+      if (sudokuPuzzleState[mr]?.[mc] === 0 && sudokuBoard[mr]?.[mc] !== sudokuSolutionState[mr]?.[mc]) {
+        const nextGrid = cloneSudokuBoard(sudokuBoard);
+        nextGrid[mr][mc] = 0;
+        setSudokuBoard(nextGrid);
+        setSudokuConflicts(checkSudokuConflicts(nextGrid));
+      }
+    }
+    setSudokuMistakes(2);
+    setSudokuGameOver(false);
+    setSudokuStatus("Second chance! One mistake remaining.");
+  };
+
+  const handleSudokuAutoNotes = useCallback(() => {
+    if (sudokuWinner || sudokuGameOver || sudokuPaused) return;
+    markDifficultyStarted(sudokuDifficulty);
+    setSudokuHistory((prev) => [
+      ...prev.slice(-49),
+      { board: cloneSudokuBoard(sudokuBoard), notes: cloneSudokuNotes(sudokuNotes) },
+    ]);
+    const nextNotes = createEmptyNotesGrid();
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (sudokuBoard[r]?.[c] !== 0) continue;
+        const candidates: number[] = [];
+        for (let val = 1; val <= 9; val++) {
+          if (isValidSudokuPlace(sudokuBoard, r, c, val)) {
+            candidates.push(val);
+          }
+        }
+        nextNotes[r][c] = candidates;
+      }
+    }
+    setSudokuNotes(nextNotes);
+    setSudokuStatus("Auto-notes populated.");
+    playSudokuSound("note", sudokuSettings.soundEnabled);
+  }, [
+    sudokuBoard,
+    sudokuNotes,
+    sudokuWinner,
+    sudokuGameOver,
+    sudokuPaused,
+    sudokuDifficulty,
+    sudokuSettings.soundEnabled,
+    markDifficultyStarted,
+  ]);
 
   const handleSudokuUndo = useCallback(() => {
     if (sudokuHistory.length === 0 || sudokuWinner || sudokuGameOver || sudokuPaused) return;
@@ -1228,7 +1397,8 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     setSudokuBoard(prev.board);
     setSudokuNotes(prev.notes);
     setSudokuConflicts(checkSudokuConflicts(prev.board));
-    setSudokuStatus("Undid last move.");
+    setSudokuActiveHint(null);
+    setSudokuStatus("Move undone.");
   }, [sudokuHistory, sudokuWinner, sudokuGameOver, sudokuPaused]);
 
   const handleSudokuErase = useCallback(() => {
@@ -1237,42 +1407,12 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     setSudokuVal(r, c, 0);
   }, [sudokuSelected, sudokuWinner, sudokuGameOver, sudokuPaused, setSudokuVal]);
 
-  const handleSudokuHint = useCallback(() => {
-    if (sudokuHintsLeft <= 0 || sudokuWinner || sudokuGameOver || sudokuPaused) return;
+  const applyActiveSudokuHint = useCallback(() => {
+    if (!sudokuActiveHint || sudokuWinner || sudokuGameOver || sudokuPaused) return;
 
-    let target: [number, number] | null = null;
-    if (sudokuSelected) {
-      const [sr, sc] = sudokuSelected;
-      if (
-        sudokuPuzzleState[sr]?.[sc] === 0 &&
-        sudokuBoard[sr]?.[sc] !== sudokuSolutionState[sr]?.[sc]
-      ) {
-        target = [sr, sc];
-      }
-    }
-
-    if (!target) {
-      let fewestCandidates = 10;
-      for (let r = 0; r < 9; r++) {
-        for (let c = 0; c < 9; c++) {
-          if (sudokuPuzzleState[r]?.[c] !== 0) continue;
-          if (sudokuBoard[r]?.[c] === sudokuSolutionState[r]?.[c]) continue;
-          let count = 0;
-          for (let v = 1; v <= 9; v++) {
-            if (isValidSudokuPlace(sudokuBoard, r, c, v)) count++;
-          }
-          if (count < fewestCandidates) {
-            fewestCandidates = count;
-            target = [r, c];
-          }
-        }
-      }
-    }
-
-    if (!target) return;
-    const [tr, tc] = target;
-    const answer = sudokuSolutionState[tr]?.[tc];
-    if (!answer) return;
+    const hint = sudokuActiveHint;
+    markDifficultyStarted(sudokuDifficulty);
+    const [tr, tc] = hint.cell;
 
     setSudokuHistory((prev) => [
       ...prev.slice(-49),
@@ -1281,18 +1421,35 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
 
     const newGrid = cloneSudokuBoard(sudokuBoard);
     const newNotes = cloneSudokuNotes(sudokuNotes);
-    newGrid[tr][tc] = answer;
+    newGrid[tr][tc] = hint.value;
     newNotes[tr][tc] = [];
-    clearPeerNotes(newNotes, tr, tc, answer);
+    if (sudokuSettings.autoRemoveNotes) {
+      clearPeerNotes(newNotes, tr, tc, hint.value);
+    }
 
     const newConflicts = checkSudokuConflicts(newGrid);
-    const remainingHints = sudokuHintsLeft - 1;
+    const remainingHints = Math.max(0, sudokuHintsLeft - 1);
+    const completedFlash = getCompletedUnitsAtCell(sudokuBoard, newGrid, sudokuSolutionState, tr, tc);
+
+    const cellKey = `${tr}-${tc}`;
+    let nextScore = sudokuScore;
+    if (!sudokuScoredCells.has(cellKey)) {
+      nextScore += SUDOKU_DIFFICULTIES[sudokuDifficulty].basePoints;
+      setSudokuScore(nextScore);
+      setSudokuScoredCells((prev) => {
+        const next = new Set(prev);
+        next.add(cellKey);
+        return next;
+      });
+    }
 
     setSudokuBoard(newGrid);
     setSudokuNotes(newNotes);
     setSudokuConflicts(newConflicts);
     setSudokuHintsLeft(remainingHints);
     setSudokuSelected([tr, tc]);
+    setSudokuActiveHint(null);
+    setSudokuHintStep(0);
 
     let full = true;
     let matches = true;
@@ -1306,21 +1463,62 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     }
 
     if (full && matches && newConflicts.size === 0) {
-      recordSudokuWin();
+      triggerCompletionFlash(completedFlash);
+      recordSudokuWin(nextScore, sudokuMistakes, remainingHints);
     } else {
-      setSudokuStatus(`Hint placed (${remainingHints} left).`);
+      if (completedFlash.length > 0) {
+        triggerCompletionFlash(completedFlash);
+        playSudokuSound("unitComplete", sudokuSettings.soundEnabled);
+      } else {
+        playSudokuSound("place", sudokuSettings.soundEnabled);
+      }
+      setSudokuStatus(`${hint.technique} applied (${remainingHints} hints left).`);
     }
+  }, [
+    sudokuActiveHint,
+    sudokuWinner,
+    sudokuGameOver,
+    sudokuPaused,
+    markDifficultyStarted,
+    sudokuDifficulty,
+    sudokuBoard,
+    sudokuNotes,
+    sudokuSettings.autoRemoveNotes,
+    sudokuSettings.soundEnabled,
+    sudokuHintsLeft,
+    sudokuSolutionState,
+    sudokuScore,
+    sudokuScoredCells,
+    sudokuMistakes,
+    triggerCompletionFlash,
+    recordSudokuWin,
+  ]);
+
+  const handleSudokuHint = useCallback(() => {
+    if (sudokuHintsLeft <= 0 || sudokuWinner || sudokuGameOver || sudokuPaused) return;
+    if (sudokuActiveHint) {
+      applyActiveSudokuHint();
+      return;
+    }
+
+    const hint = findSmartSudokuHint(sudokuBoard, sudokuPuzzleState, sudokuSolutionState, sudokuSelected);
+    if (!hint) return;
+
+    setSudokuActiveHint(hint);
+    setSudokuHintStep(0);
+    setSudokuSelected(hint.cell);
+    setSudokuStatus(`${hint.technique}: ${hint.explanation}`);
   }, [
     sudokuHintsLeft,
     sudokuWinner,
     sudokuGameOver,
     sudokuPaused,
-    sudokuSelected,
-    sudokuPuzzleState,
+    sudokuActiveHint,
+    applyActiveSudokuHint,
     sudokuBoard,
+    sudokuPuzzleState,
     sudokuSolutionState,
-    sudokuNotes,
-    recordSudokuWin,
+    sudokuSelected,
   ]);
 
   useEffect(() => {
@@ -1398,11 +1596,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
     handleSudokuHint,
   ]);
 
-  const resetSudoku = () => {
-    startNewSudokuGame();
-  };
-
-  const sudokuDigitRemaining = React.useMemo(() => {
+  const sudokuDigitRemaining = useMemo(() => {
     const counts = Array(10).fill(0);
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
@@ -1426,7 +1620,11 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
   const currentTheme = BOARD_THEMES[boardTheme];
 
   return (
-    <div className="absolute bottom-[75px] right-0 w-[316px] bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-3.5 flex flex-col gap-2.5 font-sans text-slate-200 select-none animate-in fade-in slide-in-from-bottom-5 duration-200">
+    <div
+      className={`absolute bottom-[75px] right-0 max-w-[calc(100vw-24px)] bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-3.5 flex flex-col gap-2.5 font-sans text-slate-200 select-none animate-in fade-in slide-in-from-bottom-5 duration-200 transition-[width] ${
+        activeTab === "sudoku" ? "w-[344px] sm:w-[548px]" : "w-[316px]"
+      }`}
+    >
       
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -1631,336 +1829,1011 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
           </div>
         </div>
       ) : (
-        /* SUDOKU VIEW */
-        <div className="flex flex-col gap-2.5">
-          {/* Difficulty Row */}
-          <div className="flex items-center justify-between px-0.5 text-[10px]">
-            <div className="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800">
-              {(["easy", "medium", "hard", "expert"] as SudokuDifficulty[]).map((diff) => (
-                <button
-                  key={diff}
-                  onClick={() => handleSudokuDifficultyChange(diff)}
-                  className={`px-1.5 py-0.5 rounded text-[9px] font-bold transition-all cursor-pointer ${
-                    sudokuDifficulty === diff
-                      ? "bg-cyan-500 text-slate-950 font-black shadow-sm"
-                      : "text-slate-400 hover:text-white hover:bg-slate-800"
-                  }`}
+        /* SUDOKU.COM EXACT 100% REPLICA VIEW */
+        <div
+          style={{ backgroundColor: sudokuTheme.surfaceBg, color: sudokuTheme.givenText }}
+          className="rounded-xl p-3 flex flex-col gap-2.5 shadow-inner border border-slate-300/60"
+        >
+          {/* Top Bar: Difficulty Strip + Score & Streak + Utility Icons */}
+          <div
+            style={{ borderColor: sudokuTheme.divider }}
+            className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b"
+          >
+            <div className="flex items-center gap-0.5 flex-wrap">
+              <span className="text-[11px] font-medium mr-1" style={{ color: "#94a3b7" }}>
+                Difficulty:
+              </span>
+              {sudokuMode === "daily" ? (
+                <span
+                  style={{ backgroundColor: sudokuTheme.pillActiveBg, color: sudokuTheme.accentText }}
+                  className="px-2 py-0.5 rounded-[5px] text-[11px] font-medium flex items-center gap-1"
                 >
-                  {SUDOKU_DIFFICULTIES[diff].shortLabel}
-                </button>
-              ))}
-            </div>
-
-            {/* Mistakes & Timer + Pause */}
-            <div className="flex items-center gap-1.5">
-              <div
-                className="flex items-center gap-1 bg-slate-950 px-1.5 py-0.5 rounded-md border border-slate-800"
-                title="Mistakes"
-              >
-                <span className="text-[9px] text-slate-400">Err</span>
-                <span className={`text-[9px] font-bold ${sudokuMistakes > 0 ? "text-red-400" : "text-slate-300"}`}>
-                  {sudokuMistakes}/3
+                  <Calendar size={11} />
+                  Daily ({sudokuDailyDate}) • {SUDOKU_DIFFICULTIES[sudokuDifficulty].label}
                 </span>
-              </div>
-              <div className="flex items-center gap-1 bg-slate-950 px-1.5 py-0.5 rounded-md border border-slate-800">
-                <span className="text-[9px] font-mono font-semibold text-slate-300">
-                  {formatSudokuTime(sudokuElapsed)}
-                </span>
-                <button
-                  onClick={() => setSudokuPaused((p) => !p)}
-                  disabled={sudokuWinner || sudokuGameOver}
-                  className="text-slate-400 hover:text-cyan-400 disabled:opacity-30 cursor-pointer"
-                  title={sudokuPaused ? "Resume (P)" : "Pause (P)"}
-                  aria-label={sudokuPaused ? "Resume Sudoku" : "Pause Sudoku"}
-                >
-                  {sudokuPaused ? <Play size={10} /> : <Pause size={10} />}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* 9x9 Sudoku Grid */}
-          <div className="relative border border-slate-700/80 rounded-lg overflow-hidden bg-slate-950 p-1">
-            <div className="grid grid-cols-9 gap-0">
-              {sudokuBoard.map((row, rIdx) =>
-                row.map((val, cIdx) => {
-                  const isPreset = sudokuPuzzleState[rIdx] && sudokuPuzzleState[rIdx][cIdx] !== 0;
-                  const isSelected = Boolean(
-                    sudokuSelected && sudokuSelected[0] === rIdx && sudokuSelected[1] === cIdx
-                  );
-                  const selR = sudokuSelected?.[0] ?? -1;
-                  const selC = sudokuSelected?.[1] ?? -1;
-                  const selectedVal = sudokuSelected ? sudokuBoard[selR]?.[selC] ?? 0 : 0;
-                  const isPeer =
-                    sudokuSelected !== null &&
-                    !isSelected &&
-                    (rIdx === selR ||
-                      cIdx === selC ||
-                      (Math.floor(rIdx / 3) === Math.floor(selR / 3) &&
-                        Math.floor(cIdx / 3) === Math.floor(selC / 3)));
-                  const isSameNumber = selectedVal !== 0 && val === selectedVal && !isSelected;
-                  const hasConflict = sudokuConflicts.has(`${rIdx}-${cIdx}`);
-                  const isWrong =
-                    val !== 0 && !isPreset && sudokuSolutionState[rIdx] && val !== sudokuSolutionState[rIdx][cIdx];
-                  const cellNotes = sudokuNotes[rIdx]?.[cIdx] ?? [];
-
-                  const borderR =
-                    cIdx % 3 === 2 && cIdx !== 8
-                      ? "border-r-2 border-r-slate-500"
-                      : "border-r border-r-slate-800/60";
-                  const borderB =
-                    rIdx % 3 === 2 && rIdx !== 8
-                      ? "border-b-2 border-b-slate-500"
-                      : "border-b border-b-slate-800/60";
-
-                  let cellBg = "bg-slate-900/90 hover:bg-slate-800/60";
-                  if (isSelected) {
-                    cellBg = "bg-cyan-500/25 ring-2 ring-cyan-400 ring-inset z-[1]";
-                  } else if (isWrong || hasConflict) {
-                    cellBg = "bg-red-500/25";
-                  } else if (isSameNumber) {
-                    cellBg = "bg-cyan-500/20";
-                  } else if (isPeer) {
-                    cellBg = "bg-slate-800/75";
-                  } else if (isPreset) {
-                    cellBg = "bg-slate-900";
-                  }
-
-                  let textColor = isPreset ? "text-slate-200 font-bold" : "text-cyan-400 font-semibold";
-                  if (isWrong || hasConflict) {
-                    textColor = isPreset ? "text-red-300 font-bold" : "text-red-400 font-bold";
-                  } else if (isSameNumber) {
-                    textColor = "text-cyan-200 font-bold";
-                  }
-
-                  return (
-                    <div
-                      key={`${rIdx}-${cIdx}`}
-                      onClick={() => handleSudokuCellClick(rIdx, cIdx)}
-                      className={`aspect-square flex items-center justify-center relative text-sm select-none cursor-pointer transition-colors ${borderR} ${borderB} ${cellBg} ${textColor}`}
-                    >
-                      {val !== 0 ? (
-                        val
-                      ) : cellNotes.length > 0 ? (
-                        <div className="grid grid-cols-3 grid-rows-3 w-full h-full p-[1px] leading-none">
-                          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
-                            const hasNote = cellNotes.includes(n);
-                            const highlightNote = hasNote && selectedVal === n;
-                            return (
-                              <span
-                                key={n}
-                                className={`flex items-center justify-center text-[6px] font-semibold ${
-                                  highlightNote
-                                    ? "text-cyan-300 font-black"
-                                    : hasNote
-                                    ? "text-slate-400"
-                                    : "text-transparent"
-                                }`}
-                              >
-                                {hasNote ? n : ""}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        ""
-                      )}
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Pause Overlay */}
-            {sudokuPaused && !sudokuGameOver && !sudokuWinner && (
-              <div className="absolute inset-0 bg-slate-950/95 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center gap-2 z-10 animate-in fade-in duration-150">
-                <Pause size={22} className="text-cyan-400" />
-                <h4 className="text-xs font-extrabold text-white tracking-wider uppercase">Game Paused</h4>
-                <p className="text-[10px] text-slate-400">
-                  {SUDOKU_DIFFICULTIES[sudokuDifficulty].label} • {formatSudokuTime(sudokuElapsed)}
-                </p>
-                <button
-                  onClick={() => setSudokuPaused(false)}
-                  className="mt-1 px-3 py-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-lg text-[10px] font-bold transition-all shadow-lg flex items-center gap-1 cursor-pointer"
-                >
-                  <Play size={10} />
-                  Resume
-                </button>
-              </div>
-            )}
-
-            {/* Game Over Overlay */}
-            {sudokuGameOver && (
-              <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center gap-2 z-10 animate-in fade-in duration-200">
-                <div className="w-9 h-9 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center border border-red-500/40">
-                  <XCircle size={20} />
-                </div>
-                <h4 className="text-xs font-extrabold text-red-400 tracking-wider uppercase">Game Over</h4>
-                <p className="text-[10px] text-slate-300">You made 3 mistakes on {SUDOKU_DIFFICULTIES[sudokuDifficulty].label}.</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <button
-                    onClick={restartSameSudokuBoard}
-                    className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer"
-                  >
-                    <RotateCcw size={10} />
-                    Retry Board
-                  </button>
-                  <button
-                    onClick={() => startNewSudokuGame()}
-                    className="px-2.5 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-[10px] font-bold transition-all shadow-lg flex items-center gap-1 cursor-pointer"
-                  >
-                    New Puzzle
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Victory Overlay */}
-            {sudokuWinner && (
-              <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center gap-2 z-10 animate-in fade-in duration-200">
-                <div className="w-9 h-9 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center border border-amber-500/40">
-                  <Trophy size={18} />
-                </div>
-                <h4 className="text-xs font-extrabold text-amber-400 tracking-wider uppercase">
-                  {SUDOKU_DIFFICULTIES[sudokuDifficulty].label} Solved!
-                </h4>
-                <div className="flex items-center gap-3 text-[10px] text-slate-300 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-800">
-                  <span>Time: <strong className="text-white">{formatSudokuTime(sudokuElapsed)}</strong></span>
-                  <span>Err: <strong className="text-white">{sudokuMistakes}/3</strong></span>
-                </div>
-                {sudokuNewBest ? (
-                  <span className="text-[9px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                    New Personal Best!
-                  </span>
-                ) : sudokuBestTimes[sudokuDifficulty] !== undefined ? (
-                  <span className="text-[9px] text-slate-400">
-                    Best: {formatSudokuTime(sudokuBestTimes[sudokuDifficulty]!)}
-                  </span>
-                ) : null}
-                <button
-                  onClick={() => startNewSudokuGame()}
-                  className="mt-1 px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-[10px] font-bold transition-all shadow-lg flex items-center gap-1 cursor-pointer"
-                >
-                  <RotateCcw size={10} />
-                  Play Again
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Sudoku.com Action Toolbar: Undo, Erase, Notes, Hint */}
-          <div className="grid grid-cols-4 gap-1">
-            <button
-              onClick={handleSudokuUndo}
-              disabled={sudokuHistory.length === 0 || sudokuWinner || sudokuGameOver || sudokuPaused}
-              className="py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 rounded-lg text-[9px] font-semibold flex items-center justify-center gap-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              title="Undo (Z)"
-            >
-              <Undo2 size={10} />
-              Undo
-            </button>
-            <button
-              onClick={handleSudokuErase}
-              disabled={
-                !sudokuSelected ||
-                sudokuPuzzleState[sudokuSelected[0]]?.[sudokuSelected[1]] !== 0 ||
-                sudokuWinner ||
-                sudokuGameOver ||
-                sudokuPaused
-              }
-              className="py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 rounded-lg text-[9px] font-semibold flex items-center justify-center gap-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              title="Erase (Backspace)"
-            >
-              <Eraser size={10} />
-              Erase
-            </button>
-            <button
-              onClick={() => setSudokuNotesMode((m) => !m)}
-              disabled={sudokuWinner || sudokuGameOver || sudokuPaused}
-              className={`py-1 border rounded-lg text-[9px] font-semibold flex items-center justify-center gap-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer ${
-                sudokuNotesMode
-                  ? "bg-cyan-500/20 border-cyan-400/60 text-cyan-300"
-                  : "bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-300"
-              }`}
-              title="Toggle Pencil Notes (N)"
-            >
-              <Pencil size={10} />
-              Notes
-            </button>
-            <button
-              onClick={handleSudokuHint}
-              disabled={sudokuHintsLeft <= 0 || sudokuWinner || sudokuGameOver || sudokuPaused}
-              className="py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 text-amber-300 rounded-lg text-[9px] font-semibold flex items-center justify-center gap-1 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              title="Use Hint (H)"
-            >
-              <Lightbulb size={10} />
-              Hint ({sudokuHintsLeft})
-            </button>
-          </div>
-
-          {/* Number Pad 1-9 with remaining counts */}
-          <div className="grid grid-cols-9 gap-1">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
-              const remaining = sudokuDigitRemaining[num] ?? 9;
-              const isCompleted = remaining === 0;
-              const isEditableSelected =
-                sudokuSelected !== null && sudokuPuzzleState[sudokuSelected[0]]?.[sudokuSelected[1]] === 0;
-              return (
-                <button
-                  key={num}
-                  onClick={() => {
-                    if (sudokuSelected) {
-                      setSudokuVal(sudokuSelected[0], sudokuSelected[1], num);
-                    }
-                  }}
-                  disabled={!isEditableSelected || isCompleted || sudokuWinner || sudokuGameOver || sudokuPaused}
-                  className={`py-1 rounded-lg flex flex-col items-center justify-center leading-tight transition-colors cursor-pointer disabled:cursor-not-allowed ${
-                    isCompleted
-                      ? "bg-slate-950/60 text-slate-600 opacity-35"
-                      : sudokuNotesMode
-                      ? "bg-slate-800 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 disabled:opacity-35"
-                      : "bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-35"
-                  }`}
-                >
-                  <span className="text-[11px] font-bold">{num}</span>
-                  <span className="text-[7px] text-slate-400 font-medium">{remaining}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Status & New Game */}
-          <div className="flex items-center justify-between text-[10px] bg-slate-950/40 px-2.5 py-1.5 rounded-xl border border-slate-800">
-            <span
-              className={`font-semibold tracking-wide flex items-center gap-1.5 ${
-                sudokuGameOver
-                  ? "text-red-400 font-bold"
-                  : sudokuWinner
-                  ? "text-amber-400 font-bold"
-                  : sudokuMistakes > 0
-                  ? "text-amber-400"
-                  : sudokuConflicts.size > 0
-                  ? "text-red-400"
-                  : "text-cyan-400"
-              }`}
-            >
-              {sudokuWinner ? (
-                <Award size={12} className="shrink-0" />
-              ) : sudokuGameOver ? (
-                <AlertCircle size={12} className="shrink-0 text-red-400" />
               ) : (
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                SUDOKU_DIFFICULTY_ORDER.map((diff) => (
+                  <button
+                    key={diff}
+                    onClick={() => handleSudokuDifficultyChange(diff)}
+                    style={
+                      sudokuDifficulty === diff
+                        ? { color: sudokuTheme.accentText, backgroundColor: sudokuTheme.pillActiveBg }
+                        : { color: sudokuTheme.mutedText }
+                    }
+                    className="px-1.5 py-0.5 rounded-[5px] text-[11px] font-medium transition-colors cursor-pointer"
+                  >
+                    {SUDOKU_DIFFICULTIES[diff].shortLabel}
+                  </button>
+                ))
               )}
-              {sudokuStatus}
-            </span>
-            <button
-              onClick={resetSudoku}
-              className="flex items-center gap-1 text-[9px] font-bold uppercase text-slate-400 hover:text-white hover:bg-slate-800/80 px-2 py-1 rounded transition-all cursor-pointer"
-            >
-              <RotateCcw size={10} />
-              New
-            </button>
+            </div>
+
+            <div className="flex items-center gap-1.5 ml-auto">
+              {/* Score & Streak (matching Sudoku.com header above controls) */}
+              <div
+                className="flex items-center gap-1 text-[12px] font-bold mr-1"
+                style={{ color: sudokuTheme.scoreText }}
+                title="Current Score"
+              >
+                <Trophy size={12} style={{ color: sudokuTheme.accentText }} />
+                <span className="tabular-nums">{sudokuScore}</span>
+              </div>
+              <div
+                className="flex items-center gap-0.5 text-[11px] font-bold mr-1"
+                style={{ color: sudokuTheme.givenText }}
+                title="Win Streak"
+              >
+                <Flame size={12} className="text-orange-500" />
+                <span>{sudokuStats[sudokuDifficulty].currentStreak}</span>
+              </div>
+
+              <button
+                onClick={() => setSudokuSubView((v) => (v === "daily" ? "board" : "daily"))}
+                style={{
+                  backgroundColor: sudokuSubView === "daily" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                  color: sudokuSubView === "daily" ? "#ffffff" : sudokuTheme.givenText,
+                }}
+                className="p-1.5 rounded-[5px] relative cursor-pointer transition-colors"
+                title="Daily Challenges"
+                aria-label="Daily Challenges"
+              >
+                <Calendar size={11} />
+                {!sudokuDaily.completedDates.includes(getTodayDateKey()) && (
+                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500" />
+                )}
+              </button>
+              <button
+                onClick={() => setSudokuSubView((v) => (v === "stats" ? "board" : "stats"))}
+                style={{
+                  backgroundColor: sudokuSubView === "stats" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                  color: sudokuSubView === "stats" ? "#ffffff" : sudokuTheme.givenText,
+                }}
+                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                title="Statistics"
+                aria-label="Statistics"
+              >
+                <BarChart3 size={11} />
+              </button>
+              <button
+                onClick={() => updateSudokuSetting("soundEnabled", !sudokuSettings.soundEnabled)}
+                style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
+                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                title={sudokuSettings.soundEnabled ? "Mute Sound" : "Enable Sound"}
+                aria-label="Toggle Sound"
+              >
+                {sudokuSettings.soundEnabled ? <Volume2 size={11} /> : <VolumeX size={11} />}
+              </button>
+              <button
+                onClick={() => setSudokuSubView((v) => (v === "settings" ? "board" : "settings"))}
+                style={{
+                  backgroundColor: sudokuSubView === "settings" ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                  color: sudokuSubView === "settings" ? "#ffffff" : sudokuTheme.givenText,
+                }}
+                className="p-1.5 rounded-[5px] cursor-pointer transition-colors"
+                title="Settings & Themes"
+                aria-label="Sudoku Settings"
+              >
+                <Settings size={11} />
+              </button>
+            </div>
           </div>
+
+          {/* SUB-VIEW: DAILY CHALLENGE CALENDAR */}
+          {sudokuSubView === "daily" ? (
+            <div className="flex flex-col gap-2.5 py-1">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Trophy size={16} style={{ color: sudokuTheme.accentText }} />
+                  <div>
+                    <h4 className="text-xs font-extrabold">Daily Challenges</h4>
+                    <p className="text-[10px]" style={{ color: sudokuTheme.mutedText }}>
+                      Streak: <strong>{sudokuDaily.currentStreak}</strong> • Best:{" "}
+                      <strong>{sudokuDaily.bestStreak}</strong> • Completed:{" "}
+                      <strong>{sudokuDaily.completedDates.length}</strong>
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() =>
+                      setSudokuDailyMonth((m) =>
+                        m.month === 0 ? { year: m.year - 1, month: 11 } : { year: m.year, month: m.month - 1 }
+                      )
+                    }
+                    style={{ backgroundColor: sudokuTheme.controlBg }}
+                    className="p-1 rounded cursor-pointer"
+                    aria-label="Previous Month"
+                  >
+                    <ChevronLeft size={12} />
+                  </button>
+                  <span className="text-[10px] font-bold w-24 text-center">
+                    {new Date(sudokuDailyMonth.year, sudokuDailyMonth.month, 1).toLocaleString("en-US", {
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                  <button
+                    onClick={() =>
+                      setSudokuDailyMonth((m) =>
+                        m.month === 11 ? { year: m.year + 1, month: 0 } : { year: m.year, month: m.month + 1 }
+                      )
+                    }
+                    style={{ backgroundColor: sudokuTheme.controlBg }}
+                    className="p-1 rounded cursor-pointer"
+                    aria-label="Next Month"
+                  >
+                    <ChevronRight size={12} />
+                  </button>
+                </div>
+              </div>
+
+              <div
+                className="grid grid-cols-7 gap-1 text-center text-[9px] font-bold"
+                style={{ color: sudokuTheme.mutedText }}
+              >
+                {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+                  <div key={d}>{d}</div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-7 gap-1">
+                {(() => {
+                  const firstDay = new Date(sudokuDailyMonth.year, sudokuDailyMonth.month, 1).getDay();
+                  const daysInMonth = new Date(sudokuDailyMonth.year, sudokuDailyMonth.month + 1, 0).getDate();
+                  const todayKey = getTodayDateKey();
+                  const cells: React.ReactNode[] = [];
+                  for (let i = 0; i < firstDay; i++) {
+                    cells.push(<div key={`empty-${i}`} />);
+                  }
+                  for (let day = 1; day <= daysInMonth; day++) {
+                    const key = `${sudokuDailyMonth.year}-${String(sudokuDailyMonth.month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                    const isFuture = key > todayKey;
+                    const isToday = key === todayKey;
+                    const isDone = sudokuDaily.completedDates.includes(key);
+                    cells.push(
+                      <button
+                        key={key}
+                        disabled={isFuture}
+                        onClick={() => startDailyChallenge(key)}
+                        style={{
+                          backgroundColor: isDone
+                            ? sudokuTheme.accentBg
+                            : isToday
+                            ? sudokuTheme.pillActiveBg
+                            : sudokuTheme.controlBg,
+                          color: isDone
+                            ? "#ffffff"
+                            : isToday
+                            ? sudokuTheme.accentText
+                            : sudokuTheme.givenText,
+                        }}
+                        className="h-7 rounded-full text-[10px] font-bold flex items-center justify-center gap-0.5 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed transition-transform hover:scale-105"
+                        title={
+                          isFuture
+                            ? "Locked future date"
+                            : `${key} (${SUDOKU_DIFFICULTIES[getDailyDifficultyForDate(key)].label})`
+                        }
+                      >
+                        {isDone ? <Check size={10} /> : day}
+                      </button>
+                    );
+                  }
+                  return cells;
+                })()}
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <button
+                  onClick={() => startDailyChallenge(getTodayDateKey())}
+                  style={{ backgroundColor: sudokuTheme.ctaBg }}
+                  className="px-4 py-1.5 rounded-[5px] text-white text-[11px] font-medium cursor-pointer"
+                >
+                  Play
+                </button>
+                <button
+                  onClick={() => setSudokuSubView("board")}
+                  style={{ backgroundColor: sudokuTheme.controlBg }}
+                  className="px-3 py-1.5 rounded-[5px] text-[10px] font-bold cursor-pointer"
+                >
+                  Back to Board
+                </button>
+              </div>
+            </div>
+          ) : sudokuSubView === "stats" ? (
+            /* SUB-VIEW: STATISTICS */
+            <div className="flex flex-col gap-2.5 py-1">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-extrabold flex items-center gap-1.5">
+                  <BarChart3 size={14} style={{ color: sudokuTheme.accentText }} />
+                  Statistics
+                </h4>
+                <button
+                  onClick={() => setSudokuSubView("board")}
+                  style={{ backgroundColor: sudokuTheme.controlBg }}
+                  className="px-2.5 py-1 rounded-[5px] text-[10px] font-bold cursor-pointer"
+                >
+                  Back to Board
+                </button>
+              </div>
+
+              <div className="flex items-center gap-1 flex-wrap">
+                {SUDOKU_DIFFICULTY_ORDER.map((diff) => (
+                  <button
+                    key={diff}
+                    onClick={() => setSudokuStatsTab(diff)}
+                    style={
+                      sudokuStatsTab === diff
+                        ? { backgroundColor: sudokuTheme.accentBg, color: "#ffffff" }
+                        : { backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.mutedText }
+                    }
+                    className="px-2 py-0.5 rounded-[5px] text-[10px] font-bold cursor-pointer"
+                  >
+                    {SUDOKU_DIFFICULTIES[diff].label}
+                  </button>
+                ))}
+              </div>
+
+              {(() => {
+                const st = sudokuStats[sudokuStatsTab];
+                const winRate = st.started > 0 ? Math.round((st.won / st.started) * 100) : 0;
+                const avgTime = st.won > 0 ? Math.round(st.totalWinTime / st.won) : null;
+                const cards = [
+                  { label: "Games Started", value: String(st.started) },
+                  { label: "Games Won", value: String(st.won) },
+                  { label: "Win Rate", value: `${winRate}%` },
+                  { label: "Best Time", value: st.bestTime !== null ? formatSudokuTime(st.bestTime) : "--:--" },
+                  { label: "Average Time", value: avgTime !== null ? formatSudokuTime(avgTime) : "--:--" },
+                  { label: "Best Score", value: String(st.bestScore) },
+                  { label: "Current Streak", value: String(st.currentStreak) },
+                  { label: "Best Streak", value: String(st.bestStreak) },
+                ];
+                return (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    {cards.map((c) => (
+                      <div
+                        key={c.label}
+                        style={{ backgroundColor: sudokuTheme.controlBg }}
+                        className="rounded-lg p-2 flex flex-col gap-0.5"
+                      >
+                        <span className="text-[9px]" style={{ color: sudokuTheme.mutedText }}>
+                          {c.label}
+                        </span>
+                        <span className="text-sm font-extrabold">{c.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+
+              <div className="flex items-center justify-between pt-1 text-[10px]">
+                <span style={{ color: sudokuTheme.mutedText }}>
+                  Daily Challenges Won: <strong>{sudokuDaily.completedDates.length}</strong>
+                </span>
+                <button
+                  onClick={() => {
+                    const reset = createDefaultSudokuStats();
+                    setSudokuStats(reset);
+                    saveSudokuStats(reset);
+                  }}
+                  style={{ color: sudokuTheme.errorText }}
+                  className="font-bold hover:underline cursor-pointer"
+                >
+                  Reset Stats
+                </button>
+              </div>
+            </div>
+          ) : sudokuSubView === "settings" ? (
+            /* SUB-VIEW: SETTINGS & THEMES */
+            <div className="flex flex-col gap-2.5 py-1">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-extrabold flex items-center gap-1.5">
+                  <Settings size={14} style={{ color: sudokuTheme.accentText }} />
+                  Sudoku Settings
+                </h4>
+                <button
+                  onClick={() => setSudokuSubView("board")}
+                  style={{ backgroundColor: sudokuTheme.controlBg }}
+                  className="px-2.5 py-1 rounded-[5px] text-[10px] font-bold cursor-pointer"
+                >
+                  Back to Board
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold">Board Theme</span>
+                <div className="flex items-center gap-1.5">
+                  {(["light", "sepia", "dark"] as SudokuThemeKey[]).map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => updateSudokuSetting("theme", t)}
+                      style={
+                        sudokuSettings.theme === t
+                          ? { backgroundColor: sudokuTheme.accentBg, color: "#ffffff" }
+                          : { backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }
+                      }
+                      className="px-2.5 py-1 rounded-[5px] text-[10px] font-bold cursor-pointer"
+                    >
+                      {SUDOKU_THEMES[t].name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {(
+                  [
+                    ["soundEnabled", "Sound Effects"],
+                    ["mistakeLimitEnabled", "3-Mistake Limit"],
+                    ["autoCheckMistakes", "Auto-Check Mistakes"],
+                    ["highlightPeers", "Highlight Row / Col / Box"],
+                    ["highlightSameNumbers", "Highlight Identical Numbers"],
+                    ["autoRemoveNotes", "Auto-Remove Notes"],
+                  ] as [keyof SudokuSettings, string][]
+                ).map(([key, label]) => {
+                  const enabled = Boolean(sudokuSettings[key]);
+                  return (
+                    <button
+                      key={key}
+                      onClick={() => updateSudokuSetting(key, !enabled)}
+                      style={{ backgroundColor: sudokuTheme.controlBg }}
+                      className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[10px] font-semibold cursor-pointer"
+                    >
+                      <span>{label}</span>
+                      <span
+                        style={{
+                          backgroundColor: enabled ? sudokuTheme.accentBg : "#94a3b7",
+                          color: "#ffffff",
+                        }}
+                        className="px-1.5 py-0.5 rounded text-[8px] font-extrabold"
+                      >
+                        {enabled ? "ON" : "OFF"}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            /* MAIN BOARD + CONTROLS TWO-COLUMN SUDOKU.COM LAYOUT */
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_198px] gap-3 items-start">
+              {/* Left: Crisp 9x9 Grid */}
+              <div
+                style={{
+                  borderColor: sudokuTheme.borderOuter,
+                  backgroundColor: sudokuTheme.surfaceBg,
+                }}
+                className="relative border-2 select-none"
+              >
+                {/* Start Solve-Rate Toast Banner (exact Sudoku.com style) */}
+                {sudokuStartToast && !sudokuPaused && !sudokuWinner && !sudokuGameOver && (
+                  <button
+                    onClick={() => setSudokuStartToast(null)}
+                    style={{ backgroundColor: sudokuTheme.accentBg }}
+                    className="absolute top-2 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full text-[9px] font-medium text-white shadow-md whitespace-nowrap cursor-pointer"
+                  >
+                    Only <span className="text-[#ffcf00] font-bold">{sudokuStartToast}</span> of players solved this!
+                  </button>
+                )}
+
+                <div className="grid grid-cols-9 gap-0">
+                  {sudokuBoard.map((row, rIdx) =>
+                    row.map((val, cIdx) => {
+                      const cellKey = `${rIdx}-${cIdx}`;
+                      const isPreset = sudokuPuzzleState[rIdx] && sudokuPuzzleState[rIdx][cIdx] !== 0;
+                      const isSelected = Boolean(
+                        sudokuSelected && sudokuSelected[0] === rIdx && sudokuSelected[1] === cIdx
+                      );
+                      const selR = sudokuSelected?.[0] ?? -1;
+                      const selC = sudokuSelected?.[1] ?? -1;
+                      const selectedVal = sudokuSelected ? sudokuBoard[selR]?.[selC] ?? 0 : 0;
+                      const activeHighlightVal =
+                        selectedVal !== 0
+                          ? selectedVal
+                          : sudokuFastMode && sudokuFastDigit
+                          ? sudokuFastDigit
+                          : 0;
+
+                      const isPeer =
+                        sudokuSettings.highlightPeers &&
+                        sudokuSelected !== null &&
+                        !isSelected &&
+                        (rIdx === selR ||
+                          cIdx === selC ||
+                          (Math.floor(rIdx / 3) === Math.floor(selR / 3) &&
+                            Math.floor(cIdx / 3) === Math.floor(selC / 3)));
+                      const isSameNumber =
+                        sudokuSettings.highlightSameNumbers &&
+                        activeHighlightVal !== 0 &&
+                        val === activeHighlightVal &&
+                        !isSelected;
+                      const hasConflict = sudokuConflicts.has(cellKey);
+                      const isWrong =
+                        sudokuSettings.autoCheckMistakes &&
+                        val !== 0 &&
+                        !isPreset &&
+                        sudokuSolutionState[rIdx] &&
+                        val !== sudokuSolutionState[rIdx][cIdx];
+                      const isFlashing = sudokuFlashCells.has(cellKey);
+
+                      const isHintSource = sudokuActiveHint?.sourceCells.includes(cellKey) ?? false;
+                      const isHintTarget = Boolean(
+                        sudokuActiveHint &&
+                          sudokuActiveHint.cell[0] === rIdx &&
+                          sudokuActiveHint.cell[1] === cIdx
+                      );
+                      const isHintRegion = sudokuActiveHint?.highlightCells.includes(cellKey) ?? false;
+                      const cellNotes = sudokuNotes[rIdx]?.[cIdx] ?? [];
+
+                      let bg = sudokuTheme.cellBg;
+                      if (isHintSource) {
+                        bg = sudokuTheme.hintSourceBg;
+                      } else if (isHintTarget) {
+                        bg = sudokuTheme.surfaceBg;
+                      } else if (isHintRegion) {
+                        bg = sudokuTheme.hintFlashBg;
+                      } else if (isSelected) {
+                        bg = sudokuTheme.selectedBg;
+                      } else if (hasConflict && !isSelected) {
+                        bg = sudokuTheme.errorBg;
+                      } else if (isWrong) {
+                        bg = sudokuTheme.errorBg;
+                      } else if (isFlashing) {
+                        bg = sudokuTheme.completeFlashBg;
+                      } else if (isSameNumber) {
+                        bg = sudokuTheme.sameNumBg;
+                      } else if (isPeer) {
+                        bg = sudokuTheme.peerBg;
+                      }
+
+                      let textColor = isPreset ? sudokuTheme.givenText : sudokuTheme.userText;
+                      if (isHintSource) {
+                        textColor = "#ffffff";
+                      } else if (isHintTarget) {
+                        textColor = sudokuTheme.accentText;
+                      } else if (isWrong || hasConflict) {
+                        textColor = sudokuTheme.errorText;
+                      }
+
+                      const displayVal = isHintTarget && val === 0 ? sudokuActiveHint?.value ?? 0 : val;
+
+                      return (
+                        <div
+                          key={cellKey}
+                          onClick={() => handleSudokuCellClick(rIdx, cIdx)}
+                          style={{
+                            backgroundColor: bg,
+                            color: textColor,
+                            borderRightWidth: cIdx === 8 ? 0 : cIdx % 3 === 2 ? 2 : 1,
+                            borderBottomWidth: rIdx === 8 ? 0 : rIdx % 3 === 2 ? 2 : 1,
+                            borderRightColor:
+                              cIdx % 3 === 2 ? sudokuTheme.borderOuter : sudokuTheme.borderInner,
+                            borderBottomColor:
+                              rIdx % 3 === 2 ? sudokuTheme.borderOuter : sudokuTheme.borderInner,
+                          }}
+                          className={`aspect-square flex items-center justify-center relative text-base sm:text-lg leading-none cursor-pointer transition-colors ${
+                            isFlashing ? "animate-pulse" : ""
+                          } ${isHintTarget ? "ring-2 ring-inset ring-[#325aaf] font-bold" : ""}`}
+                        >
+                          {displayVal !== 0 ? (
+                            <span className={isHintTarget ? "font-bold" : "font-normal"}>{displayVal}</span>
+                          ) : cellNotes.length > 0 ? (
+                            <div className="grid grid-cols-3 grid-rows-3 w-full h-full p-[1px] leading-none">
+                              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
+                                const hasNote = cellNotes.includes(n);
+                                const highlightNote =
+                                  sudokuSettings.highlightSameNumbers && hasNote && activeHighlightVal === n;
+                                return (
+                                  <span
+                                    key={n}
+                                    style={{
+                                      color: highlightNote
+                                        ? sudokuTheme.noteHighlightText
+                                        : hasNote
+                                        ? sudokuTheme.noteText
+                                        : "transparent",
+                                    }}
+                                    className={`flex items-center justify-center text-[7px] ${
+                                      highlightNote ? "font-extrabold" : "font-medium"
+                                    }`}
+                                  >
+                                    {hasNote ? n : ""}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            ""
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Pause Overlay */}
+                {sudokuPaused && !sudokuGameOver && !sudokuWinner && (
+                  <div
+                    style={{ backgroundColor: sudokuTheme.surfaceBg }}
+                    className="absolute inset-0 opacity-95 flex flex-col items-center justify-center gap-2 z-10"
+                  >
+                    <button
+                      onClick={() => setSudokuPaused(false)}
+                      style={{ backgroundColor: sudokuTheme.accentBg }}
+                      className="w-12 h-12 rounded-full text-white flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer"
+                      aria-label="Resume Sudoku"
+                    >
+                      <Play size={22} fill="currentColor" className="ml-0.5" />
+                    </button>
+                    <span className="text-xs font-bold">Game Paused</span>
+                  </div>
+                )}
+
+                {/* Game Over Overlay (Exact Sudoku.com copy & CTAs) */}
+                {sudokuGameOver && (
+                  <div
+                    style={{ backgroundColor: sudokuTheme.surfaceBg }}
+                    className="absolute inset-0 opacity-95 flex flex-col items-center justify-center p-4 text-center gap-2 z-10"
+                  >
+                    <div
+                      style={{ backgroundColor: sudokuTheme.errorBg, color: sudokuTheme.errorText }}
+                      className="w-10 h-10 rounded-full flex items-center justify-center"
+                    >
+                      <XCircle size={22} />
+                    </div>
+                    <h4 className="text-[15px] font-bold">Game Over</h4>
+                    <p className="text-[11px]" style={{ color: sudokuTheme.mutedText }}>
+                      You have made 3 mistakes and lost this game
+                    </p>
+                    <div className="flex flex-col w-44 gap-1.5 mt-1">
+                      <button
+                        onClick={handleSudokuSecondChance}
+                        style={{ backgroundColor: sudokuTheme.ctaBg }}
+                        className="w-full py-2 text-white rounded-[5px] text-[12px] font-medium cursor-pointer"
+                      >
+                        Second Chance
+                      </button>
+                      <button
+                        onClick={() => startNewSudokuGame()}
+                        style={{ color: sudokuTheme.ctaBg }}
+                        className="w-full py-1.5 text-[12px] font-medium cursor-pointer"
+                      >
+                        New Game
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Victory Overlay */}
+                {sudokuWinner && (
+                  <div
+                    style={{ backgroundColor: sudokuTheme.surfaceBg }}
+                    className="absolute inset-0 opacity-95 flex flex-col items-center justify-center p-4 text-center gap-2 z-10"
+                  >
+                    <div
+                      style={{ backgroundColor: sudokuTheme.pillActiveBg, color: sudokuTheme.accentText }}
+                      className="w-10 h-10 rounded-full flex items-center justify-center"
+                    >
+                      <Trophy size={20} />
+                    </div>
+                    <h4 className="text-sm font-extrabold">Excellent!</h4>
+                    <div
+                      style={{ backgroundColor: sudokuTheme.controlBg }}
+                      className="grid grid-cols-3 gap-2 w-full max-w-[230px] rounded-[5px] p-2 text-[10px]"
+                    >
+                      <div>
+                        <div style={{ color: sudokuTheme.mutedText }}>Difficulty</div>
+                        <div className="font-bold">{SUDOKU_DIFFICULTIES[sudokuDifficulty].label}</div>
+                      </div>
+                      <div>
+                        <div style={{ color: sudokuTheme.mutedText }}>Score</div>
+                        <div className="font-bold" style={{ color: sudokuTheme.accentText }}>
+                          {sudokuScore}
+                        </div>
+                      </div>
+                      <div>
+                        <div style={{ color: sudokuTheme.mutedText }}>Time</div>
+                        <div className="font-bold">{formatSudokuTime(sudokuElapsed)}</div>
+                      </div>
+                    </div>
+                    {sudokuNewBest ? (
+                      <span
+                        style={{ backgroundColor: sudokuTheme.pillActiveBg, color: sudokuTheme.accentText }}
+                        className="text-[10px] font-bold px-2.5 py-0.5 rounded-full"
+                      >
+                        New Best Time!
+                      </span>
+                    ) : sudokuStats[sudokuDifficulty].bestTime !== null ? (
+                      <span className="text-[10px]" style={{ color: sudokuTheme.mutedText }}>
+                        Best Time: {formatSudokuTime(sudokuStats[sudokuDifficulty].bestTime!)}
+                      </span>
+                    ) : null}
+                    <button
+                      onClick={() => startNewSudokuGame()}
+                      style={{ backgroundColor: sudokuTheme.ctaBg }}
+                      className="mt-1 px-6 py-2 text-white rounded-[5px] text-[12px] font-medium cursor-pointer"
+                    >
+                      New Game
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Right: Sudoku.com Controls Column */}
+              <div className="flex flex-col gap-2">
+                {/* Sudoku.com .game_statistics Row: Mistakes on left, Time + Pause on right */}
+                <div className="flex items-center justify-between px-0.5">
+                  <div className="flex flex-col leading-tight">
+                    <span className="text-[10px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                      Mistakes
+                    </span>
+                    <span
+                      className="text-[12px] font-medium tabular-nums"
+                      style={{
+                        color: sudokuMistakes > 0 ? sudokuTheme.errorText : sudokuTheme.mutedText,
+                      }}
+                    >
+                      {sudokuSettings.mistakeLimitEnabled ? `${sudokuMistakes}/3` : `${sudokuMistakes}/∞`}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="flex flex-col items-end leading-tight">
+                      <span className="text-[10px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                        Time
+                      </span>
+                      <span className="text-[12px] font-medium tabular-nums" style={{ color: sudokuTheme.mutedText }}>
+                        {formatSudokuTime(sudokuElapsed)}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => setSudokuPaused((p) => !p)}
+                      disabled={sudokuWinner || sudokuGameOver}
+                      style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
+                      className="w-7 h-7 rounded-full flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                      title={sudokuPaused ? "Resume (P)" : "Pause (P)"}
+                      aria-label={sudokuPaused ? "Resume Sudoku" : "Pause Sudoku"}
+                    >
+                      {sudokuPaused ? <Play size={11} fill="currentColor" /> : <Pause size={11} fill="currentColor" />}
+                    </button>
+                  </div>
+                </div>
+
+                {/* 4 Circular Action Buttons */}
+                <div className="grid grid-cols-4 gap-1.5">
+                  <button
+                    onClick={handleSudokuUndo}
+                    disabled={sudokuHistory.length === 0 || sudokuWinner || sudokuGameOver || sudokuPaused}
+                    className="flex flex-col items-center gap-0.5 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                    title="Undo (Z)"
+                  >
+                    <span
+                      style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
+                      className="w-10 h-10 rounded-full flex items-center justify-center transition-colors"
+                    >
+                      <Undo2 size={16} />
+                    </span>
+                    <span className="text-[9px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                      Undo
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={handleSudokuErase}
+                    disabled={
+                      !sudokuSelected ||
+                      sudokuPuzzleState[sudokuSelected[0]]?.[sudokuSelected[1]] !== 0 ||
+                      sudokuWinner ||
+                      sudokuGameOver ||
+                      sudokuPaused
+                    }
+                    className="flex flex-col items-center gap-0.5 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                    title="Erase (Backspace)"
+                  >
+                    <span
+                      style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
+                      className="w-10 h-10 rounded-full flex items-center justify-center transition-colors"
+                    >
+                      <Eraser size={16} />
+                    </span>
+                    <span className="text-[9px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                      Erase
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={() => setSudokuNotesMode((m) => !m)}
+                    disabled={sudokuWinner || sudokuGameOver || sudokuPaused}
+                    className="flex flex-col items-center gap-0.5 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed relative"
+                    title="Notes Mode (N)"
+                  >
+                    <span
+                      style={{
+                        backgroundColor: sudokuNotesMode ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                        color: sudokuNotesMode ? "#ffffff" : sudokuTheme.givenText,
+                      }}
+                      className="w-10 h-10 rounded-full flex items-center justify-center transition-colors relative"
+                    >
+                      <Pencil size={16} />
+                      <span
+                        style={{
+                          backgroundColor: sudokuNotesMode ? sudokuTheme.accentBg : "#94a3b7",
+                        }}
+                        className="absolute -top-1 -right-1.5 px-1.5 py-[1px] rounded-full text-[7px] font-bold leading-none text-white border border-white"
+                      >
+                        {sudokuNotesMode ? "ON" : "OFF"}
+                      </span>
+                    </span>
+                    <span className="text-[9px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                      Notes
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={handleSudokuHint}
+                    disabled={sudokuHintsLeft <= 0 || sudokuWinner || sudokuGameOver || sudokuPaused}
+                    className="flex flex-col items-center gap-0.5 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed relative"
+                    title="Smart Technique Hint (H)"
+                  >
+                    <span
+                      style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
+                      className="w-10 h-10 rounded-full flex items-center justify-center transition-colors relative"
+                    >
+                      <Lightbulb size={16} />
+                      <span
+                        style={{ backgroundColor: sudokuTheme.accentBg }}
+                        className="absolute -top-1 -right-1 w-4 h-4 rounded-full text-white text-[8px] font-bold flex items-center justify-center border border-white"
+                      >
+                        {sudokuHintsLeft}
+                      </span>
+                    </span>
+                    <span className="text-[9px] font-medium" style={{ color: sudokuTheme.mutedText }}>
+                      Hint
+                    </span>
+                  </button>
+                </div>
+
+                {/* Smart Hint Interactive Carousel OR 3x3 Number Pad */}
+                {sudokuActiveHint ? (
+                  <div
+                    style={{
+                      backgroundColor: sudokuTheme.surfaceBg,
+                      borderColor: sudokuTheme.borderInner,
+                    }}
+                    className="border rounded-[5px] p-2.5 flex flex-col gap-2 shadow-sm"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[12px] font-bold" style={{ color: sudokuTheme.givenText }}>
+                        {sudokuActiveHint.technique}
+                      </span>
+                      <button
+                        onClick={() => {
+                          setSudokuActiveHint(null);
+                          setSudokuHintStep(0);
+                        }}
+                        style={{ color: sudokuTheme.mutedText }}
+                        className="p-0.5 cursor-pointer"
+                        aria-label="Close Hint"
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                    <p className="text-[10px] leading-snug min-h-[42px]" style={{ color: sudokuTheme.mutedText }}>
+                      {sudokuActiveHint.steps[sudokuHintStep]}
+                    </p>
+                    <div className="flex items-center justify-between pt-1">
+                      <div className="flex items-center gap-1">
+                        {sudokuActiveHint.steps.map((_, idx) => (
+                          <span
+                            key={idx}
+                            style={{
+                              backgroundColor:
+                                idx === sudokuHintStep ? sudokuTheme.accentBg : sudokuTheme.borderInner,
+                            }}
+                            className="w-1.5 h-1.5 rounded-full"
+                          />
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => setSudokuHintStep((s) => Math.max(0, s - 1))}
+                          disabled={sudokuHintStep === 0}
+                          style={{ backgroundColor: "#f3f6fa", color: sudokuTheme.givenText }}
+                          className="w-7 h-7 rounded-full flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                          aria-label="Previous Hint Step"
+                        >
+                          <ChevronLeft size={13} />
+                        </button>
+                        {sudokuHintStep < sudokuActiveHint.steps.length - 1 ? (
+                          <button
+                            onClick={() =>
+                              setSudokuHintStep((s) =>
+                                Math.min(sudokuActiveHint.steps.length - 1, s + 1)
+                              )
+                            }
+                            style={{ backgroundColor: "#f3f6fa", color: sudokuTheme.givenText }}
+                            className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer"
+                            aria-label="Next Hint Step"
+                          >
+                            <ChevronRight size={13} />
+                          </button>
+                        ) : (
+                          <button
+                            onClick={applyActiveSudokuHint}
+                            style={{ backgroundColor: sudokuTheme.accentBg }}
+                            className="w-7 h-7 rounded-full text-white flex items-center justify-center cursor-pointer"
+                            aria-label="Apply Hint"
+                            title="Apply Hint"
+                          >
+                            <Check size={13} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  /* Number Pad: 1x9 row on mobile (<640px), 3x3 grid on desktop (>=640px) */
+                  <div className="grid grid-cols-9 sm:grid-cols-3 gap-1 sm:gap-1.5">
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
+                      const remaining = sudokuDigitRemaining[num] ?? 9;
+                      const isCompleted = remaining === 0;
+                      const isFastSelected = sudokuFastMode && sudokuFastDigit === num;
+                      const isEditableSelected =
+                        sudokuSelected !== null && sudokuPuzzleState[sudokuSelected[0]]?.[sudokuSelected[1]] === 0;
+                      const canClick =
+                        !isCompleted &&
+                        !sudokuWinner &&
+                        !sudokuGameOver &&
+                        !sudokuPaused &&
+                        (sudokuFastMode || isEditableSelected);
+
+                      return (
+                        <button
+                          key={num}
+                          onClick={() => {
+                            if (sudokuFastMode) {
+                              setSudokuFastDigit((prev) => (prev === num ? null : num));
+                            } else if (sudokuSelected) {
+                              setSudokuVal(sudokuSelected[0], sudokuSelected[1], num);
+                            }
+                          }}
+                          disabled={!canClick}
+                          style={{
+                            backgroundColor: isFastSelected ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                            color: isFastSelected ? "#ffffff" : sudokuTheme.accentText,
+                          }}
+                          className={`h-9 sm:h-12 rounded-[5px] flex items-center justify-center leading-none transition-all cursor-pointer disabled:cursor-not-allowed relative ${
+                            isCompleted ? "opacity-40" : "disabled:opacity-55"
+                          }`}
+                        >
+                          {isCompleted ? (
+                            <Check size={16} style={{ color: "#94a3b7" }} />
+                          ) : (
+                            <span className="text-lg sm:text-2xl font-normal">{num}</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Fast Mode & Auto-Notes Helpers */}
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    onClick={() => {
+                      setSudokuFastMode((m) => !m);
+                      setSudokuFastDigit(null);
+                    }}
+                    disabled={sudokuWinner || sudokuGameOver || sudokuPaused}
+                    style={{
+                      backgroundColor: sudokuFastMode ? sudokuTheme.accentBg : sudokuTheme.controlBg,
+                      color: sudokuFastMode ? "#ffffff" : sudokuTheme.givenText,
+                    }}
+                    className="py-1 px-2 rounded-[5px] text-[9px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:opacity-40"
+                    title="Fast Mode: Pick a number first, then tap cells"
+                  >
+                    <Zap size={10} />
+                    Fast {sudokuFastMode ? "ON" : "OFF"}
+                  </button>
+                  <button
+                    onClick={handleSudokuAutoNotes}
+                    disabled={sudokuWinner || sudokuGameOver || sudokuPaused}
+                    style={{ backgroundColor: sudokuTheme.controlBg, color: sudokuTheme.givenText }}
+                    className="py-1 px-2 rounded-[5px] text-[9px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:opacity-40"
+                    title="Auto-fill valid pencil candidates"
+                  >
+                    <Sparkles size={10} />
+                    Auto Notes
+                  </button>
+                </div>
+
+                {/* Primary #5a7bc0 New Game CTA (with Select Game Mode Popover) */}
+                <div className="relative">
+                  <button
+                    onClick={() => setSudokuShowNewMenu((v) => !v)}
+                    style={{ backgroundColor: sudokuTheme.ctaBg }}
+                    className="w-full py-2.5 text-white rounded-[5px] text-[13px] font-medium shadow-sm transition-opacity hover:opacity-95 cursor-pointer"
+                  >
+                    New Game
+                  </button>
+                  {sudokuShowNewMenu && (
+                    <div
+                      style={{
+                        backgroundColor: sudokuTheme.surfaceBg,
+                        borderColor: sudokuTheme.borderInner,
+                      }}
+                      className="absolute bottom-full left-0 right-0 mb-1.5 border rounded-[5px] shadow-xl p-2 z-20 flex flex-col gap-0.5"
+                    >
+                      <div className="px-1 pb-1">
+                        <div className="text-[11px] font-bold" style={{ color: sudokuTheme.givenText }}>
+                          Select Game Mode
+                        </div>
+                        <div className="text-[9px]" style={{ color: sudokuTheme.mutedText }}>
+                          Current game progress will be lost
+                        </div>
+                      </div>
+                      {SUDOKU_DIFFICULTY_ORDER.map((diff) => (
+                        <button
+                          key={diff}
+                          onClick={() => handleSudokuDifficultyChange(diff)}
+                          style={
+                            sudokuDifficulty === diff && sudokuMode === "classic"
+                              ? { backgroundColor: sudokuTheme.pillActiveBg, color: sudokuTheme.accentText }
+                              : { color: sudokuTheme.givenText }
+                          }
+                          className="w-full text-left px-2 py-1 rounded-[5px] text-[10px] font-semibold flex items-center justify-between cursor-pointer"
+                        >
+                          <span>{SUDOKU_DIFFICULTIES[diff].label}</span>
+                          {sudokuStats[diff].bestTime !== null && (
+                            <span className="text-[9px] font-normal" style={{ color: sudokuTheme.mutedText }}>
+                              {formatSudokuTime(sudokuStats[diff].bestTime!)}
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                      <div style={{ borderColor: sudokuTheme.divider }} className="border-t my-0.5" />
+                      <button
+                        onClick={restartSameSudokuBoard}
+                        style={{ color: sudokuTheme.mutedText }}
+                        className="w-full text-left px-2 py-1 rounded-[5px] text-[10px] font-semibold cursor-pointer flex items-center gap-1"
+                      >
+                        <RotateCcw size={10} />
+                        Restart
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Compact Status Line */}
+                <div
+                  className="text-[9px] text-center leading-tight px-1 min-h-[12px]"
+                  style={{ color: sudokuActiveHint ? sudokuTheme.accentText : sudokuTheme.mutedText }}
+                  title={sudokuStatus}
+                >
+                  {sudokuStatus}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
