@@ -179,6 +179,7 @@ export interface SudokuSettings {
   highlightPeers: boolean;
   highlightSameNumbers: boolean;
   autoRemoveNotes: boolean;
+  showRemainingCount: boolean;
 }
 
 export const DEFAULT_SUDOKU_SETTINGS: SudokuSettings = {
@@ -189,6 +190,7 @@ export const DEFAULT_SUDOKU_SETTINGS: SudokuSettings = {
   highlightPeers: true,
   highlightSameNumbers: true,
   autoRemoveNotes: true,
+  showRemainingCount: true,
 };
 
 export interface DifficultyStat {
@@ -1201,6 +1203,31 @@ export function loadActiveArcadeTab(): "chess" | "sudoku" {
 
 export function saveActiveArcadeTab(tab: "chess" | "sudoku"): void {
   safeWriteJson(STORAGE_KEYS.ARCADE_TAB, tab);
+}
+
+/**
+ * Returns all unique combinations of `count` distinct digits (1..9) that sum to `sum`.
+ */
+export function getKillerCageCombinations(sum: number, count: number): string[] {
+  if (count <= 0 || count > 9 || sum <= 0) return [];
+  const results: string[] = [];
+  const chosen: number[] = [];
+
+  const backtrack = (start: number, remainingCount: number, remainingSum: number) => {
+    if (remainingCount === 0) {
+      if (remainingSum === 0) results.push(chosen.join("+"));
+      return;
+    }
+    for (let d = start; d <= 9; d++) {
+      if (d > remainingSum) break;
+      chosen.push(d);
+      backtrack(d + 1, remainingCount - 1, remainingSum - d);
+      chosen.pop();
+    }
+  };
+
+  backtrack(1, count, sum);
+  return results;
 }
 
 /**

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import Image from "next/image";
 import {
   X,
   RotateCcw,
@@ -60,6 +61,7 @@ import {
   generateSudoku,
   generateKillerSudoku,
   buildKillerCageLookup,
+  getKillerCageCombinations,
   checkSudokuConflicts,
   clearPeerNotes,
   getCompletedUnitsAtCell,
@@ -816,6 +818,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
   const [sudokuFlashCells, setSudokuFlashCells] = useState<Set<string>>(() => new Set());
   const [sudokuActiveHint, setSudokuActiveHint] = useState<SmartHintResult | null>(null);
   const [sudokuHintStep, setSudokuHintStep] = useState(0);
+  const [sudokuResultCopied, setSudokuResultCopied] = useState(false);
 
   const sudokuTheme = SUDOKU_THEMES[sudokuSettings.theme];
 
@@ -828,6 +831,29 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
   };
 
   const sudokuCageLookup = useMemo(() => buildKillerCageLookup(sudokuCages), [sudokuCages]);
+
+  const sudokuSelectedCageText = useMemo(() => {
+    if (sudokuMode !== "killer" || !sudokuSelected) return null;
+    const cage = sudokuCageLookup[sudokuSelected[0]]?.[sudokuSelected[1]];
+    if (!cage) return null;
+    const combos = getKillerCageCombinations(cage.sum, cage.cells.length);
+    if (combos.length === 0) return `Cage ${cage.sum} (${cage.cells.length})`;
+    const preview = combos.slice(0, 4).join(", ");
+    const suffix = combos.length > 4 ? ` +${combos.length - 4}` : "";
+    return `Cage ${cage.sum} (${cage.cells.length}): ${preview}${suffix}`;
+  }, [sudokuMode, sudokuSelected, sudokuCageLookup]);
+
+  const handleShareSudokuResult = () => {
+    const modePrefix =
+      sudokuMode === "killer" ? "Killer • " : sudokuMode === "daily" ? "Daily • " : "";
+    const diffLabel = SUDOKU_DIFFICULTIES[sudokuDifficulty].label;
+    const text = `CALDIM Sudoku (${modePrefix}${diffLabel}) • Solved in ${formatSudokuTime(sudokuElapsed)} • Score ${sudokuScore} • Mistakes ${sudokuMistakes}/3`;
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    setSudokuResultCopied(true);
+    setTimeout(() => setSudokuResultCopied(false), 1600);
+  };
 
   useEffect(() => {
     saveActiveSudokuGame({
@@ -1691,10 +1717,13 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                       <span className="font-bold text-slate-200 truncate">{label}</span>
                       <div className="flex items-center -space-x-1 overflow-hidden">
                         {captured.slice(0, 7).map((pt, idx) => (
-                          <img
+                          <Image
                             key={`${pt}-${idx}`}
                             src={`/chess/${side === "w" ? "b" : "w"}${pt.toUpperCase()}.svg`}
                             alt={pt}
+                            width={14}
+                            height={14}
+                            unoptimized
                             className="w-3.5 h-3.5 object-contain"
                           />
                         ))}
@@ -1874,9 +1903,12 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                                 )}
 
                                 {piece && !isDragOrigin && (
-                                  <img
+                                  <Image
                                     src={`/chess/${piece.color}${piece.type.toUpperCase()}.svg`}
                                     alt={`${piece.color} ${piece.type}`}
+                                    width={36}
+                                    height={36}
+                                    unoptimized
                                     className={`w-[85%] h-[85%] object-contain select-none pointer-events-none transition-transform duration-150 ${
                                       piece.color === "w"
                                         ? "drop-shadow-[0_2px_3px_rgba(0,0,0,0.65)]"
@@ -1926,9 +1958,12 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                                 className="w-10 h-10 rounded-lg bg-slate-800 hover:bg-cyan-500/25 border border-slate-600 hover:border-cyan-400 flex items-center justify-center cursor-pointer transition-all"
                                 title={pt.toUpperCase()}
                               >
-                                <img
+                                <Image
                                   src={`/chess/${chessState.turn}${pt.toUpperCase()}.svg`}
                                   alt={pt}
+                                  width={28}
+                                  height={28}
+                                  unoptimized
                                   className="w-7 h-7 object-contain"
                                 />
                               </button>
@@ -1971,9 +2006,12 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
 
                   {/* Floating Dragged Piece */}
                   {chessDrag?.active && (
-                    <img
+                    <Image
                       src={`/chess/${chessDrag.piece.color}${chessDrag.piece.type.toUpperCase()}.svg`}
                       alt="dragging piece"
+                      width={32}
+                      height={32}
+                      unoptimized
                       style={{ left: chessDrag.curX, top: chessDrag.curY }}
                       className="fixed w-8 h-8 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[120] drop-shadow-[0_6px_10px_rgba(0,0,0,0.65)]"
                       draggable={false}
@@ -3101,6 +3139,7 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                     ["highlightPeers", "Highlight Row / Col / Box"],
                     ["highlightSameNumbers", "Highlight Identical Numbers"],
                     ["autoRemoveNotes", "Auto-Remove Notes"],
+                    ["showRemainingCount", "Show Remaining Counts"],
                   ] as [keyof SudokuSettings, string][]
                 ).map(([key, label]) => {
                   const enabled = Boolean(sudokuSettings[key]);
@@ -3415,13 +3454,26 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                         Best Time: {formatSudokuTime(sudokuStats[sudokuDifficulty].bestTime!)}
                       </span>
                     ) : null}
-                    <button
-                      onClick={() => startNewSudokuGame()}
-                      style={{ backgroundColor: sudokuTheme.ctaBg }}
-                      className="mt-1 px-6 py-2 text-white rounded-[5px] text-[12px] font-medium cursor-pointer"
-                    >
-                      New Game
-                    </button>
+                    <div className="flex items-center gap-1.5 mt-1">
+                      <button
+                        onClick={() => startNewSudokuGame()}
+                        style={{ backgroundColor: sudokuTheme.ctaBg }}
+                        className="px-4 py-1.5 text-white rounded-[5px] text-[11px] font-medium cursor-pointer"
+                      >
+                        New Game
+                      </button>
+                      <button
+                        onClick={handleShareSudokuResult}
+                        style={{
+                          backgroundColor: sudokuTheme.controlBg,
+                          color: sudokuTheme.givenText,
+                        }}
+                        className="px-3 py-1.5 rounded-[5px] text-[11px] font-medium cursor-pointer flex items-center gap-1"
+                      >
+                        {sudokuResultCopied ? <Check size={11} /> : <Copy size={11} />}
+                        {sudokuResultCopied ? "Copied" : "Share"}
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -3675,7 +3727,19 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                           {isCompleted ? (
                             <Check size={13} style={{ color: "#94a3b7" }} />
                           ) : (
-                            <span className="text-sm sm:text-base font-normal">{num}</span>
+                            <>
+                              <span className="text-sm sm:text-base font-normal">{num}</span>
+                              {sudokuSettings.showRemainingCount && (
+                                <span
+                                  style={{
+                                    color: isFastSelected ? "rgba(255,255,255,0.85)" : sudokuTheme.mutedText,
+                                  }}
+                                  className="absolute top-0.5 right-1 text-[7px] font-bold leading-none tabular-nums pointer-events-none"
+                                >
+                                  {remaining}
+                                </span>
+                              )}
+                            </>
                           )}
                         </button>
                       );
@@ -3794,13 +3858,18 @@ export const GameCenter: React.FC<GameCenterProps> = ({ onClose }) => {
                   )}
                 </div>
 
-                {/* Compact Status Line */}
+                {/* Compact Status Line (shows Killer cage combinations on cage select) */}
                 <div
-                  className="text-[9px] text-center leading-tight px-1 min-h-[12px]"
-                  style={{ color: sudokuActiveHint ? sudokuTheme.accentText : sudokuTheme.mutedText }}
-                  title={sudokuStatus}
+                  className="text-[9px] text-center leading-tight px-1 min-h-[12px] truncate"
+                  style={{
+                    color:
+                      sudokuActiveHint || sudokuSelectedCageText
+                        ? sudokuTheme.accentText
+                        : sudokuTheme.mutedText,
+                  }}
+                  title={!sudokuActiveHint && sudokuSelectedCageText ? sudokuSelectedCageText : sudokuStatus}
                 >
-                  {sudokuStatus}
+                  {!sudokuActiveHint && sudokuSelectedCageText ? sudokuSelectedCageText : sudokuStatus}
                 </div>
               </div>
             </div>
