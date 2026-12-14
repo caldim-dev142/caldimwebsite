@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import staticProducts from "@/data/products.json";
+import staticProducts from "../data/products.json" with { type: "json" };
 
 const productsFilePath = path.join(process.cwd(), "data", "products.json");
 

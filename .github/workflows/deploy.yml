@@ -8,7 +8,7 @@ on:
 
 jobs:
   verify:
-    name: Typecheck, Lint & Build
+    name: Typecheck, Lint, Test & Build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -17,7 +17,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: "npm"
 
       - name: Install dependencies
@@ -28,6 +28,9 @@ jobs:
 
       - name: ESLint check
         run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
 
       - name: Production build check
         run: npm run build
