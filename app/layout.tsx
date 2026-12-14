@@ -53,12 +53,21 @@ export const metadata: Metadata = {
     title: "CALDIM Software Division — Enterprise Digital Solutions",
     description:
       "Engineering-grade software solutions for modern enterprises. From ERP to AI, CALDIM delivers technology that works.",
+    images: [
+      {
+        url: "/logo/image.png",
+        width: 512,
+        height: 512,
+        alt: "CALDIM Software Division",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "CALDIM Software Division — Enterprise Digital Solutions",
     description:
       "Engineering-grade software solutions for modern enterprises.",
+    images: ["/logo/image.png"],
   },
   robots: {
     index: true,
@@ -91,7 +100,7 @@ export default function RootLayout({
               "@type": "Organization",
               name: "CALDIM Software Division",
               url: "https://caldimproducts.com",
-              logo: "https://caldimproducts.com/logo.png",
+              logo: "https://caldimproducts.com/logo/image.png",
               description:
                 "Enterprise software solutions and digital transformation services",
               contactPoint: {

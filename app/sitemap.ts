@@ -1,9 +1,10 @@
 import { MetadataRoute } from 'next';
+import productsData from '@/data/products.json';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://caldimproducts.com';
 
-  const routes = [
+  const staticRoutes = [
     '',
     '/about',
     '/services',
@@ -12,16 +13,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/industries',
     '/privacy',
     '/terms',
-    '/products/caltims',
-    '/products/calrims',
-    '/products/calbuy',
-    '/products/caltrack',
   ];
+
+  const productRoutes = productsData.map((p) => `/products/${p.id}`);
+  const routes = Array.from(new Set([...staticRoutes, ...productRoutes]));
 
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
     changeFrequency: 'weekly',
-    priority: route === '' ? 1.0 : 0.8,
+    priority: route === '' ? 1.0 : route.startsWith('/products/') ? 0.9 : 0.8,
   }));
 }
