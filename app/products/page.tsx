@@ -68,7 +68,7 @@ export default function ProductsPage() {
   }, [selectedId]);
 
   useEffect(() => {
-    fetch("/api/admin/products")
+    fetch("/api/products")
       .then((res) => {
         if (res.ok) return res.json();
       })

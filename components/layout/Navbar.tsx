@@ -181,7 +181,7 @@ export const Navbar: React.FC = () => {
   useEffect(() => {
     let active = true;
     window.addEventListener("scroll", handleScroll, { passive: true });
-    fetch("/api/admin/products")
+    fetch("/api/products")
       .then((res) => (res.ok ? res.json() : null))
       .then((data: RawNavbarProduct[] | null) => {
         if (!active || !data || !Array.isArray(data) || data.length === 0) return;

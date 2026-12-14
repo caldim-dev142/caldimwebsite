@@ -3,18 +3,12 @@ export const revalidate = 0;
 
 import { NextResponse } from "next/server";
 import fs from "fs";
-import path from "path";
-
-const productsFilePath = path.join(process.cwd(), "data", "products.json");
+import { getProductsFilePath, readProductsCatalog } from "@/lib/products";
 
 export async function GET() {
   try {
-    if (!fs.existsSync(productsFilePath)) {
-      return NextResponse.json([], { status: 200 });
-    }
-    const data = fs.readFileSync(productsFilePath, "utf8");
-    return NextResponse.json(JSON.parse(data));
-  } catch (error) {
+    return NextResponse.json(readProductsCatalog(), { status: 200 });
+  } catch {
     return NextResponse.json({ error: "Failed to read products database" }, { status: 500 });
   }
 }
@@ -28,7 +22,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid products data format" }, { status: 400 });
     }
 
-    fs.writeFileSync(productsFilePath, JSON.stringify(products, null, 2), "utf8");
+    fs.writeFileSync(getProductsFilePath(), JSON.stringify(products, null, 2), "utf8");
     return NextResponse.json({ success: true });
   } catch (error) {
     const code = (error as NodeJS.ErrnoException | undefined)?.code;

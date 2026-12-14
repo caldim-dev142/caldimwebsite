@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifySessionToken, SESSION_COOKIE_NAME } from "@/lib/auth";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const isLoginPage = request.nextUrl.pathname === "/admin/login";
   const isAuthApi = request.nextUrl.pathname === "/api/admin/auth";
   if (isLoginPage || isAuthApi) return NextResponse.next();

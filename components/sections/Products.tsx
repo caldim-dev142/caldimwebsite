@@ -23,7 +23,7 @@ export const ProductsSection: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    fetch("/api/admin/products")
+    fetch("/api/products")
       .then(res => {
         if (res.ok) return res.json();
       })
