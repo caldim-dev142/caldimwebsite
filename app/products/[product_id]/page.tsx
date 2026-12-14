@@ -4,14 +4,34 @@ import { notFound } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FadeUp } from "@/components/animations/Animations";
-import { Mail, LayoutGrid, ArrowRight } from "lucide-react";
-import fs from "fs";
-import path from "path";
+import { Mail, LayoutGrid, ArrowRight, CheckCircle2, HelpCircle } from "lucide-react";
+import { readProductsCatalog } from "@/lib/products";
 import { DynamicIcon } from "@/utils/iconHelper";
 
 interface FeatureItem {
   title: string;
   desc: string;
+}
+
+interface AudienceItem {
+  role: string;
+  desc: string;
+}
+
+interface PricingTier {
+  tier: string;
+  price: string;
+  cadence: string;
+  capacity: string;
+  audience: string;
+  popular?: boolean;
+  features: string[];
+  cta: string;
+}
+
+interface FaqItem {
+  q: string;
+  a: string;
 }
 
 interface ProductInfo {
@@ -38,14 +58,14 @@ interface ProductInfo {
       }[];
     }[];
   };
+  audience?: AudienceItem[];
+  pricing?: PricingTier[];
+  faq?: FaqItem[];
 }
 
 function getProductData(productId: string): ProductInfo | null {
   try {
-    const filePath = path.join(process.cwd(), "data", "products.json");
-    if (!fs.existsSync(filePath)) return null;
-    const raw = fs.readFileSync(filePath, "utf8");
-    const list = JSON.parse(raw) as ProductInfo[];
+    const list = readProductsCatalog<ProductInfo>();
     return list.find((p) => p.id === productId) || null;
   } catch (error) {
     console.error("Error reading dynamic product info:", error);
@@ -190,6 +210,190 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </section>
         )}
 
+        {/* Workflow Section */}
+        {product.workflow && product.workflow.phases.length > 0 && (
+          <section className="py-20 bg-white relative border-t border-slate-200/60" id="how-it-works">
+            <div className="container-wide">
+              <FadeUp className="mb-12">
+                <div className="badge mb-4 border-slate-200 bg-slate-50 text-slate-700 font-800 uppercase tracking-widest text-[10px]">
+                  How It Works
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-900 text-slate-900 tracking-tight mb-3">
+                  {product.workflow.headline}
+                </h2>
+                <p className="text-base text-slate-600 font-500 max-w-2xl leading-relaxed">
+                  {product.workflow.description}
+                </p>
+              </FadeUp>
+              <div className="grid md:grid-cols-3 gap-6">
+                {product.workflow.phases.map((phase, pIdx) => (
+                  <div
+                    key={pIdx}
+                    className="p-6 sm:p-7 rounded-[2rem] bg-[#F8FAFC] border border-slate-200/70 flex flex-col gap-5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span
+                        className="text-xs font-800 uppercase tracking-wider px-3 py-1 rounded-full"
+                        style={{ background: `${product.color}15`, color: product.color }}
+                      >
+                        {phase.name}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-4">
+                      {phase.stages.map((stage) => (
+                        <div
+                          key={stage.number}
+                          className="p-4 rounded-2xl bg-white border border-slate-100 shadow-xs"
+                        >
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <span
+                              className="w-5 h-5 rounded-full text-[11px] font-800 flex items-center justify-center text-white shrink-0"
+                              style={{ background: product.color }}
+                            >
+                              {stage.number}
+                            </span>
+                            <h3 className="text-sm font-800 text-slate-900">{stage.name}</h3>
+                          </div>
+                          <p className="text-xs text-slate-600 leading-relaxed font-500">
+                            {stage.details}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Audience Segmentation Section */}
+        {product.audience && product.audience.length > 0 && (
+          <section className="py-20 bg-slate-50 relative border-t border-slate-200/60">
+            <div className="container-wide">
+              <FadeUp className="mb-12 text-center">
+                <div className="badge mb-4 mx-auto border-slate-200 bg-white text-slate-700 font-800 uppercase tracking-widest text-[10px]">
+                  Built For Every Role
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-900 text-slate-900 tracking-tight mb-3">
+                  Who is {product.name} For?
+                </h2>
+              </FadeUp>
+              <div className="grid md:grid-cols-3 gap-6">
+                {product.audience.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="p-7 rounded-[2rem] bg-white border border-slate-200/70 shadow-[0_4px_20px_rgb(0,0,0,0.03)]"
+                  >
+                    <h3
+                      className="text-lg font-900 mb-3 tracking-tight"
+                      style={{ color: product.color }}
+                    >
+                      {item.role}
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed font-500">
+                      {item.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Pricing Section */}
+        {product.pricing && product.pricing.length > 0 && (
+          <section className="py-24 bg-white relative border-t border-slate-200/60" id="pricing">
+            <div className="container-wide">
+              <FadeUp className="mb-12 text-center">
+                <div className="badge mb-4 mx-auto border-slate-200 bg-slate-50 text-slate-700 font-800 uppercase tracking-widest text-[10px]">
+                  Transparent Pricing
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-900 text-slate-900 tracking-tight mb-3">
+                  Simple Per-User Pricing
+                </h2>
+                <p className="text-base text-slate-600 font-500 max-w-2xl mx-auto">
+                  Start with a 28-day free trial and scale seamlessly as your organization grows.
+                </p>
+              </FadeUp>
+              <div className="grid md:grid-cols-3 gap-6 items-stretch">
+                {product.pricing.map((plan, idx) => (
+                  <div
+                    key={idx}
+                    className={`p-7 rounded-[2rem] flex flex-col justify-between border transition-all ${
+                      plan.popular
+                        ? "bg-slate-950 text-white border-slate-800 shadow-2xl"
+                        : "bg-[#F8FAFC] text-slate-900 border-slate-200/80"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="text-sm font-900 uppercase tracking-wider">
+                          {plan.tier}
+                        </span>
+                        {plan.popular && (
+                          <span
+                            className="text-[10px] font-800 uppercase tracking-wider px-2.5 py-0.5 rounded-full text-white"
+                            style={{ background: product.color }}
+                          >
+                            Most Popular
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-baseline gap-1.5 mb-1">
+                        <span className="text-4xl font-900 tracking-tight">{plan.price}</span>
+                        <span
+                          className={`text-xs font-600 ${
+                            plan.popular ? "text-slate-400" : "text-slate-500"
+                          }`}
+                        >
+                          {plan.cadence}
+                        </span>
+                      </div>
+                      <p
+                        className={`text-xs font-700 mb-5 ${
+                          plan.popular ? "text-cyan-300" : "text-slate-500"
+                        }`}
+                      >
+                        {plan.capacity} • {plan.audience}
+                      </p>
+                      <ul className="flex flex-col gap-2.5 mb-7">
+                        {plan.features.map((feat, fIdx) => (
+                          <li
+                            key={fIdx}
+                            className={`flex items-start gap-2 text-xs font-500 leading-relaxed ${
+                              plan.popular ? "text-slate-200" : "text-slate-600"
+                            }`}
+                          >
+                            <CheckCircle2
+                              size={15}
+                              className="shrink-0 mt-0.5"
+                              style={{ color: product.color }}
+                            />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <Link
+                      href={`/contact?service=${encodeURIComponent(`${product.name} - ${plan.tier}`)}`}
+                      className={`btn btn-sm w-full flex items-center justify-center gap-1.5 font-800 ${
+                        plan.popular
+                          ? "text-white shadow-lg"
+                          : "bg-white border border-slate-200 text-slate-900 hover:bg-slate-100"
+                      }`}
+                      style={plan.popular ? { background: product.color } : undefined}
+                    >
+                      <span>{plan.cta}</span>
+                      <ArrowRight size={13} />
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Why Choose Section */}
         {product.whyChoose && product.whyChoose.length > 0 && (
           <section className="py-16 sm:py-24 bg-white relative">
@@ -216,6 +420,34 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Frequently Asked Questions */}
+        {product.faq && product.faq.length > 0 && (
+          <section className="py-20 bg-slate-50 relative border-t border-slate-200/60" id="faq">
+            <div className="container-wide max-w-4xl">
+              <FadeUp className="mb-10 text-center">
+                <div className="badge mb-4 mx-auto border-slate-200 bg-white text-slate-700 font-800 uppercase tracking-widest text-[10px] inline-flex items-center gap-1.5">
+                  <HelpCircle size={12} style={{ color: product.color }} />
+                  <span>FAQ</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-900 text-slate-900 tracking-tight">
+                  Frequently Asked Questions
+                </h2>
+              </FadeUp>
+              <div className="flex flex-col gap-4">
+                {product.faq.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs"
+                  >
+                    <h3 className="text-base font-800 text-slate-900 mb-2">{item.q}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed font-500">{item.a}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </section>

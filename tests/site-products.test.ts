@@ -12,6 +12,12 @@ test("readProductsCatalog returns valid product entries", () => {
   assert.equal(ids.has("calrims"), true);
   assert.equal(ids.has("calbuy"), true);
   assert.equal(ids.has("caltrack"), true);
+
+  const caltims = products.find((p) => p.id === "caltims") as Record<string, unknown> | undefined;
+  assert.ok(caltims);
+  assert.ok(Array.isArray(caltims.audience) && caltims.audience.length === 3);
+  assert.ok(Array.isArray(caltims.pricing) && caltims.pricing.length === 3);
+  assert.ok(Array.isArray(caltims.faq) && caltims.faq.length === 5);
 });
 
 test("createPageMetadata formats canonical and noindex route metadata", () => {

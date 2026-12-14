@@ -127,7 +127,88 @@
           ]
         }
       ]
-    }
+    },
+    "audience": [
+      {
+        "role": "For HR Teams",
+        "desc": "No more manual follow-ups for timesheets. Auto-generate payslips, track leave accruals, and maintain complete compliance audits in one dashboard."
+      },
+      {
+        "role": "For Managers",
+        "desc": "Approve or reject timesheet hours with one click. Access compliance heatmaps to see who has submitted hours, who is pending, and where bottlenecks lie."
+      },
+      {
+        "role": "For Employees",
+        "desc": "Log your hours in under a minute with a clean, grid-based dashboard. View leave balances, request time-off, and download payslips directly from your portal."
+      }
+    ],
+    "pricing": [
+      {
+        "tier": "Trial",
+        "price": "₹0",
+        "cadence": "28-day free trial",
+        "capacity": "Up to 10 employees",
+        "audience": "Small teams testing the workflow",
+        "features": [
+          "All Core Features Unlocked",
+          "Leave & Holiday Tracking",
+          "Spreadsheet-Style Timesheets",
+          "Core Payroll Processing"
+        ],
+        "cta": "Start 28-Day Free Trial"
+      },
+      {
+        "tier": "Basic",
+        "price": "₹29",
+        "cadence": "/user/month",
+        "capacity": "Unlimited users",
+        "audience": "Scaling teams seeking core time logs",
+        "features": [
+          "Weekly Timesheet Tracking",
+          "Project & Task Allocation",
+          "Leave Tracker & Holiday Locks",
+          "Standard Reports & Support"
+        ],
+        "cta": "Request Basic Plan"
+      },
+      {
+        "tier": "Pro",
+        "price": "₹49",
+        "cadence": "/user/month",
+        "popular": true,
+        "capacity": "Unlimited users",
+        "audience": "Businesses wanting unified HR & Payroll",
+        "features": [
+          "Everything in Basic",
+          "Topological Formula Payroll & Compliance (PF, ESI, PT, TDS)",
+          "One-Click PDF Payslips & Bank CSV Exports",
+          "Granular RBAC, Audit Logs & AI Assistance"
+        ],
+        "cta": "Get Pro Access"
+      }
+    ],
+    "faq": [
+      {
+        "q": "How does the pricing work?",
+        "a": "Start completely free with our 28-day Trial plan—no credit card required. Upgrade to Basic or Pro as your organization scales. All subscriptions are billed monthly with no hidden costs or lock-in contracts."
+      },
+      {
+        "q": "Do you offer a free trial?",
+        "a": "Yes. The Trial plan is 100% free for 28 days and supports up to 10 active employee profiles. It unlocks all features so you can fully test the system's integration before committing."
+      },
+      {
+        "q": "Is payroll processed inside CalTIMS?",
+        "a": "Yes. The Pro and Trial plans feature an integrated payroll engine that links directly to timesheets and leave cards to compute deductions, salary components, taxes, and payslips automatically."
+      },
+      {
+        "q": "Can managers approve timesheets?",
+        "a": "Absolutely. CalTIMS features a robust workflow engine. Employees log time and submit their timesheet, which triggers manager notifications to review, approve, or reject with comments."
+      },
+      {
+        "q": "How secure is our organization's data?",
+        "a": "We take security seriously. CalTIMS utilizes encrypted databases, JWT authentication, granular backend permission validation, and audit logs to record every system action."
+      }
+    ]
   },
   {
     "id": "calrims",
