@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
 
                 <h3 className="text-xl font-900 text-[var(--navy)] mt-8 mb-4">1. Information We Collect</h3>
                 <p className="text-slate-700 font-500 leading-relaxed mb-6">
-                  CALDIM Software Division ("CALDIM," "we," "us," or "our") collects information necessary to provide enterprise software solutions, scoping consultations, and digital transformation services. This includes personal identification information (Name, Email Address, Phone Number), corporate information, and technical requirements provided voluntarily through our scoping forms or direct correspondence.
+                  CALDIM Software Division (&quot;CALDIM,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) collects information necessary to provide enterprise software solutions, scoping consultations, and digital transformation services. This includes personal identification information (Name, Email Address, Phone Number), corporate information, and technical requirements provided voluntarily through our scoping forms or direct correspondence.
                 </p>
 
                 <h3 className="text-xl font-900 text-[var(--navy)] mt-8 mb-4">2. Use of Your Information</h3>

@@ -89,8 +89,9 @@ export async function POST(request: Request) {
     await saveData(data);
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Failed to track event";
+    return NextResponse.json({ success: false, error: msg }, { status: 500 });
   }
 }
 
@@ -98,7 +99,8 @@ export async function GET() {
   try {
     const data = await initData();
     return NextResponse.json(data);
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Failed to load analytics";
+    return NextResponse.json({ success: false, error: msg }, { status: 500 });
   }
 }

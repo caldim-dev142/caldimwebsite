@@ -26,8 +26,8 @@ jobs:
       - name: TypeScript typecheck
         run: npx tsc --noEmit
 
-      - name: ESLint (CALDIM Arcade)
-        run: npx eslint lib/sudoku.ts lib/chess.ts components/shared/GameCenter.tsx
+      - name: ESLint check
+        run: npm run lint
 
       - name: Production build check
         run: npm run build

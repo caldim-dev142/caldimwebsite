@@ -23,8 +23,8 @@ export async function GET(
 ) {
   const { productId } = await params;
 
-  const products = getProducts();
-  const product = products.find((p: any) => p.id === productId);
+  const products = getProducts() as { id?: string; videoUrl?: string }[];
+  const product = products.find((p) => p.id === productId);
 
   if (!product || !product.videoUrl) {
     return new NextResponse("Video not found", { status: 404 });
@@ -36,7 +36,7 @@ export async function GET(
   }
 
   // Normalize: Strip any leading absolute VPS prefixes
-  let cleanRelative = product.videoUrl
+  const cleanRelative = product.videoUrl
     .replace(/^\/var\/www\/Expo-Page\/public\/?/, "")
     .replace(/^\/public\/?/, "")
     .replace(/^\/+/, "");
@@ -115,7 +115,7 @@ export async function GET(
         "Content-Type": "video/mp4",
       };
 
-      return new NextResponse(file as any, {
+      return new NextResponse(file as unknown as BodyInit, {
         status: 206,
         headers: head,
       });
@@ -126,7 +126,7 @@ export async function GET(
         "Content-Type": "video/mp4",
       };
       const file = fs.createReadStream(resolvedPath);
-      return new NextResponse(file as any, {
+      return new NextResponse(file as unknown as BodyInit, {
         status: 200,
         headers: head,
       });

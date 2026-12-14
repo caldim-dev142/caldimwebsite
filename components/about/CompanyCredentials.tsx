@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ExternalLink, ShieldCheck, CheckCircle2, X, Eye, Award, Maximize2 } from "lucide-react";
@@ -45,14 +45,16 @@ const credentialsData: CredentialItem[] = [
   },
 ];
 
+const emptySubscribe = () => () => {};
+
 export function CompanyCredentials() {
   const [selectedCredential, setSelectedCredential] = useState<CredentialItem | null>(null);
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
-  const [mounted, setMounted] = useState<boolean>(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   // Lock background scroll cleanly without resetting window scroll position
   useEffect(() => {
@@ -203,7 +205,7 @@ export function CompanyCredentials() {
                       Official Verification QR Code
                     </h4>
                     <p className="text-xs text-slate-300 leading-relaxed mb-3">
-                      Scan or click to view CALDIM's official D-U-N-S® Registered™ Profile.
+                      Scan or click to view CALDIM&apos;s official D-U-N-S® Registered™ Profile.
                     </p>
                     <div className="flex flex-wrap items-center gap-3">
                       <button

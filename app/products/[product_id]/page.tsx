@@ -7,7 +7,7 @@ import { FadeUp } from "@/components/animations/Animations";
 import { Mail, LayoutGrid, ArrowRight } from "lucide-react";
 import fs from "fs";
 import path from "path";
-import { getIconComponent } from "@/utils/iconHelper";
+import { DynamicIcon } from "@/utils/iconHelper";
 
 interface FeatureItem {
   title: string;
@@ -45,8 +45,8 @@ function getProductData(productId: string): ProductInfo | null {
     const filePath = path.join(process.cwd(), "data", "products.json");
     if (!fs.existsSync(filePath)) return null;
     const raw = fs.readFileSync(filePath, "utf8");
-    const list = JSON.parse(raw);
-    return list.find((p: any) => p.id === productId) || null;
+    const list = JSON.parse(raw) as ProductInfo[];
+    return list.find((p) => p.id === productId) || null;
   } catch (error) {
     console.error("Error reading dynamic product info:", error);
     return null;
@@ -72,8 +72,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   if (!product) {
     notFound();
   }
-
-  const Icon = getIconComponent(product.iconName);
 
   return (
     <>
@@ -118,7 +116,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       className="w-12 h-12 rounded-xl flex items-center justify-center"
                       style={{ background: `${product.color}15` }}
                     >
-                      <Icon size={24} style={{ color: product.color }} />
+                      <DynamicIcon iconName={product.iconName} size={24} style={{ color: product.color }} />
                     </div>
                     <h2 className="text-3xl font-900 text-slate-900 tracking-tight">
                       System Overview

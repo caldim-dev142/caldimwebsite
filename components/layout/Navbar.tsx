@@ -13,7 +13,7 @@ import {
   Terminal,
   ChevronRight
 } from "lucide-react";
-import { getIconComponent } from "@/utils/iconHelper";
+import { DynamicIcon } from "@/utils/iconHelper";
 import staticProducts from "@/data/products.json";
 
 interface NavItem {
@@ -46,7 +46,32 @@ const navItems: NavItem[] = [
   { label: "Contact", href: "/contact" },
 ];
 
-function mapProductToDropdownItem(p: any) {
+interface RawNavbarProduct {
+  id: string;
+  name: string;
+  category?: string;
+  tagline?: string;
+  color?: string;
+  iconName?: string;
+  features?: { title: string }[];
+  capabilities?: string[];
+}
+
+interface DropdownProductItem {
+  name: string;
+  desc: string;
+  href: string;
+  iconName: string;
+  iconColor: string;
+  previewColor: string;
+  glowColor: string;
+  accentColor: string;
+  borderGlow: string;
+  tagline: string;
+  features: string[];
+}
+
+function mapProductToDropdownItem(p: RawNavbarProduct): DropdownProductItem {
   let iconColor = "text-blue-400";
   let previewColor = "from-blue-900/40 to-[#0a192f]";
   let glowColor = "bg-blue-600/20";
@@ -98,31 +123,41 @@ function mapProductToDropdownItem(p: any) {
     borderGlow = "group-hover:border-slate-500/30 group-hover:shadow-[0_0_15px_rgba(100,116,139,0.2)]";
   }
 
-  const features = p.features?.slice(0, 3).map((f: any) => f.title) || 
+  const features = p.features?.slice(0, 3).map((f) => f.title) || 
                    p.capabilities?.slice(0, 3) || 
                    ["Automated Flow", "Enterprise Ready", "Zod Verified"];
 
   return {
     name: p.name,
-    desc: p.tagline || p.category,
+    desc: p.tagline || p.category || "",
     href: `/products/${p.id}`,
-    icon: getIconComponent(p.iconName),
+    iconName: p.iconName || "Box",
     iconColor,
     previewColor,
     glowColor,
     accentColor,
     borderGlow,
-    tagline: p.tagline || p.category,
+    tagline: p.tagline || p.category || "",
     features
   };
 }
 
 export const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
+  const [dropdownState, setDropdownState] = useState<{ label: string; path: string } | null>(null);
+  const [scrollSectionState, setScrollSectionState] = useState<{ section: string | null; path: string }>({
+    section: null,
+    path: "/",
+  });
   const pathname = usePathname();
+  const mobileOpen = mobileOpenPath === pathname;
+  const setMobileOpen = (open: boolean) => setMobileOpenPath(open ? pathname : null);
+  const activeDropdown = dropdownState?.path === pathname ? dropdownState.label : null;
+  const setActiveDropdown = (label: string | null) =>
+    setDropdownState(label ? { label, path: pathname } : null);
+  const activeSection =
+    pathname === "/" && scrollSectionState.path === "/" ? scrollSectionState.section : null;
 
   const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (pathname === "/") {
@@ -132,48 +167,38 @@ export const Navbar: React.FC = () => {
   };
 
   // Load products list dynamically
-  const [productsList, setProductsList] = useState<any[]>(() => {
-    return (staticProducts as any[]).map(mapProductToDropdownItem);
+  const [productsList, setProductsList] = useState<DropdownProductItem[]>(() => {
+    return (staticProducts as unknown as RawNavbarProduct[]).map(mapProductToDropdownItem);
   });
-  const [hoveredProduct, setHoveredProduct] = useState<any>(() => {
-    return mapProductToDropdownItem(staticProducts[0]);
+  const [hoveredProduct, setHoveredProduct] = useState<DropdownProductItem>(() => {
+    return mapProductToDropdownItem((staticProducts as unknown as RawNavbarProduct[])[0]);
   });
-
-  const syncNavbarProducts = useCallback(async () => {
-    try {
-      const res = await fetch("/api/admin/products");
-      if (res.ok) {
-        const data = await res.json();
-        if (data && Array.isArray(data) && data.length > 0) {
-          const mapped = data.map(mapProductToDropdownItem);
-          setProductsList(mapped);
-          setHoveredProduct(mapped[0]);
-        }
-      }
-    } catch (err) {
-      console.error("Error refreshing Navbar products:", err);
-    }
-  }, []);
 
   const handleScroll = useCallback(() => {
     setScrolled(window.scrollY > 20);
   }, []);
 
   useEffect(() => {
+    let active = true;
     window.addEventListener("scroll", handleScroll, { passive: true });
-    syncNavbarProducts();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [handleScroll, syncNavbarProducts]);
-
-  useEffect(() => {
-    setMobileOpen(false);
-    setActiveDropdown(null);
-  }, [pathname]);
+    fetch("/api/admin/products")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: RawNavbarProduct[] | null) => {
+        if (!active || !data || !Array.isArray(data) || data.length === 0) return;
+        const mapped = data.map(mapProductToDropdownItem);
+        setProductsList(mapped);
+        setHoveredProduct(mapped[0]);
+      })
+      .catch((err) => console.error("Error refreshing Navbar products:", err));
+    return () => {
+      active = false;
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [handleScroll]);
 
   // Scroll Spy logic
   useEffect(() => {
     if (pathname !== "/") {
-      setActiveSection(null);
       return;
     }
 
@@ -200,7 +225,7 @@ export const Navbar: React.FC = () => {
         }
       });
 
-      setActiveSection(currentSection);
+      setScrollSectionState({ section: currentSection, path: pathname });
     };
 
     window.addEventListener("scroll", handleScrollSpy, { passive: true });
@@ -332,7 +357,6 @@ export const Navbar: React.FC = () => {
                             </span>
                             <div className="grid grid-cols-2 gap-x-4 gap-y-1">
                               {productsList.map((prod) => {
-                                const Icon = prod.icon;
                                 const isHovered = hoveredProduct.name === prod.name;
                                 return (
                                   <Link
@@ -348,7 +372,7 @@ export const Navbar: React.FC = () => {
                                         ? prod.borderGlow.replace("group-hover:", "")
                                         : "border-white/5"
                                     }`}>
-                                      <Icon size={16} />
+                                      <DynamicIcon iconName={prod.iconName} size={16} />
                                     </div>
                                     <div className="flex flex-col gap-0.5">
                                       <span className={`text-xs font-800 transition-colors leading-tight ${
@@ -383,9 +407,9 @@ export const Navbar: React.FC = () => {
                                 <div className={`absolute top-0 right-0 w-32 h-32 ${hoveredProduct.glowColor} blur-[40px] rounded-full pointer-events-none`} />
 
                                 <div className={`relative w-full h-[90px] rounded-xl overflow-hidden bg-gradient-to-br ${hoveredProduct.previewColor} border border-white/10 shadow-inner flex items-center justify-center mb-4`}>
-                                  {React.createElement(hoveredProduct.icon, { size: 40, className: `${hoveredProduct.iconColor} opacity-15 absolute` })}
+                                  <DynamicIcon iconName={hoveredProduct.iconName} size={40} className={`${hoveredProduct.iconColor} opacity-15 absolute`} />
                                   <div className="relative z-10 flex flex-col items-center gap-1">
-                                    {React.createElement(hoveredProduct.icon, { size: 24, className: hoveredProduct.iconColor })}
+                                    <DynamicIcon iconName={hoveredProduct.iconName} size={24} className={hoveredProduct.iconColor} />
                                     <span className="text-white/60 text-[9px] font-mono font-700 uppercase tracking-widest mt-0.5">{hoveredProduct.name}</span>
                                   </div>
                                 </div>

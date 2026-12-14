@@ -176,14 +176,16 @@ export async function POST(request: Request) {
       console.log(`[CALDIM] ✓ Consultation notification email sent to ${receiverEmail} — ${name} <${email}> | ${service}`);
       return NextResponse.json({ success: true });
 
-    } catch (smtpError: any) {
-      console.warn(`[CALDIM] SMTP dispatch notice: ${smtpError.message}`);
+    } catch (smtpError: unknown) {
+      const smtpMsg = smtpError instanceof Error ? smtpError.message : String(smtpError);
+      console.warn(`[CALDIM] SMTP dispatch notice: ${smtpMsg}`);
       console.log(`[CALDIM] ✓ Consultation inquiry saved locally — ${name} <${email}> | ${service}`);
       return NextResponse.json({ success: true, savedLocally: true });
     }
 
-  } catch (error: any) {
-    console.error("[CALDIM] Contact form error:", { message: error.message });
+  } catch (error: unknown) {
+    const errMsg = error instanceof Error ? error.message : String(error);
+    console.error("[CALDIM] Contact form error:", { message: errMsg });
     return NextResponse.json(
       { message: "Failed to send your request. Please try again or email support@caldimengg.in directly." },
       { status: 500 }

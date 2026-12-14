@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { FadeUp } from "../animations/Animations";
-import { getIconComponent } from "@/utils/iconHelper";
+import { DynamicIcon } from "@/utils/iconHelper";
 import staticProducts from "@/data/products.json";
 
 interface Product {
@@ -38,8 +38,6 @@ export const ProductsSection: React.FC = () => {
   const activeProduct = productsList[activeIndex] || productsList[0];
 
   if (!activeProduct) return null;
-
-  const ActiveIcon = getIconComponent(activeProduct.iconName);
 
   return (
     <section className="section-padding bg-[#020c1b] relative overflow-hidden border-b border-slate-900" id="products">
@@ -132,7 +130,7 @@ export const ProductsSection: React.FC = () => {
                     {/* Big Icon */}
                     <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-xl lg:rounded-2xl flex items-center justify-center mb-3 sm:mb-5 relative" style={{ background: `${activeProduct.color}15`, border: `1px solid ${activeProduct.color}30` }}>
                       <div className="absolute inset-0 blur-xl opacity-50" style={{ background: activeProduct.color }} />
-                      <ActiveIcon size={24} style={{ color: activeProduct.color }} className="relative z-10 sm:[&]:!w-[28px] sm:[&]:!h-[28px] lg:[&]:!w-[30px] lg:[&]:!h-[30px]" />
+                      <DynamicIcon iconName={activeProduct.iconName} size={24} style={{ color: activeProduct.color }} className="relative z-10 sm:[&]:!w-[28px] sm:[&]:!h-[28px] lg:[&]:!w-[30px] lg:[&]:!h-[30px]" />
                     </div>
 
                     <h3 className="text-lg sm:text-xl lg:text-2xl font-900 text-white mb-2 sm:mb-3 tracking-tight">{activeProduct.name}</h3>

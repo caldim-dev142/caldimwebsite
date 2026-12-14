@@ -38,7 +38,7 @@ export default function TermsOfServicePage() {
 
                 <h3 className="text-xl font-900 text-[var(--navy)] mt-8 mb-4">1. Acceptance of Terms</h3>
                 <p className="text-slate-700 font-500 leading-relaxed mb-6">
-                  By accessing or utilizing software, engineering modules, or consultation services provided by CALDIM Software Division ("CALDIM"), you agree to be bound by these Terms of Service. If you do not agree with any part of the terms, you may not access the Service.
+                  By accessing or utilizing software, engineering modules, or consultation services provided by CALDIM Software Division (&quot;CALDIM&quot;), you agree to be bound by these Terms of Service. If you do not agree with any part of the terms, you may not access the Service.
                 </p>
 
                 <h3 className="text-xl font-900 text-[var(--navy)] mt-8 mb-4">2. Engineering & Scoping Services</h3>
@@ -53,7 +53,7 @@ export default function TermsOfServicePage() {
 
                 <h3 className="text-xl font-900 text-[var(--navy)] mt-8 mb-4">4. Warranties and Limitation of Liability</h3>
                 <p className="text-slate-700 font-500 leading-relaxed mb-6">
-                  CALDIM engineers software to the highest industry standards. However, services and platforms are provided "as is" and "as available" without any warranty or condition, express, implied, or statutory. In no event shall CALDIM be liable for any lost profits or special, incidental, or consequential damages arising out of or in connection with our site, our services, or these Terms.
+                  CALDIM engineers software to the highest industry standards. However, services and platforms are provided &quot;as is&quot; and &quot;as available&quot; without any warranty or condition, express, implied, or statutory. In no event shall CALDIM be liable for any lost profits or special, incidental, or consequential damages arising out of or in connection with our site, our services, or these Terms.
                 </p>
                 
                 <h3 className="text-xl font-900 text-[var(--navy)] mt-8 mb-4">5. Governing Law</h3>

@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   ArrowRight, Play, Video, CheckCircle2, Activity, Layers, ChevronRight, Box
 } from "lucide-react";
-import { getIconComponent } from "@/utils/iconHelper";
+import { DynamicIcon } from "@/utils/iconHelper";
 import staticProducts from "@/data/products.json";
 
 interface ProductItem {
@@ -35,16 +35,24 @@ export default function ProductsPage() {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [imageError, setImageError] = useState<boolean>(false);
 
+  const selectProduct = React.useCallback((id: string) => {
+    setSelectedId(id);
+    setIsPlaying(false);
+    setImageError(false);
+  }, []);
+
   // Sync initial product from URL search params (e.g. ?product=calbuy)
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const paramId = params.get("product") || params.get("id");
-      if (paramId && staticProducts.some((p) => p.id === paramId)) {
-        setSelectedId(paramId);
-      }
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const paramId = params.get("product") || params.get("id");
+    if (paramId && staticProducts.some((p) => p.id === paramId)) {
+      const timer = setTimeout(() => {
+        selectProduct(paramId);
+      }, 0);
+      return () => clearTimeout(timer);
     }
-  }, []);
+  }, [selectProduct]);
 
   // Update browser address bar dynamically to clean path format (e.g. /products/calbuy) without ?
   useEffect(() => {
@@ -69,24 +77,16 @@ export default function ProductsPage() {
           setProductsList(data);
           // If the selected product is not in the list, select the first one
           if (!data.some((p) => p.id === selectedId)) {
-            setSelectedId(data[0].id);
+            selectProduct(data[0].id);
           }
         }
       })
       .catch((err) => console.error("Error refreshing products list:", err));
-  }, []);
-
-  // Reset video playback on product change
-  useEffect(() => {
-    setIsPlaying(false);
-    setImageError(false);
-  }, [selectedId]);
+  }, [selectedId, selectProduct]);
 
   const selectedProduct = productsList.find((p) => p.id === selectedId) || productsList[0];
 
   if (!selectedProduct) return null;
-
-  const SelectedIcon = getIconComponent(selectedProduct.iconName);
 
   // Parse and render appropriate player
   const renderVideoPlayer = (url: string, title: string) => {
@@ -192,12 +192,11 @@ export default function ProductsPage() {
                 <div className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-y-auto max-h-none lg:max-h-[780px] pb-2 lg:pb-0 pr-0 lg:pr-2 custom-scrollbar shrink-0">
                   {productsList.map((item) => {
                     const isSelected = item.id === selectedId;
-                    const ItemIcon = getIconComponent(item.iconName);
 
                     return (
                       <button
                         key={item.id}
-                        onClick={() => setSelectedId(item.id)}
+                        onClick={() => selectProduct(item.id)}
                         className={`min-w-[200px] sm:min-w-[240px] lg:min-w-0 lg:w-full text-left p-2.5 sm:p-3 rounded-xl flex items-center justify-between border transition-all duration-300 group shrink-0 ${
                           isSelected 
                             ? "bg-white/10 border-white/20 shadow-lg" 
@@ -215,7 +214,7 @@ export default function ProductsPage() {
                               color: isSelected ? "#fff" : item.color
                             }}
                           >
-                            <ItemIcon size={16} />
+                            <DynamicIcon iconName={item.iconName} size={16} />
                           </div>
                           <div className="truncate">
                             <div className="text-xs font-800 tracking-tight truncate">
@@ -260,7 +259,7 @@ export default function ProductsPage() {
                             className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg border border-white/20"
                             style={{ background: selectedProduct.color }}
                           >
-                            <SelectedIcon size={24} className="text-white" />
+                            <DynamicIcon iconName={selectedProduct.iconName} size={24} className="text-white" />
                           </div>
                           <div>
                             <span className="text-[10px] font-mono tracking-widest uppercase text-blue-400 block">
@@ -423,14 +422,13 @@ export default function ProductsPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs sm:text-sm font-700 text-[var(--navy)]">
                     {productsList.map((item) => {
-                      const TIcon = getIconComponent(item.iconName);
                       const isSelected = item.id === selectedId;
 
                       return (
                         <tr 
                           key={item.id}
                           onClick={() => {
-                            setSelectedId(item.id);
+                            selectProduct(item.id);
                             window.scrollTo({ top: 380, behavior: "smooth" });
                           }}
                           className={`hover:bg-blue-50/60 transition-colors cursor-pointer group ${
@@ -445,7 +443,7 @@ export default function ProductsPage() {
                               className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
                               style={{ background: `${item.color}15`, color: item.color }}
                             >
-                              <TIcon size={15} />
+                              <DynamicIcon iconName={item.iconName} size={15} />
                             </div>
                             <span className="group-hover:text-blue-600 transition-colors">{item.name}</span>
                           </td>

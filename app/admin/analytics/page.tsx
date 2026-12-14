@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -79,12 +79,18 @@ const DEFAULT_PRODUCT_TEMPLATE: Product = {
   ]
 };
 
+const emptySubscribe = () => () => {};
+
 export default function AdminAnalyticsPage() {
   const router = useRouter();
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [authorized, setAuthorized] = useState(false);
+  const authorized = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   // Tabs state: "analytics" | "products"
   const [activeTab, setActiveTab] = useState<"analytics" | "products">("analytics");
@@ -137,9 +143,11 @@ export default function AdminAnalyticsPage() {
   }, []);
 
   useEffect(() => {
-    setAuthorized(true);
-    fetchAnalytics();
-    fetchProducts();
+    const timer = setTimeout(() => {
+      fetchAnalytics();
+      fetchProducts();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchAnalytics, fetchProducts]);
 
   const handleLogout = useCallback(async () => {
@@ -171,7 +179,7 @@ export default function AdminAnalyticsPage() {
     setIsCreatingNew(false);
   };
 
-  const handleInputChange = (field: keyof Product, value: any) => {
+  const handleInputChange = <K extends keyof Product>(field: K, value: Product[K]) => {
     if (!editingProduct) return;
     setEditingProduct({
       ...editingProduct,
@@ -1012,7 +1020,7 @@ export default function AdminAnalyticsPage() {
                     <Settings size={48} className="text-slate-300 animate-spin-slow mb-4" />
                     <h3 className="font-800 text-base text-[var(--navy)] mb-1">Product Configuration Stage</h3>
                     <p className="text-xs text-slate-400 max-w-xs leading-relaxed">
-                      Select any product from the registry on the left to edit its specifications or click "Add Product" to spin up a new platform module.
+                      Select any product from the registry on the left to edit its specifications or click &quot;Add Product&quot; to spin up a new platform module.
                     </p>
                   </div>
                 )}
