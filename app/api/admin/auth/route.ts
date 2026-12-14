@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
-import { createSessionToken, SESSION_COOKIE_NAME, SESSION_MAX_AGE_SECONDS } from "@/lib/auth";
+import {
+  constantTimeStringEqual,
+  createSessionToken,
+  SESSION_COOKIE_NAME,
+  SESSION_MAX_AGE_SECONDS,
+} from "@/lib/auth";
 
 export async function POST(request: Request) {
   try {
-    const { username, password } = await request.json();
+    const body = await request.json();
+    const username = typeof body?.username === "string" ? body.username : "";
+    const password = typeof body?.password === "string" ? body.password : "";
 
     const expectedUser = process.env.ADMIN_USERNAME;
     const expectedPass = process.env.ADMIN_PASSWORD;
@@ -12,7 +19,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Server authentication configuration missing" }, { status: 500 });
     }
 
-    if (username !== expectedUser || password !== expectedPass) {
+    if (
+      !constantTimeStringEqual(username, expectedUser) ||
+      !constantTimeStringEqual(password, expectedPass)
+    ) {
       return NextResponse.json({ error: "Invalid username or password" }, { status: 401 });
     }
 

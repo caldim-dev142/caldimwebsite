@@ -31,6 +31,13 @@ export async function POST(request: Request) {
     fs.writeFileSync(productsFilePath, JSON.stringify(products, null, 2), "utf8");
     return NextResponse.json({ success: true });
   } catch (error) {
+    const code = (error as NodeJS.ErrnoException | undefined)?.code;
+    if (code === "EROFS" || code === "EACCES") {
+      return NextResponse.json(
+        { error: "Product updates cannot persist on a read-only serverless filesystem." },
+        { status: 501 }
+      );
+    }
     return NextResponse.json({ error: "Failed to update products database" }, { status: 500 });
   }
 }

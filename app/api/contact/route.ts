@@ -24,6 +24,15 @@ function sanitizeHeader(value: string): string {
   return value.replace(/[\r\n\0]/g, "").trim();
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 const EMAIL_REGEX =
   /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
 
@@ -32,11 +41,15 @@ function isValidEmail(email: string): boolean {
 }
 
 async function createTransporter() {
+  const pass = process.env.SMTP_PASS;
+  if (!pass) {
+    return null;
+  }
+
   const host = process.env.SMTP_HOST || "smtp.zoho.com";
   const port = parseInt(process.env.SMTP_PORT || "587", 10);
   const secure = process.env.SMTP_SECURE === "true" || port === 465;
   const user = process.env.SMTP_USER || "support@caldimengg.in";
-  const pass = process.env.SMTP_PASS || "gVKWQtqwxkkc";
 
   return nodemailer.createTransport({
     host,
@@ -55,7 +68,12 @@ function buildInternalEmailHtml(data: {
   service: string;
   message: string;
 }): string {
-  const { name, email, company, phone, service, message } = data;
+  const name = escapeHtml(data.name);
+  const email = escapeHtml(data.email);
+  const company = escapeHtml(data.company);
+  const phone = escapeHtml(data.phone);
+  const service = escapeHtml(data.service);
+  const message = escapeHtml(data.message);
   return `
     <div style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;max-width:620px;margin:0 auto;padding:32px;border:1px solid #e2e8f0;border-radius:12px;background:#ffffff;">
       <div style="text-align:center;padding-bottom:20px;border-bottom:2px solid #2563eb;">
@@ -84,7 +102,9 @@ function buildInternalEmailHtml(data: {
   `;
 }
 
-function buildClientAckHtml(name: string, service: string): string {
+function buildClientAckHtml(rawName: string, rawService: string): string {
+  const name = escapeHtml(rawName);
+  const service = escapeHtml(rawService);
   return `
     <div style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;max-width:620px;margin:0 auto;padding:32px;border:1px solid #e2e8f0;border-radius:12px;background:#ffffff;">
       <div style="text-align:center;padding-bottom:20px;border-bottom:2px solid #2563eb;">
@@ -162,6 +182,10 @@ export async function POST(request: Request) {
     // Send emails via standard SMTP (Nodemailer)
     try {
       const transporter = await createTransporter();
+      if (!transporter) {
+        console.warn("[CALDIM] SMTP_PASS is not configured; inquiry saved locally without SMTP dispatch.");
+        return NextResponse.json({ success: true, savedLocally: true });
+      }
 
       // 1. Internal notification -> support inbox
       await transporter.sendMail({

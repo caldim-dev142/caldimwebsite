@@ -1,9 +1,10 @@
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
+import { verifySessionToken, SESSION_COOKIE_NAME } from "@/lib/auth";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "analytics.json");
@@ -65,8 +66,8 @@ async function saveData(data: AnalyticsData) {
 export async function POST(request: Request) {
   try {
     const url = new URL(request.url);
-    const page = url.searchParams.get("page");
-    const action = url.searchParams.get("action");
+    const page = url.searchParams.get("page")?.slice(0, 200) ?? null;
+    const action = url.searchParams.get("action")?.slice(0, 200) ?? null;
 
     const data = await initData();
     const timestamp = new Date().toISOString();
@@ -95,7 +96,12 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  if (!verifySessionToken(token)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const data = await initData();
     return NextResponse.json(data);
